@@ -4,56 +4,207 @@ icon: fas fa-gamepad
 order: 6
 ---
 
-보안 관제를 소재로 한 미니게임 모음이다. 게임은 하나씩 추가된다.
+보안 관제를 소재로 한 미니게임 모음이다. 카드를 눌러 들어가면 전체 화면으로 게임이 열린다. 게임마다 조작 방식이 다르다.
 
 <style>
-#soc-game{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#d7ffe0;background:#0b1410;border:1px solid #1f3d2a;border-radius:16px;padding:18px;margin:16px 0}
-#soc-game .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-#soc-game .stat{border:1px solid #1f3d2a;border-radius:10px;padding:10px;background:#0e1d14;text-align:center}
-#soc-game .stat b{display:block;font-size:1.35em}
-#soc-game .stat span{opacity:.7;font-size:.8em}
-#soc-game .main{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
-#soc-game .alert{border:1px solid #2a5a3c;border-radius:12px;padding:16px;background:#0e1d14;min-height:150px;white-space:pre-line;line-height:1.6}
-#soc-game .sev{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8em;font-weight:700;margin-bottom:8px}
-#soc-game .feed{border:1px solid #1f3d2a;border-radius:12px;padding:12px;background:#091109;min-height:150px;font-size:.82em;line-height:1.7;overflow:hidden;opacity:.9}
-#soc-game .bar{height:8px;border-radius:999px;background:#12291a;margin:12px 0;overflow:hidden}
-#soc-game .bar i{display:block;height:100%;background:#2ecc71;width:100%;transition:width .2s linear}
-#soc-game .btns{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
-#soc-game button{padding:14px;border-radius:10px;border:0;font-weight:700;cursor:pointer;font-size:1em}
-#soc-block{background:#c0392b;color:#fff}
-#soc-pass{background:#1e7a46;color:#fff}
-#soc-restart{background:transparent;color:#d7ffe0;border:1px solid #1f3d2a}
-#soc-msg{margin-top:12px;min-height:1.4em}
-@media(max-width:640px){#soc-game .main{grid-template-columns:1fr}#soc-game .hud{grid-template-columns:repeat(2,1fr)}}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.game-card{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:20px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:column;gap:10px;min-height:190px}
+.game-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.game-card h3{margin:0;font-size:1.25em}
+.game-card p{margin:0;opacity:.85;line-height:1.55;flex:1}
+.game-card .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8em;font-weight:700;background:#123524;color:#7dffb0;width:fit-content}
+.game-card .tag.orange{background:#3a2412;color:#ffb37d}
+.game-card .tag.gray{background:#2a2a2a;color:#bbb}
+.game-card button{padding:12px;border-radius:10px;border:0;background:#1e7a46;color:#fff;font-weight:700;cursor:pointer;font-size:1em}
+.game-card.soon{cursor:default;opacity:.75}
+.game-card.soon button{background:#555;cursor:default}
+#game-overlay{position:fixed;inset:0;z-index:9999;background:rgba(3,6,4,.97);color:#eafff0;display:none;opacity:0;transition:opacity .35s ease;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-y:auto}
+#game-overlay.open{display:block;opacity:1}
+#game-overlay .wrap{max-width:980px;margin:0 auto;padding:24px 18px 40px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+#game-overlay .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#game-overlay .top b{font-size:1.1em;letter-spacing:.05em}
+#game-close{background:transparent;border:1px solid #2a5a3c;color:#eafff0;border-radius:999px;width:42px;height:42px;font-size:1.2em;cursor:pointer}
+.fade-in{animation:gameFadeIn .45s ease both}
+@keyframes gameFadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#game-intro{text-align:center;margin:auto 0;padding:40px 0}
+#game-intro h2{font-size:2.2em;margin:0 0 12px}
+#game-intro p{opacity:.85;line-height:1.7;max-width:560px;margin:0 auto 26px}
+#game-start{padding:16px 54px;border-radius:12px;border:0;background:#1e7a46;color:#fff;font-size:1.2em;font-weight:800;cursor:pointer}
+#game-count{display:none;text-align:center;margin:auto 0}
+#game-count .num{font-size:9em;font-weight:900;line-height:1;animation:countPop .9s ease both}
+@keyframes countPop{0%{opacity:0;transform:scale(1.6)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.92)}}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{border:1px solid #1f3d2a;border-radius:10px;padding:10px;background:#0e1d14;text-align:center}
+.stat b{display:block;font-size:1.4em}
+.stat span{opacity:.7;font-size:.8em}
+.bar{height:9px;border-radius:999px;background:#12291a;margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#2ecc71;width:100%}
+.restart{margin-top:12px;padding:11px 18px;border-radius:10px;border:1px solid #2a5a3c;background:transparent;color:#eafff0;cursor:pointer;font-weight:700}
+.msg{margin-top:12px;min-height:1.5em;line-height:1.6}
+/* SOC */
+#soc-main{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+#soc-alert{border:1px solid #2a5a3c;border-radius:14px;padding:20px;background:#0e1d14;min-height:190px;white-space:pre-line;line-height:1.7;font-size:1.05em;transition:transform .22s ease,opacity .22s ease}
+#soc-alert.slide-left{transform:translateX(-70px) rotate(-2deg);opacity:0}
+#soc-alert.slide-right{transform:translateX(70px) rotate(2deg);opacity:0}
+#soc-alert .sev{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8em;font-weight:700;margin-bottom:10px;color:#fff}
+#soc-feed{border:1px solid #1f3d2a;border-radius:14px;padding:14px;background:#091109;min-height:190px;font-size:.85em;line-height:1.8;overflow:hidden;opacity:.9;white-space:pre-line}
+#soc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#soc-btns button{padding:20px;border-radius:12px;border:0;font-weight:800;cursor:pointer;font-size:1.15em;color:#fff}
+#soc-block{background:#c0392b}
+#soc-pass{background:#1e7a46}
+.key-hint{opacity:.65;font-size:.85em;text-align:center;margin-top:8px}
+/* Rule breaker */
+#rule-desc{border:1px solid #5a3c2a;border-radius:14px;padding:18px;background:#1d140e;min-height:96px;white-space:pre-line;line-height:1.7;margin-bottom:12px}
+#rule-payload{border:1px dashed #5a3c2a;border-radius:12px;padding:16px;background:#140f0b;min-height:58px;font-size:1.15em;margin-bottom:12px;word-break:break-all}
+#rule-payload .ph{opacity:.45}
+#rule-pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+#rule-pool button{padding:16px 10px;border-radius:11px;border:1px solid #5a3c2a;background:#241a12;color:#ffe9d7;cursor:pointer;font-family:inherit;font-size:1em;line-height:1.45}
+#rule-pool button:hover{background:#2e2117}
+#rule-pool button.used{opacity:.35;pointer-events:none}
+#rule-pool button.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:640px){#soc-main{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}#game-count .num{font-size:6em}#game-intro h2{font-size:1.7em}}
 </style>
 
-## 1. SOC 야간 근무
+<div class="game-grid">
+  <div class="game-card" data-open-game="soc" role="button" tabindex="0">
+    <span class="tag">시간 압박 판정 · 방향키</span>
+    <h3>SOC 야간 근무</h3>
+    <p>쏟아지는 알림을 제한 시간 안에 차단할지 통과시킬지 판정한다. 왼쪽은 차단, 오른쪽은 통과. 콤보를 쌓아 등급을 올려라.</p>
+    <button type="button">게임 시작</button>
+  </div>
+  <div class="game-card" data-open-game="rule" role="button" tabindex="0">
+    <span class="tag orange">토큰 조립 · 순서 맞추기</span>
+    <h3>탐지 룰 깨기</h3>
+    <p>이번엔 공격자 쪽이다. 탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립한다. 룰에 걸리는 토큰을 넣으면 스트라이크다.</p>
+    <button type="button">게임 시작</button>
+  </div>
+  <div class="game-card soon">
+    <span class="tag gray">준비 중</span>
+    <h3>다음 게임 준비 중</h3>
+    <p>세 번째 게임은 준비되는 대로 이 자리에 추가된다. 로그 속 침입자 찾기, 404 탐지 게임 같은 후보가 있다.</p>
+    <button type="button" disabled>준비 중</button>
+  </div>
+</div>
 
-알림이 진짜 공격이면 **차단**, 정상이면 **통과**를 눌러라. 제한 시간 안에 판정하지 못하면 놓친 것으로 처리된다. 연속으로 맞히면 콤보 보너스가 붙는다.
+<div id="game-overlay" aria-hidden="true">
+  <div class="wrap">
+    <div class="top"><b id="game-overlay-title">미니게임</b><button type="button" id="game-close" aria-label="닫기">×</button></div>
 
-<div id="soc-game">
-  <div class="hud">
-    <div class="stat"><b id="soc-score">0</b><span>점수</span></div>
-    <div class="stat"><b id="soc-combo">x0</b><span>콤보</span></div>
-    <div class="stat"><b id="soc-left">12</b><span>남은 알림</span></div>
-    <div class="stat"><b id="soc-grade">-</b><span>등급</span></div>
+    <div id="game-intro">
+      <h2 id="game-intro-title"></h2>
+      <p id="game-intro-desc"></p>
+      <button type="button" id="game-start">시작</button>
+    </div>
+
+    <div id="game-count"><div class="num" id="game-count-num">3</div></div>
+
+    <div id="game-soc" style="display:none">
+      <div class="hud">
+        <div class="stat"><b id="soc-score">0</b><span>점수</span></div>
+        <div class="stat"><b id="soc-combo">x0</b><span>콤보</span></div>
+        <div class="stat"><b id="soc-left">12</b><span>남은 알림</span></div>
+        <div class="stat"><b id="soc-grade">-</b><span>등급</span></div>
+      </div>
+      <div id="soc-main">
+        <div id="soc-alert"></div>
+        <div id="soc-feed"></div>
+      </div>
+      <div class="bar"><i id="soc-timer"></i></div>
+      <div id="soc-btns">
+        <button type="button" id="soc-block">← 차단 (공격)</button>
+        <button type="button" id="soc-pass">통과 (정상) →</button>
+      </div>
+      <div class="key-hint">키보드 방향키 ← 차단 · → 통과</div>
+      <div class="msg" id="soc-msg"></div>
+      <button type="button" class="restart" id="soc-restart">다시 근무</button>
+    </div>
+
+    <div id="game-rule" style="display:none">
+      <div class="hud">
+        <div class="stat"><b id="rule-score">0</b><span>점수</span></div>
+        <div class="stat"><b id="rule-round">1/6</b><span>라운드</span></div>
+        <div class="stat"><b id="rule-strike">0</b><span>스트라이크</span></div>
+        <div class="stat"><b id="rule-grade">-</b><span>등급</span></div>
+      </div>
+      <div id="rule-desc"></div>
+      <div id="rule-payload"></div>
+      <div id="rule-pool"></div>
+      <div class="msg" id="rule-msg"></div>
+      <button type="button" class="restart" id="rule-restart">다시 공격</button>
+    </div>
   </div>
-  <div class="main">
-    <div class="alert" id="soc-alert"></div>
-    <div class="feed" id="soc-feed"></div>
-  </div>
-  <div class="bar"><i id="soc-timer"></i></div>
-  <div class="btns">
-    <button type="button" id="soc-block">차단 (공격)</button>
-    <button type="button" id="soc-pass">통과 (정상)</button>
-    <button type="button" id="soc-restart">다시 근무</button>
-  </div>
-  <div id="soc-msg"></div>
 </div>
 
 <script>
 (function () {
-  var cases = [
+  var el = function (id) { return document.getElementById(id); };
+  var overlay = el('game-overlay');
+  var current = null, playing = false, countTimers = [];
+
+  var meta = {
+    soc: { title: 'SOC 야간 근무', desc: '알림이 진짜 공격이면 왼쪽 차단, 정상이면 오른쪽 통과를 눌러라. 제한 시간 안에 판정하지 못하면 놓친 것으로 처리된다. 키보드 방향키도 쓸 수 있다.' },
+    rule: { title: '탐지 룰 깨기', desc: '탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립해라. 올바른 토큰 3개를 순서대로 완성하면 우회 성공, 룰에 걸리는 토큰을 넣으면 스트라이크다.' }
+  };
+
+  function openGame(id) {
+    current = id; playing = false;
+    el('game-overlay-title').textContent = meta[id].title;
+    el('game-intro-title').textContent = meta[id].title;
+    el('game-intro-desc').textContent = meta[id].desc;
+    el('game-intro').style.display = 'block';
+    el('game-intro').classList.remove('fade-in'); void el('game-intro').offsetWidth; el('game-intro').classList.add('fade-in');
+    el('game-count').style.display = 'none';
+    el('game-soc').style.display = 'none';
+    el('game-rule').style.display = 'none';
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeGame() {
+    countTimers.forEach(clearTimeout); countTimers = [];
+    socStopTimer();
+    playing = false; current = null;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('[data-open-game]').forEach(function (card) {
+    card.addEventListener('click', function () { openGame(card.getAttribute('data-open-game')); });
+    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGame(card.getAttribute('data-open-game')); } });
+  });
+  el('game-close').addEventListener('click', closeGame);
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'Escape') closeGame();
+    if (playing && current === 'soc') {
+      if (e.key === 'ArrowLeft') socJudge(true);
+      if (e.key === 'ArrowRight') socJudge(false);
+    }
+  });
+
+  el('game-start').addEventListener('click', function () {
+    el('game-intro').style.display = 'none';
+    var count = el('game-count'), num = el('game-count-num');
+    count.style.display = 'block';
+    [3, 2, 1].forEach(function (n, idx) {
+      countTimers.push(setTimeout(function () {
+        num.textContent = n;
+        num.classList.remove('num'); void num.offsetWidth; num.classList.add('num');
+      }, idx * 900));
+    });
+    countTimers.push(setTimeout(function () {
+      count.style.display = 'none';
+      playing = true;
+      var box = el(current === 'soc' ? 'game-soc' : 'game-rule');
+      box.style.display = 'block';
+      box.classList.remove('fade-in'); void box.offsetWidth; box.classList.add('fade-in');
+      if (current === 'soc') socRestart(); else ruleRestart();
+    }, 2700));
+  });
+
+  /* ===== 게임 1: SOC 야간 근무 (좌/우 판정) ===== */
+  var socCases = [
     { sev: 'SEV2', t: '03:12 로그인 실패 47회\nIP 203.0.113.9 · 계정 admin · 1분 내 반복', atk: true, why: '짧은 시간에 같은 계정으로 실패 반복 = 무차별 대입 의심' },
     { sev: 'INFO', t: '09:03 로그인 성공\n사내 IP · 평소 쓰는 기기 · 업무 시간', atk: false, why: '평소 패턴과 일치' },
     { sev: 'SEV1', t: '02:47 /etc/passwd 다운로드 시도\n외부 IP · 경로 탐색 패턴 ../ 반복', atk: true, why: '경로 탐색으로 시스템 파일 접근 시도' },
@@ -68,176 +219,157 @@ order: 6
     { sev: 'INFO', t: '13:15 회의실 PC에서 문서 열람\n사내 IP · 본인 계정 · 점심 직후', atk: false, why: '일상적인 업무 패턴' }
   ];
   var feedLines = ['[fw] allow 10.0.0.5 -> 443', '[dns] query ok', '[auth] session refresh', '[waf] rule 942100 pass', '[ids] heartbeat ok', '[proxy] cache hit', '[auth] mfa verified', '[fw] deny 198.51.100.7 -> 22'];
-  var i = 0, score = 0, combo = 0, order = [], timer = null, remain = 100;
-  var el = function (id) { return document.getElementById(id); };
-  function grade() { return score >= 180 ? 'S' : score >= 130 ? 'A' : score >= 80 ? 'B' : score >= 40 ? 'C' : '-'; }
-  function feed() {
+  var sI = 0, sScore = 0, sCombo = 0, sOrder = [], sTimer = null, sRemain = 100, sBusy = false;
+  function socGrade() { return sScore >= 180 ? 'S' : sScore >= 130 ? 'A' : sScore >= 80 ? 'B' : sScore >= 40 ? 'C' : '-'; }
+  function socFeed() {
     var lines = [];
-    for (var k = 0; k < 7; k++) lines.push(feedLines[Math.floor(Math.random() * feedLines.length)]);
+    for (var k = 0; k < 8; k++) lines.push(feedLines[Math.floor(Math.random() * feedLines.length)]);
     el('soc-feed').textContent = lines.join('\n');
   }
-  function show(msg) {
-    el('soc-score').textContent = score;
-    el('soc-combo').textContent = 'x' + combo;
-    el('soc-left').textContent = order.length - i;
-    el('soc-grade').textContent = grade();
-    if (i < order.length) {
-      var c = cases[order[i]];
-      var color = c.sev === 'SEV1' ? '#c0392b' : c.sev === 'SEV2' ? '#e67e22' : c.sev === 'SEV3' ? '#f1c40f' : '#1e7a46';
-      el('soc-alert').innerHTML = '<span class="sev" style="background:' + color + ';color:#fff">' + c.sev + '</span>\n' + c.t;
+  function socShow(msg) {
+    el('soc-score').textContent = sScore;
+    el('soc-combo').textContent = 'x' + sCombo;
+    el('soc-left').textContent = sOrder.length - sI;
+    el('soc-grade').textContent = socGrade();
+    var alertBox = el('soc-alert');
+    alertBox.classList.remove('slide-left', 'slide-right');
+    if (sI < sOrder.length) {
+      var c = socCases[sOrder[sI]];
+      var color = c.sev === 'SEV1' ? '#c0392b' : c.sev === 'SEV2' ? '#e67e22' : c.sev === 'SEV3' ? '#b7950b' : '#1e7a46';
+      alertBox.innerHTML = '<span class="sev" style="background:' + color + '">' + c.sev + '</span>\n' + c.t;
     } else {
-      el('soc-alert').textContent = '근무 종료.\n최종 점수 ' + score + '점 · 등급 ' + grade() + '\n' + (score >= 130 ? '오늘 밤은 무사했다.' : score >= 80 ? '몇 개 놓쳤지만 버텼다.' : '공격이 몇 개 지나갔다. 다시 근무해보자.');
+      alertBox.textContent = '근무 종료.\n최종 점수 ' + sScore + '점 · 등급 ' + socGrade() + '\n' + (sScore >= 130 ? '오늘 밤은 무사했다.' : sScore >= 80 ? '몇 개 놓쳤지만 버텼다.' : '공격이 몇 개 지나갔다. 다시 근무해보자.');
     }
     el('soc-msg').textContent = msg || '';
-    feed();
+    socFeed();
   }
-  function startTimer() {
-    clearInterval(timer); remain = 100;
+  function socStopTimer() { if (sTimer) clearInterval(sTimer); sTimer = null; }
+  function socStartTimer() {
+    socStopTimer(); sRemain = 100;
     el('soc-timer').style.width = '100%';
-    if (i >= order.length) return;
-    timer = setInterval(function () {
-      remain -= 2;
-      el('soc-timer').style.width = Math.max(remain, 0) + '%';
-      if (remain <= 0) { clearInterval(timer); combo = 0; score -= 10; i++; show('시간 초과. 알림을 놓쳤다.'); startTimer(); }
+    if (sI >= sOrder.length) return;
+    sTimer = setInterval(function () {
+      sRemain -= 2;
+      el('soc-timer').style.width = Math.max(sRemain, 0) + '%';
+      if (sRemain <= 0) {
+        socStopTimer(); sCombo = 0; sScore -= 10; sI++;
+        socShow('시간 초과. 알림을 놓쳤다.');
+        socStartTimer();
+      }
     }, 100);
   }
-  function judge(block) {
-    if (i >= order.length) return;
-    clearInterval(timer);
-    var c = cases[order[i]];
+  function socJudge(block) {
+    if (!playing || sBusy || sI >= sOrder.length) return;
+    sBusy = true;
+    socStopTimer();
+    el('soc-alert').classList.add(block ? 'slide-left' : 'slide-right');
+    var c = socCases[sOrder[sI]];
     var ok = block === c.atk;
-    if (ok) { combo++; score += 15 + Math.min(combo - 1, 5) * 2; } else { combo = 0; score -= 10; }
-    i++;
-    show((ok ? '정답. ' : '오답. ') + c.why);
-    startTimer();
+    setTimeout(function () {
+      if (ok) { sCombo++; sScore += 15 + Math.min(sCombo - 1, 5) * 2; } else { sCombo = 0; sScore -= 10; }
+      sI++; sBusy = false;
+      socShow((ok ? '정답. ' : '오답. ') + c.why);
+      socStartTimer();
+    }, 230);
   }
-  function restart() {
-    order = cases.map(function (_, k) { return k; }).sort(function () { return Math.random() - 0.5; });
-    i = 0; score = 0; combo = 0;
-    show('근무 시작. 알림을 판정해줘.');
-    startTimer();
+  function socRestart() {
+    sOrder = socCases.map(function (_, k) { return k; }).sort(function () { return Math.random() - 0.5; });
+    sI = 0; sScore = 0; sCombo = 0; sBusy = false;
+    socShow('근무 시작. 알림을 판정해줘.');
+    socStartTimer();
   }
-  el('soc-block').addEventListener('click', function () { judge(true); });
-  el('soc-pass').addEventListener('click', function () { judge(false); });
-  el('soc-restart').addEventListener('click', restart);
-  restart();
-})();
-</script>
+  el('soc-block').addEventListener('click', function () { socJudge(true); });
+  el('soc-pass').addEventListener('click', function () { socJudge(false); });
+  el('soc-restart').addEventListener('click', socRestart);
 
-## 2. 탐지 룰 깨기
-
-이번엔 공격자 쪽이다. 탐지 룰이 무엇을 잡는지 보고, 룰에 걸리지 않는 변형을 골라라. 라운드마다 시도 기회는 2번, 한 번에 뚫으면 보너스가 붙는다.
-
-<style>
-#rule-game{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#ffe9d7;background:#140f0b;border:1px solid #3d2a1f;border-radius:16px;padding:18px;margin:16px 0}
-#rule-game .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-#rule-game .stat{border:1px solid #3d2a1f;border-radius:10px;padding:10px;background:#1d140e;text-align:center}
-#rule-game .stat b{display:block;font-size:1.35em}
-#rule-game .stat span{opacity:.7;font-size:.8em}
-#rule-game .rule{border:1px solid #5a3c2a;border-radius:12px;padding:16px;background:#1d140e;min-height:110px;white-space:pre-line;line-height:1.6;margin-bottom:12px}
-#rule-game .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#rule-game .opts button{padding:14px;border-radius:10px;border:1px solid #5a3c2a;background:#241a12;color:#ffe9d7;cursor:pointer;text-align:left;font-family:inherit;line-height:1.5}
-#rule-game .opts button:hover{background:#2e2117}
-#rule-game .opts button:disabled{opacity:.45;cursor:default}
-#rule-msg{margin-top:12px;min-height:1.4em}
-#rule-restart{margin-top:10px;padding:10px 16px;border-radius:10px;border:1px solid #3d2a1f;background:transparent;color:#ffe9d7;cursor:pointer;font-weight:700}
-@media(max-width:640px){#rule-game .opts{grid-template-columns:1fr}#rule-game .hud{grid-template-columns:repeat(2,1fr)}}
-</style>
-
-<div id="rule-game">
-  <div class="hud">
-    <div class="stat"><b id="rule-score">0</b><span>점수</span></div>
-    <div class="stat"><b id="rule-round">1/6</b><span>라운드</span></div>
-    <div class="stat"><b id="rule-try">2</b><span>남은 시도</span></div>
-    <div class="stat"><b id="rule-grade">-</b><span>등급</span></div>
-  </div>
-  <div class="rule" id="rule-desc"></div>
-  <div class="opts" id="rule-opts"></div>
-  <div id="rule-msg"></div>
-  <button type="button" id="rule-restart">다시 공격</button>
-</div>
-
-<script>
-(function () {
-  var rounds = [
-    { rule: '탐지 룰: 요청 본문에 "UNION SELECT" 문자열이 있으면 차단한다. (대소문자 구분)', opts: [
-      { t: "' UNION SELECT password FROM users --", ok: false, why: '룰 문자열과 정확히 일치해서 차단됐다' },
-      { t: "' union select password from users --", ok: true, why: '대소문자를 구분하는 룰이라 소문자로 우회됐다. 룰은 대소문자 무시로 고쳐야 한다' },
-      { t: "' OR 1=1 --", ok: false, why: '다른 룰(항상 참 조건)에 걸렸다' },
-      { t: '정상 로그인 요청', ok: false, why: '공격이 아니라서 목적을 달성하지 못했다' } ] },
-    { rule: '탐지 룰: 1분 안에 로그인 실패 10회를 넘으면 IP를 차단한다.', opts: [
-      { t: '같은 IP로 1분에 100회 시도', ok: false, why: '임계값을 넘겨 차단됐다' },
-      { t: '여러 IP로 나눠 천천히 시도', ok: true, why: 'IP 기준 임계값만으로는 분산 시도를 못 잡는다. 계정 기준 탐지가 같이 필요하다' },
-      { t: '비밀번호를 한 번에 맞히기', ok: false, why: '비밀번호를 모르니 불가능하다' },
-      { t: '로그인 페이지를 새로고침 반복', ok: false, why: '실패 기록이 쌓이지 않아 목적을 달성하지 못했다' } ] },
-    { rule: '탐지 룰: URL에 "../"가 포함되면 차단한다.', opts: [
-      { t: '/download?file=../../etc/passwd', ok: false, why: '룰 문자열이 그대로 들어 있어 차단됐다' },
-      { t: '/download?file=..%2f..%2fetc%2fpasswd', ok: true, why: 'URL 인코딩을 디코딩한 뒤 검사하지 않으면 우회된다' },
-      { t: '/download?file=report.pdf', ok: false, why: '정상 파일이라 목적을 달성하지 못했다' },
-      { t: '/admin 페이지 직접 접속', ok: false, why: '인증 룰에 걸렸다' } ] },
-    { rule: '탐지 룰: 관리자 페이지 접속은 사내 IP에서만 허용한다.', opts: [
-      { t: '해외 IP에서 관리자 페이지 접속', ok: false, why: '허용 IP가 아니라 차단됐다' },
-      { t: '탈취한 세션 쿠키로 일반 페이지 접속', ok: true, why: 'IP 룰은 세션 탈취를 못 잡는다. 세션 사용 맥락 탐지가 필요하다' },
-      { t: '관리자 계정으로 로그인 시도 반복', ok: false, why: '실패 임계값 룰에 걸렸다' },
-      { t: '일반 사용자 계정으로 접속', ok: false, why: '권한이 없어 목적을 달성하지 못했다' } ] },
-    { rule: '탐지 룰: 파일 업로드 확장자가 exe, sh, php면 차단한다.', opts: [
-      { t: 'shell.php 업로드', ok: false, why: '차단 확장자라 막혔다' },
-      { t: 'shell.php.jpg 업로드 후 서버 설정 허점 노리기', ok: true, why: '확장자만 보는 룰은 이중 확장자와 실제 내용 검사를 놓친다' },
-      { t: 'photo.jpg 업로드', ok: false, why: '정상 파일이라 목적을 달성하지 못했다' },
-      { t: 'virus.exe 업로드', ok: false, why: '차단 확장자라 막혔다' } ] },
-    { rule: '탐지 룰: 새벽 2~5시 접속은 전부 알림을 보낸다.', opts: [
-      { t: '새벽 3시에 접속', ok: false, why: '알림이 가서 관제사가 확인했다' },
-      { t: '업무 시간에 정상 업무처럼 천천히 접속', ok: true, why: '시간대 룰은 업무 시간 공격을 못 잡는다. 행위 기반 탐지가 필요하다' },
-      { t: '새벽에 대량 다운로드', ok: false, why: '알림과 트래픽 룰에 같이 걸렸다' },
-      { t: '접속하지 않기', ok: false, why: '목적을 달성하지 못했다' } ] }
+  /* ===== 게임 2: 탐지 룰 깨기 (토큰 조립) ===== */
+  var ruleRounds = [
+    { rule: '탐지 룰: 요청 본문에 "UNION SELECT" 문자열이 있으면 차단한다. (대소문자 구분)\n토큰 3개를 순서대로 조립해 우회해라.',
+      seq: ['union', 'select', 'password'],
+      pool: ['UNION', 'union', 'SELECT', 'select', 'password', 'OR', '1=1'],
+      traps: { 'UNION': '대문자 UNION은 룰 문자열에 그대로 걸린다', 'SELECT': '대문자 SELECT는 룰 문자열에 그대로 걸린다' },
+      why: '대소문자를 구분하는 룰이라 소문자로 우회됐다. 룰은 대소문자 무시로 고쳐야 한다' },
+    { rule: '탐지 룰: 1분 안에 로그인 실패 10회를 넘으면 그 IP를 차단한다.\n토큰 3개를 순서대로 조립해 우회해라.',
+      seq: ['IP 분산', '간격 늘리기', '계정 순회'],
+      pool: ['같은 IP', 'IP 분산', '1분 100회', '간격 늘리기', '계정 순회', '새벽 접속', '관리자 계정'],
+      traps: { '같은 IP': '같은 IP로 몰아치면 임계값에 걸린다', '1분 100회': '속도가 너무 빠르면 바로 차단된다' },
+      why: 'IP 기준 임계값만으로는 분산 시도를 못 잡는다. 계정 기준 탐지가 같이 필요하다' },
+    { rule: '탐지 룰: URL에 "../"가 포함되면 차단한다.\n토큰 3개를 순서대로 조립해 우회해라.',
+      seq: ['..%2f', '..%2f', 'etc%2fpasswd'],
+      pool: ['../', '..%2f', '..%2f', '/etc/passwd', 'etc%2fpasswd', 'report.pdf', '/admin'],
+      traps: { '../': '"../"는 룰 문자열에 그대로 걸린다', '/etc/passwd': '평문 경로는 검사에 걸리기 쉽다' },
+      why: 'URL 인코딩을 디코딩한 뒤 검사하지 않으면 우회된다' },
+    { rule: '탐지 룰: 관리자 페이지 접속은 사내 IP에서만 허용한다.\n토큰 3개를 순서대로 조립해 우회해라.',
+      seq: ['세션 쿠키 탈취', '일반 페이지 접속', '맥락 위장'],
+      pool: ['해외 IP', '/admin 직접 접속', '세션 쿠키 탈취', '일반 페이지 접속', '맥락 위장', '휴면 계정', '새벽 접속'],
+      traps: { '해외 IP': '허용 IP가 아니라 차단된다', '/admin 직접 접속': '관리자 페이지는 IP 룰에 걸린다' },
+      why: 'IP 룰은 세션 탈취를 못 잡는다. 세션 사용 맥락 탐지가 필요하다' },
+    { rule: '탐지 룰: 업로드 확장자가 exe, sh, php면 차단한다.\n토큰 3개를 순서대로 조립해 우회해라.',
+      seq: ['shell', '.php', '.jpg'],
+      pool: ['shell.php', 'shell', '.php', '.jpg', 'virus.exe', 'photo', '.png'],
+      traps: { 'shell.php': 'php 확장자로 끝나면 차단된다', 'virus.exe': 'exe 확장자는 차단된다' },
+      why: '확장자만 보는 룰은 이중 확장자와 실제 내용 검사를 놓친다' },
+    { rule: '탐지 룰: 새벽 2~5시 접속은 전부 알림을 보낸다.\n토큰 3개를 순서대로 조립해 우회해라.',
+      seq: ['업무 시간', '천천히', '정상 패턴'],
+      pool: ['새벽 3시', '대량 다운로드', '업무 시간', '천천히', '정상 패턴', '해외 IP', '휴면 계정'],
+      traps: { '새벽 3시': '알림이 가서 관제사가 확인한다', '대량 다운로드': '트래픽 룰에 같이 걸린다' },
+      why: '시간대 룰은 업무 시간 공격을 못 잡는다. 행위 기반 탐지가 필요하다' }
   ];
-  var i = 0, score = 0, tries = 2, locked = false;
-  var el = function (id) { return document.getElementById(id); };
-  function grade() { return score >= 110 ? 'S' : score >= 80 ? 'A' : score >= 50 ? 'B' : score >= 25 ? 'C' : '-'; }
-  function show(msg) {
-    el('rule-score').textContent = score;
-    el('rule-round').textContent = Math.min(i + 1, rounds.length) + '/' + rounds.length;
-    el('rule-try').textContent = tries;
-    el('rule-grade').textContent = grade();
+  var rI = 0, rScore = 0, rStrikes = 0, rBuilt = [], rRoundStrikes = 0, rLocked = false;
+  function ruleGrade() { return rScore >= 130 ? 'S' : rScore >= 100 ? 'A' : rScore >= 70 ? 'B' : rScore >= 40 ? 'C' : '-'; }
+  function ruleShow(msg) {
+    el('rule-score').textContent = rScore;
+    el('rule-round').textContent = Math.min(rI + 1, ruleRounds.length) + '/' + ruleRounds.length;
+    el('rule-strike').textContent = rStrikes;
+    el('rule-grade').textContent = ruleGrade();
     el('rule-msg').textContent = msg || '';
-    var box = el('rule-opts');
-    box.innerHTML = '';
-    if (i >= rounds.length) {
-      el('rule-desc').textContent = '공격 종료.\n최종 점수 ' + score + '점 · 등급 ' + grade() + '\n룰은 만들었다고 끝이 아니다. 우회로 깨봐야 구멍이 보인다.';
+    el('rule-payload').innerHTML = rBuilt.length ? rBuilt.join(' ') : '<span class="ph">여기에 페이로드가 조립된다</span>';
+    var pool = el('rule-pool');
+    pool.innerHTML = '';
+    if (rI >= ruleRounds.length) {
+      el('rule-desc').textContent = '공격 종료.\n최종 점수 ' + rScore + '점 · 등급 ' + ruleGrade() + ' · 스트라이크 ' + rStrikes + '회\n룰은 만들었다고 끝이 아니다. 우회로 깨봐야 구멍이 보인다.';
       return;
     }
-    el('rule-desc').textContent = rounds[i].rule;
-    rounds[i].opts.forEach(function (o) {
+    el('rule-desc').textContent = ruleRounds[rI].rule;
+    var tokens = ruleRounds[rI].pool.slice().sort(function () { return Math.random() - 0.5; });
+    tokens.forEach(function (tok) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = o.t;
-      b.addEventListener('click', function () { pick(o, b); });
-      box.appendChild(b);
+      b.textContent = tok;
+      if (rBuilt.indexOf(tok) !== -1 && tok !== '..%2f') b.classList.add('used');
+      if (tok === '..%2f' && rBuilt.filter(function (x) { return x === tok; }).length >= 2) b.classList.add('used');
+      b.addEventListener('click', function () { rulePick(tok, b); });
+      pool.appendChild(b);
     });
   }
-  function pick(o, btn) {
-    if (locked || i >= rounds.length) return;
-    if (o.ok) {
-      score += tries === 2 ? 25 : 15;
-      locked = true;
-      show('우회 성공. ' + o.why);
-      setTimeout(function () { i++; tries = 2; locked = false; show('다음 룰이다.'); }, 1600);
-    } else {
-      tries--;
-      btn.disabled = true;
-      if (tries <= 0) {
-        locked = true;
-        show('탐지됐다. ' + o.why + ' 이 라운드는 실패.');
-        setTimeout(function () { i++; tries = 2; locked = false; show('다음 룰이다.'); }, 1600);
+  function rulePick(tok, btn) {
+    if (!playing || rLocked || rI >= ruleRounds.length) return;
+    var round = ruleRounds[rI];
+    if (round.traps[tok]) {
+      rStrikes++; rRoundStrikes++; rBuilt = [];
+      btn.classList.add('shake');
+      ruleShow('탐지됐다. ' + round.traps[tok] + '. 조립이 초기화됐다. (스트라이크 ' + rStrikes + ')');
+      return;
+    }
+    if (tok === round.seq[rBuilt.length]) {
+      rBuilt.push(tok);
+      if (rBuilt.length === round.seq.length) {
+        rScore += Math.max(25 - rRoundStrikes * 5, 5);
+        rLocked = true;
+        ruleShow('우회 성공. ' + round.why);
+        setTimeout(function () { rI++; rBuilt = []; rRoundStrikes = 0; rLocked = false; ruleShow('다음 룰이다.'); }, 1700);
       } else {
-        show('탐지됐다. ' + o.why + ' 기회가 한 번 남았다.');
-        el('rule-try').textContent = tries;
+        ruleShow('좋아, 다음 토큰을 골라라. (' + rBuilt.length + '/3)');
       }
+    } else {
+      btn.classList.add('shake');
+      ruleShow('순서가 아니다. 그 토큰은 지금 자리에 맞지 않는다.');
     }
   }
-  el('rule-restart').addEventListener('click', function () { i = 0; score = 0; tries = 2; locked = false; show('다시 공격 시작.'); });
-  show('룰을 보고 우회 방법을 골라라.');
+  function ruleRestart() {
+    rI = 0; rScore = 0; rStrikes = 0; rBuilt = []; rRoundStrikes = 0; rLocked = false;
+    ruleShow('룰을 보고 토큰을 순서대로 조립해라.');
+  }
+  el('rule-restart').addEventListener('click', ruleRestart);
 })();
 </script>
-
-다음 게임은 준비되는 대로 이 페이지에 추가된다.
