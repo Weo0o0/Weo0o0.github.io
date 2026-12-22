@@ -63,6 +63,18 @@ order: 6
 #rule-pool button.used{opacity:.35;pointer-events:none}
 #rule-pool button.shake{animation:shake .35s ease}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#rule-hint{margin-top:12px;padding:11px 18px;border-radius:10px;border:1px solid #8a6d1f;background:#2a2110;color:#ffe9a8;cursor:pointer;font-weight:700}
+#rule-hint:disabled{opacity:.45;cursor:default}
+#rule-hint.pulse{animation:hintPulse 1s ease infinite;border-color:#f1c40f;color:#fff3c4}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(241,196,15,.0)}50%{box-shadow:0 0 0 6px rgba(241,196,15,.25)}}
+.game-card .tag.blue{background:#122a3a;color:#7dcfff}
+/* Log hunt */
+#log-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#log-list button{padding:11px 12px;border-radius:9px;border:1px solid #1f3d2a;background:#0e1d14;color:#d7ffe0;cursor:pointer;font-family:inherit;font-size:.86em;text-align:left;line-height:1.5;word-break:break-all}
+#log-list button:hover{background:#14301f}
+#log-list button.wrong{opacity:.4;border-color:#c0392b;pointer-events:none}
+#log-list button.found{border-color:#2ecc71;background:#123524;pointer-events:none}
+@media(max-width:640px){#log-list{grid-template-columns:1fr}}
 @media(max-width:640px){#soc-main{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}#game-count .num{font-size:6em}#game-intro h2{font-size:1.7em}}
 </style>
 
@@ -79,10 +91,16 @@ order: 6
     <p>이번엔 공격자 쪽이다. 탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립한다. 룰에 걸리는 토큰을 넣으면 스트라이크다.</p>
     <button type="button">게임 시작</button>
   </div>
+  <div class="game-card" data-open-game="log" role="button" tabindex="0">
+    <span class="tag blue">로그 탐색 · 줄 클릭</span>
+    <h3>로그 속 침입자 찾기</h3>
+    <p>로그 목록 속에 침입 흔적이 있는 줄이 하나 숨어 있다. 제한 시간 안에 그 줄을 직접 클릭해 잡아라. 라운드가 갈수록 줄은 늘고 시간은 준다.</p>
+    <button type="button">게임 시작</button>
+  </div>
   <div class="game-card soon">
     <span class="tag gray">준비 중</span>
     <h3>다음 게임 준비 중</h3>
-    <p>세 번째 게임은 준비되는 대로 이 자리에 추가된다. 로그 속 침입자 찾기, 404 탐지 게임 같은 후보가 있다.</p>
+    <p>네 번째 게임은 준비되는 대로 이 자리에 추가된다. 404 탐지 게임 같은 후보가 있다.</p>
     <button type="button" disabled>준비 중</button>
   </div>
 </div>
@@ -131,7 +149,21 @@ order: 6
       <div id="rule-payload"></div>
       <div id="rule-pool"></div>
       <div class="msg" id="rule-msg"></div>
+      <button type="button" id="rule-hint">힌트 보기 (-5점)</button>
       <button type="button" class="restart" id="rule-restart">다시 공격</button>
+    </div>
+
+    <div id="game-log" style="display:none">
+      <div class="hud">
+        <div class="stat"><b id="log-score">0</b><span>점수</span></div>
+        <div class="stat"><b id="log-round">1/6</b><span>라운드</span></div>
+        <div class="stat"><b id="log-time">20</b><span>남은 시간(초)</span></div>
+        <div class="stat"><b id="log-grade">-</b><span>등급</span></div>
+      </div>
+      <div class="bar"><i id="log-timer"></i></div>
+      <div id="log-list"></div>
+      <div class="msg" id="log-msg"></div>
+      <button type="button" class="restart" id="log-restart">다시 찾기</button>
     </div>
   </div>
 </div>
@@ -144,7 +176,8 @@ order: 6
 
   var meta = {
     soc: { title: 'SOC 야간 근무', desc: '알림이 진짜 공격이면 왼쪽 차단, 정상이면 오른쪽 통과를 눌러라. 제한 시간 안에 판정하지 못하면 놓친 것으로 처리된다. 키보드 방향키도 쓸 수 있다.' },
-    rule: { title: '탐지 룰 깨기', desc: '탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립해라. 올바른 토큰 3개를 순서대로 완성하면 우회 성공, 룰에 걸리는 토큰을 넣으면 스트라이크다.' }
+    rule: { title: '탐지 룰 깨기', desc: '탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립해라. 올바른 토큰 3개를 순서대로 완성하면 우회 성공, 룰에 걸리는 토큰을 넣으면 스트라이크다. 막히면 힌트 버튼을 눌러라. 힌트는 5점이 깎인다.' },
+    log: { title: '로그 속 침입자 찾기', desc: '로그 목록 속에 침입 흔적이 있는 줄이 하나 숨어 있다. 제한 시간 안에 그 줄을 직접 클릭해 잡아라. 정상 줄을 클릭하면 감점, 시간 초과하면 놓친 것이다.' }
   };
 
   function openGame(id) {
@@ -157,13 +190,14 @@ order: 6
     el('game-count').style.display = 'none';
     el('game-soc').style.display = 'none';
     el('game-rule').style.display = 'none';
+    el('game-log').style.display = 'none';
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
   function closeGame() {
     countTimers.forEach(clearTimeout); countTimers = [];
-    socStopTimer();
+    socStopTimer(); logStopTimer();
     playing = false; current = null;
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
@@ -196,10 +230,10 @@ order: 6
     countTimers.push(setTimeout(function () {
       count.style.display = 'none';
       playing = true;
-      var box = el(current === 'soc' ? 'game-soc' : 'game-rule');
+      var box = el(current === 'soc' ? 'game-soc' : current === 'rule' ? 'game-rule' : 'game-log');
       box.style.display = 'block';
       box.classList.remove('fade-in'); void box.offsetWidth; box.classList.add('fade-in');
-      if (current === 'soc') socRestart(); else ruleRestart();
+      if (current === 'soc') socRestart(); else if (current === 'rule') ruleRestart(); else logRestart();
     }, 2700));
   });
 
@@ -245,14 +279,14 @@ order: 6
   }
   function socStopTimer() { if (sTimer) clearInterval(sTimer); sTimer = null; }
   function socStartTimer() {
-    socStopTimer(); sRemain = 100;
+    socStopTimer(); logStopTimer(); sRemain = 100;
     el('soc-timer').style.width = '100%';
     if (sI >= sOrder.length) return;
     sTimer = setInterval(function () {
       sRemain -= 2;
       el('soc-timer').style.width = Math.max(sRemain, 0) + '%';
       if (sRemain <= 0) {
-        socStopTimer(); sCombo = 0; sScore -= 10; sI++;
+        socStopTimer(); logStopTimer(); sCombo = 0; sScore -= 10; sI++;
         socShow('시간 초과. 알림을 놓쳤다.');
         socStartTimer();
       }
@@ -261,7 +295,7 @@ order: 6
   function socJudge(block) {
     if (!playing || sBusy || sI >= sOrder.length) return;
     sBusy = true;
-    socStopTimer();
+    socStopTimer(); logStopTimer();
     el('soc-alert').classList.add(block ? 'slide-left' : 'slide-right');
     var c = socCases[sOrder[sI]];
     var ok = block === c.atk;
@@ -315,7 +349,15 @@ order: 6
       traps: { '새벽 3시': '알림이 가서 관제사가 확인한다', '대량 다운로드': '트래픽 룰에 같이 걸린다' },
       why: '시간대 룰은 업무 시간 공격을 못 잡는다. 행위 기반 탐지가 필요하다' }
   ];
-  var rI = 0, rScore = 0, rStrikes = 0, rBuilt = [], rRoundStrikes = 0, rLocked = false;
+  var ruleHints = [
+    '룰은 대문자 문자열을 찾고 있어. 같은 뜻인데 모양이 다른 토큰부터 봐.',
+    '룰은 한 IP의 속도만 보고 있어. 시도하는 쪽의 모양을 바꾸는 토큰을 봐.',
+    '룰은 평문 패턴만 찾고 있어. 같은 경로를 다르게 적는 토큰을 봐.',
+    '룰은 접속 위치만 막고 있어. 이미 로그인된 상태를 이용하는 토큰을 봐.',
+    '룰은 파일 이름의 끝만 보고 있어. 끝을 속이는 토큰 조합을 봐.',
+    '룰은 시간대만 보고 있어. 알림이 안 가는 시간과 속도를 고르는 토큰을 봐.'
+  ];
+  var rI = 0, rScore = 0, rStrikes = 0, rBuilt = [], rRoundStrikes = 0, rLocked = false, rHintUsed = false;
   function ruleGrade() { return rScore >= 130 ? 'S' : rScore >= 100 ? 'A' : rScore >= 70 ? 'B' : rScore >= 40 ? 'C' : '-'; }
   function ruleShow(msg) {
     el('rule-score').textContent = rScore;
@@ -323,6 +365,10 @@ order: 6
     el('rule-strike').textContent = rStrikes;
     el('rule-grade').textContent = ruleGrade();
     el('rule-msg').textContent = msg || '';
+    var hintBtn = el('rule-hint');
+    hintBtn.disabled = rHintUsed || rI >= ruleRounds.length;
+    hintBtn.textContent = rHintUsed ? '힌트 사용됨 (-5점)' : '힌트 보기 (-5점)';
+    hintBtn.classList.toggle('pulse', !rHintUsed && rRoundStrikes >= 1 && rI < ruleRounds.length);
     el('rule-payload').innerHTML = rBuilt.length ? rBuilt.join(' ') : '<span class="ph">여기에 페이로드가 조립된다</span>';
     var pool = el('rule-pool');
     pool.innerHTML = '';
@@ -357,7 +403,7 @@ order: 6
         rScore += Math.max(25 - rRoundStrikes * 5, 5);
         rLocked = true;
         ruleShow('우회 성공. ' + round.why);
-        setTimeout(function () { rI++; rBuilt = []; rRoundStrikes = 0; rLocked = false; ruleShow('다음 룰이다.'); }, 1700);
+        setTimeout(function () { rI++; rBuilt = []; rRoundStrikes = 0; rLocked = false; rHintUsed = false; ruleShow('다음 룰이다.'); }, 1700);
       } else {
         ruleShow('좋아, 다음 토큰을 골라라. (' + rBuilt.length + '/3)');
       }
@@ -367,9 +413,111 @@ order: 6
     }
   }
   function ruleRestart() {
-    rI = 0; rScore = 0; rStrikes = 0; rBuilt = []; rRoundStrikes = 0; rLocked = false;
+    rI = 0; rScore = 0; rStrikes = 0; rBuilt = []; rRoundStrikes = 0; rLocked = false; rHintUsed = false;
     ruleShow('룰을 보고 토큰을 순서대로 조립해라.');
   }
   el('rule-restart').addEventListener('click', ruleRestart);
+  el('rule-hint').addEventListener('click', function () {
+    if (!playing || rLocked || rHintUsed || rI >= ruleRounds.length) return;
+    rHintUsed = true;
+    rScore -= 5;
+    ruleShow('힌트: ' + ruleHints[rI] + ' (-5점)');
+  });
+  /* ===== 게임 3: 로그 속 침입자 찾기 (줄 클릭) ===== */
+  var logRounds = [
+    { lines: 10, time: 20, bad: '03:14:22 203.0.113.44 user=admin LOGIN_SUCCESS src=overseas mfa=none', why: '새벽 시간에 해외 IP에서 관리자 로그인이 성공했고 MFA도 없다.' },
+    { lines: 11, time: 18, bad: '02:41:07 198.51.100.23 user=svc-backup TRANSFER bytes=4.8GB dst=external', why: '새벽에 백업 계정이 외부로 대량 전송했다. 정기 백업은 사내 저장소로 간다.' },
+    { lines: 12, time: 16, bad: '04:02:51 192.0.2.77 user=dormant_lee LOGIN_SUCCESS last_login=731d_ago', why: '2년 가까이 안 쓰던 휴면 계정이 새벽에 갑자기 로그인했다.' },
+    { lines: 13, time: 14, bad: '01:27:39 203.0.113.9 user=web GET /download?file=..%2f..%2fetc%2fpasswd 200', why: '인코딩된 경로 탐색으로 시스템 파일을 받아갔다. 응답도 200이다.' },
+    { lines: 14, time: 12, bad: '03:58:12 198.51.100.8 user=kim SESSION_REUSE ip_change=KR->overseas 6min', why: '같은 세션이 6분 만에 다른 나라 IP에서 다시 쓰였다. 세션 탈취 의심이다.' },
+    { lines: 14, time: 10, bad: '02:09:44 192.0.2.31 user=deploy CRON_ADD cmd=curl_external_sh interval=5m', why: '새벽에 외부 스크립트를 주기 실행하는 cron이 등록됐다. 지속성 확보 패턴이다.' }
+  ];
+  var normalUsers = ['kim', 'lee', 'park', 'choi', 'jung', 'svc-backup', 'deploy', 'web'];
+  var normalEvents = [
+    'LOGIN_SUCCESS src=office mfa=ok', 'LOGIN_FAIL src=office reason=typo', 'GET /posts 200', 'GET /games 200',
+    'POST /comment 201', 'SESSION_REFRESH ok', 'TRANSFER bytes=12MB dst=internal', 'GET /assets/app.css 304',
+    'LOGIN_SUCCESS src=vpn mfa=ok', 'BACKUP_DONE dst=internal-snapshot', 'GET /projects 200', 'LOGOUT ok'
+  ];
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function normalLine() {
+    var h = 8 + Math.floor(Math.random() * 11);
+    var ip = '10.0.' + Math.floor(Math.random() * 4) + '.' + (10 + Math.floor(Math.random() * 200));
+    return pad(h) + ':' + pad(Math.floor(Math.random() * 60)) + ':' + pad(Math.floor(Math.random() * 60)) +
+      ' ' + ip + ' user=' + normalUsers[Math.floor(Math.random() * normalUsers.length)] +
+      ' ' + normalEvents[Math.floor(Math.random() * normalEvents.length)];
+  }
+  var lI = 0, lScore = 0, lTimer = null, lRemain = 0, lTotal = 1, lLocked = false, lStrikes = 0;
+  function logGrade() { return lScore >= 130 ? 'S' : lScore >= 100 ? 'A' : lScore >= 70 ? 'B' : lScore >= 40 ? 'C' : '-'; }
+  function logStopTimer() { if (lTimer) clearInterval(lTimer); lTimer = null; }
+  function logShow(msg) {
+    el('log-score').textContent = lScore;
+    el('log-round').textContent = Math.min(lI + 1, logRounds.length) + '/' + logRounds.length;
+    el('log-time').textContent = Math.ceil(lRemain);
+    el('log-grade').textContent = logGrade();
+    el('log-timer').style.width = Math.max(lRemain / lTotal * 100, 0) + '%';
+    if (msg !== undefined) el('log-msg').textContent = msg;
+  }
+  function logRound() {
+    lLocked = false;
+    var round = logRounds[lI];
+    lTotal = round.time; lRemain = round.time;
+    var lines = [];
+    for (var k = 0; k < round.lines - 1; k++) lines.push({ t: normalLine(), bad: false });
+    lines.splice(Math.floor(Math.random() * round.lines), 0, { t: round.bad, bad: true });
+    var box = el('log-list');
+    box.innerHTML = '';
+    lines.forEach(function (line) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = line.t;
+      b.addEventListener('click', function () { logPick(line, b); });
+      box.appendChild(b);
+    });
+    logShow('침입 흔적이 있는 줄을 클릭해라. (' + round.lines + '줄 중 1줄)');
+    logStopTimer();
+    lTimer = setInterval(function () {
+      lRemain -= 0.1;
+      if (lRemain <= 0) {
+        lRemain = 0; logStopTimer(); lLocked = true;
+        logShow('시간 초과. 놓쳤다. 정답은 이 줄이었다: ' + round.bad + ' — ' + round.why);
+        setTimeout(logNext, 2200);
+      }
+      logShow();
+    }, 100);
+  }
+  function logNext() {
+    lI++;
+    if (lI >= logRounds.length) {
+      logStopTimer();
+      el('log-list').innerHTML = '';
+      lRemain = 0;
+      logShow('수색 종료. 최종 점수 ' + lScore + '점 · 등급 ' + logGrade() + ' · 오클릭 ' + lStrikes + '회');
+    } else {
+      logRound();
+    }
+  }
+  function logPick(line, btn) {
+    if (!playing || lLocked || lI >= logRounds.length) return;
+    if (line.bad) {
+      lLocked = true;
+      logStopTimer();
+      btn.classList.add('found');
+      var gain = 15 + Math.round(lRemain);
+      lScore += gain;
+      logShow('잡았다. +' + gain + '점. ' + logRounds[lI].why);
+      setTimeout(logNext, 1900);
+    } else {
+      lStrikes++;
+      lScore -= 10;
+      btn.classList.add('wrong');
+      logShow('정상 줄이다. -10점. 시간, IP, 계정, 이벤트를 같이 봐라.');
+    }
+  }
+  function logRestart() {
+    lI = 0; lScore = 0; lStrikes = 0; lLocked = false;
+    logRound();
+  }
+  el('log-restart').addEventListener('click', logRestart);
+
 })();
 </script>
