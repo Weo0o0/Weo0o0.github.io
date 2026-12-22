@@ -58,6 +58,46 @@ date: 2026-12-22 23:58:00 +0900
 
 구분하는 질문은 하나다. **"화면이 옛날 것인가, 내가 누구인지가 문제인가."** 전자면 캐시, 후자면 쿠키다.
 
+### 직접 눌러보기
+
+서버에는 새 화면이 배포됐지만 캐시에는 옛 화면이 남아 있는 상황을 재현한 데모다. 버튼을 눌러보면서 화면, 로그인 상태, 서버 로그가 각각 어떻게 달라지는지 확인해보자.
+
+<div id="cookie-cache-demo" style="border:1px solid var(--main-border-color,#d9d9d9);border-radius:12px;padding:16px;margin:16px 0">
+  <div id="ccd-screen" style="border:1px dashed var(--main-border-color,#d9d9d9);border-radius:8px;padding:12px;margin-bottom:12px"></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button type="button" data-ccd="visit">페이지 열기</button>
+    <button type="button" data-ccd="hard">강력 새로고침</button>
+    <button type="button" data-ccd="login">로그인</button>
+    <button type="button" data-ccd="delcookie">쿠키 삭제</button>
+    <button type="button" data-ccd="delcache">캐시 삭제</button>
+  </div>
+  <div id="ccd-log" style="margin-top:12px;font-size:0.9em;opacity:0.85;white-space:pre-line"></div>
+</div>
+<script>
+(function () {
+  var state = { cache: '옛 화면 (v1)', cookie: false, log: [] };
+  var screen = document.getElementById('ccd-screen');
+  var logBox = document.getElementById('ccd-log');
+  function render(msg) {
+    if (msg) state.log.unshift(msg);
+    screen.innerHTML = '<strong>' + state.cache + '</strong><br>' +
+      (state.cookie ? '로그인 상태: 로그인됨' : '로그인 상태: 안 됨');
+    logBox.textContent = state.log.slice(0, 4).join('\n');
+  }
+  document.querySelectorAll('[data-ccd]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var a = btn.getAttribute('data-ccd');
+      if (a === 'visit') render('페이지 열기 → 캐시에 있는 옛 화면 표시. 서버 로그에는 요청이 남지 않는다');
+      if (a === 'hard') { state.cache = '새 화면 (v2)'; render('강력 새로고침 → 캐시를 건너뛰고 서버에서 새 화면을 받는다'); }
+      if (a === 'login') { state.cookie = true; render('로그인 → 서버가 세션 쿠키를 맡긴다'); }
+      if (a === 'delcookie') { state.cookie = false; render('쿠키 삭제 → 로그인이 풀린다. 화면(캐시)은 그대로다'); }
+      if (a === 'delcache') { state.cache = '새 화면 (v2)'; render('캐시 삭제 → 다음 방문 때 서버에서 새 화면을 받는다. 로그인은 유지된다'); }
+    });
+  });
+  render('서버에는 새 화면(v2)이 배포돼 있지만, 캐시에는 옛 화면(v1)이 남아 있다');
+})();
+</script>
+
 ## 딥다이브
 
 ### 쿠키를 지키는 속성 세 가지
