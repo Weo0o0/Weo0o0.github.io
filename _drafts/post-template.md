@@ -27,8 +27,6 @@ Mermaid: flowchart 만 쓴다. pie, gantt, mindmap, timeline 은 쓰지 않는�
 
 ## 1. 도입 (Context & Goal)
 
-한 줄로 말하면 이렇습니다.
-
 > 무엇을 했고, 무엇을 배웠는지 한 문장
 {: .wn-lede}
 
@@ -154,7 +152,7 @@ flowchart LR
 
 같은 변경을 PR로 올리면 리뷰에서 먼저 보는 것.
 
-### 주니어 실전 팁 3가지
+### 내가 챙길 것 3가지
 
 1. 
 2. 
