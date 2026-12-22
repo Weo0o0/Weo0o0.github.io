@@ -7,20 +7,22 @@ order: 6
 보안 관제를 소재로 한 미니게임 모음이다. 카드를 눌러 들어가면 전체 화면으로 게임이 열린다. 게임마다 조작 방식이 다르다.
 
 <style>
-.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
-.game-card{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:20px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:column;gap:10px;min-height:190px}
-.game-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
-.game-card h3{margin:0;font-size:1.25em}
-.game-card p{margin:0;opacity:.85;line-height:1.55;flex:1}
-.game-card .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8em;font-weight:700;background:#123524;color:#7dffb0;width:fit-content}
+.game-grid{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+.game-card{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:18px 20px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;box-sizing:border-box}
+.game-card:hover{transform:translateX(4px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.game-card h3{margin:0;font-size:1.25em;flex:0 0 190px}
+.game-card p{margin:0;opacity:.85;line-height:1.55;flex:1;min-width:0}
+.game-card .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8em;font-weight:700;background:#123524;color:#7dffb0;width:fit-content;flex:0 0 auto;text-align:center}
 .game-card .tag.orange{background:#3a2412;color:#ffb37d}
 .game-card .tag.gray{background:#2a2a2a;color:#bbb}
-.game-card button{padding:12px;border-radius:10px;border:0;background:#1e7a46;color:#fff;font-weight:700;cursor:pointer;font-size:1em}
+.game-card button{padding:12px 20px;border-radius:10px;border:0;background:#1e7a46;color:#fff;font-weight:700;cursor:pointer;font-size:1em;flex:0 0 140px}
 .game-card.soon{cursor:default;opacity:.75}
 .game-card.soon button{background:#555;cursor:default}
-#game-overlay{position:fixed;inset:0;z-index:9999;background:rgba(3,6,4,.97);color:#eafff0;display:none;opacity:0;transition:opacity .35s ease;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-y:auto}
+#game-overlay{--urgency:0;--pulse-dur:2.2s;position:fixed;inset:0;z-index:9999;background:rgba(3,6,4,.97);color:#eafff0;display:none;opacity:0;transition:opacity .35s ease,background .4s ease;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-y:auto}
+#game-overlay::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:var(--urgency);box-shadow:inset 0 0 120px 40px rgba(220,40,30,.75),inset 0 0 36px 8px rgba(255,60,40,.8);animation:urgencyPulse var(--pulse-dur) ease-in-out infinite}
+@keyframes urgencyPulse{0%,100%{opacity:calc(var(--urgency)*.45)}50%{opacity:var(--urgency)}}
 #game-overlay.open{display:block;opacity:1}
-#game-overlay .wrap{max-width:980px;margin:0 auto;padding:24px 18px 40px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+#game-overlay .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:24px 18px 40px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column}
 #game-overlay .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 #game-overlay .top b{font-size:1.1em;letter-spacing:.05em}
 #game-close{background:transparent;border:1px solid #2a5a3c;color:#eafff0;border-radius:999px;width:42px;height:42px;font-size:1.2em;cursor:pointer}
@@ -76,6 +78,10 @@ order: 6
 #log-list button.found{border-color:#2ecc71;background:#123524;pointer-events:none}
 @media(max-width:640px){#log-list{grid-template-columns:1fr}}
 @media(max-width:640px){#soc-main{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}#game-count .num{font-size:6em}#game-intro h2{font-size:1.7em}}
+#log-next{display:none;margin-top:14px;padding:14px 28px;border-radius:11px;border:0;background:#1e7a46;color:#fff;font-weight:800;cursor:pointer;font-size:1.05em}
+#log-next.show{display:inline-block}
+@media(max-width:760px){.game-card{flex-direction:column;align-items:stretch;gap:10px}.game-card h3{flex:none}.game-card button{flex:none;width:100%}.game-card .tag{align-self:flex-start}}
+@media(prefers-reduced-motion:reduce){#game-overlay::before,.fade-in,#game-count .num,#rule-pool button.shake,#rule-hint.pulse{animation:none!important}.game-card,#soc-alert{transition:none}}
 </style>
 
 <div class="game-grid">
@@ -163,6 +169,7 @@ order: 6
       <div class="bar"><i id="log-timer"></i></div>
       <div id="log-list"></div>
       <div class="msg" id="log-msg"></div>
+      <button type="button" id="log-next">다음 문제</button>
       <button type="button" class="restart" id="log-restart">다시 찾기</button>
     </div>
   </div>
@@ -180,8 +187,15 @@ order: 6
     log: { title: '로그 속 침입자 찾기', desc: '로그 목록 속에 침입 흔적이 있는 줄이 하나 숨어 있다. 제한 시간 안에 그 줄을 직접 클릭해 잡아라. 정상 줄을 클릭하면 감점, 시간 초과하면 놓친 것이다.' }
   };
 
+  function setUrgency(v) {
+    v = Math.max(0, Math.min(1, v));
+    overlay.style.setProperty('--urgency', v.toFixed(2));
+    overlay.style.setProperty('--pulse-dur', (2.2 - v * 1.5).toFixed(2) + 's');
+    overlay.style.background = 'rgba(' + Math.round(3 + v * 38) + ',6,4,.97)';
+  }
+  function timerUrgency(ratio) { return ratio <= 0.5 ? 0.15 + (0.5 - ratio) * 1.7 : 0; }
   function openGame(id) {
-    current = id; playing = false;
+    current = id; playing = false; setUrgency(0);
     el('game-overlay-title').textContent = meta[id].title;
     el('game-intro-title').textContent = meta[id].title;
     el('game-intro-desc').textContent = meta[id].desc;
@@ -198,7 +212,7 @@ order: 6
   function closeGame() {
     countTimers.forEach(clearTimeout); countTimers = [];
     socStopTimer(); logStopTimer();
-    playing = false; current = null;
+    playing = false; current = null; setUrgency(0);
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -272,6 +286,7 @@ order: 6
       var color = c.sev === 'SEV1' ? '#c0392b' : c.sev === 'SEV2' ? '#e67e22' : c.sev === 'SEV3' ? '#b7950b' : '#1e7a46';
       alertBox.innerHTML = '<span class="sev" style="background:' + color + '">' + c.sev + '</span>\n' + c.t;
     } else {
+      setUrgency(0);
       alertBox.textContent = '근무 종료.\n최종 점수 ' + sScore + '점 · 등급 ' + socGrade() + '\n' + (sScore >= 130 ? '오늘 밤은 무사했다.' : sScore >= 80 ? '몇 개 놓쳤지만 버텼다.' : '공격이 몇 개 지나갔다. 다시 근무해보자.');
     }
     el('soc-msg').textContent = msg || '';
@@ -279,12 +294,15 @@ order: 6
   }
   function socStopTimer() { if (sTimer) clearInterval(sTimer); sTimer = null; }
   function socStartTimer() {
-    socStopTimer(); logStopTimer(); sRemain = 100;
+    socStopTimer(); logStopTimer(); sRemain = 100; setUrgency(0);
     el('soc-timer').style.width = '100%';
+    el('soc-timer').style.background = '#2ecc71';
     if (sI >= sOrder.length) return;
     sTimer = setInterval(function () {
       sRemain -= 2;
       el('soc-timer').style.width = Math.max(sRemain, 0) + '%';
+      el('soc-timer').style.background = sRemain <= 25 ? '#e74c3c' : sRemain <= 50 ? '#e67e22' : '#2ecc71';
+      setUrgency(timerUrgency(sRemain / 100));
       if (sRemain <= 0) {
         socStopTimer(); logStopTimer(); sCombo = 0; sScore -= 10; sI++;
         socShow('시간 초과. 알림을 놓쳤다.');
@@ -295,7 +313,7 @@ order: 6
   function socJudge(block) {
     if (!playing || sBusy || sI >= sOrder.length) return;
     sBusy = true;
-    socStopTimer(); logStopTimer();
+    socStopTimer(); logStopTimer(); setUrgency(0);
     el('soc-alert').classList.add(block ? 'slide-left' : 'slide-right');
     var c = socCases[sOrder[sI]];
     var ok = block === c.atk;
@@ -364,6 +382,7 @@ order: 6
     el('rule-round').textContent = Math.min(rI + 1, ruleRounds.length) + '/' + ruleRounds.length;
     el('rule-strike').textContent = rStrikes;
     el('rule-grade').textContent = ruleGrade();
+    setUrgency(rI >= ruleRounds.length ? 0 : Math.min(rStrikes, 3) / 3);
     el('rule-msg').textContent = msg || '';
     var hintBtn = el('rule-hint');
     hintBtn.disabled = rHintUsed || rI >= ruleRounds.length;
@@ -457,8 +476,15 @@ order: 6
     el('log-timer').style.width = Math.max(lRemain / lTotal * 100, 0) + '%';
     if (msg !== undefined) el('log-msg').textContent = msg;
   }
+  function logShowNext() {
+    var btn = el('log-next');
+    btn.textContent = lI >= logRounds.length - 1 ? '결과 보기' : '다음 문제';
+    btn.classList.add('show');
+    btn.focus();
+  }
   function logRound() {
-    lLocked = false;
+    lLocked = false; setUrgency(0);
+    el('log-next').classList.remove('show');
     var round = logRounds[lI];
     lTotal = round.time; lRemain = round.time;
     var lines = [];
@@ -470,6 +496,7 @@ order: 6
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = line.t;
+      if (line.bad) b.setAttribute('data-bad', '1');
       b.addEventListener('click', function () { logPick(line, b); });
       box.appendChild(b);
     });
@@ -477,18 +504,23 @@ order: 6
     logStopTimer();
     lTimer = setInterval(function () {
       lRemain -= 0.1;
+      setUrgency(timerUrgency(lRemain / lTotal));
+      el('log-timer').style.background = lRemain / lTotal <= 0.25 ? '#e74c3c' : lRemain / lTotal <= 0.5 ? '#e67e22' : '#2ecc71';
       if (lRemain <= 0) {
-        lRemain = 0; logStopTimer(); lLocked = true;
+        lRemain = 0; logStopTimer(); lLocked = true; setUrgency(0);
+        var badBtn = el('log-list').querySelector('[data-bad]');
+        if (badBtn) badBtn.classList.add('found');
         logShow('시간 초과. 놓쳤다. 정답은 이 줄이었다: ' + round.bad + ' — ' + round.why);
-        setTimeout(logNext, 2200);
+        logShowNext();
       }
       logShow();
     }, 100);
   }
   function logNext() {
+    el('log-next').classList.remove('show');
     lI++;
     if (lI >= logRounds.length) {
-      logStopTimer();
+      logStopTimer(); setUrgency(0);
       el('log-list').innerHTML = '';
       lRemain = 0;
       logShow('수색 종료. 최종 점수 ' + lScore + '점 · 등급 ' + logGrade() + ' · 오클릭 ' + lStrikes + '회');
@@ -504,8 +536,9 @@ order: 6
       btn.classList.add('found');
       var gain = 15 + Math.round(lRemain);
       lScore += gain;
+      setUrgency(0);
       logShow('잡았다. +' + gain + '점. ' + logRounds[lI].why);
-      setTimeout(logNext, 1900);
+      logShowNext();
     } else {
       lStrikes++;
       lScore -= 10;
@@ -518,6 +551,7 @@ order: 6
     logRound();
   }
   el('log-restart').addEventListener('click', logRestart);
+  el('log-next').addEventListener('click', function () { if (lLocked) logNext(); });
 
 })();
 </script>
