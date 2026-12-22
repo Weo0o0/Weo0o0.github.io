@@ -36,3 +36,7 @@ _site
 
 # impeccable critique snapshots
 .impeccable/
+
+# Secrets
+.env
+*.key
