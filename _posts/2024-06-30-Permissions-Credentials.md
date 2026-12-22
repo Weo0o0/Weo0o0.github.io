@@ -2,7 +2,9 @@
 
 layout: post
 title: "해커관점에서 본 권한과 자격"
-categories: etc
+categories: [security]
+description: "해커 관점에서 권한과 자격의 차이를 정리했습니다."
+permalink: /etc/Permissions-Credentials/
 tags: [이론, 권한, 자격]
 toc: true
 

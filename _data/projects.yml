@@ -11,3 +11,30 @@
   summary: GitHub 저장소를 Obsidian 안에서 도서관 카드로 정리하는 템플릿입니다.
   url: https://github.com/Weo0o0/obsidian-repo-library
   updated: 2026-09-04
+
+- name: easy-log-packet-analyzer
+  title: Easy Log Packet Analyzer
+  group: 보안 도구
+  status: 진행
+  language: Python
+  summary: 로그와 패킷 파일을 모아 보안 입문자도 이해하기 쉬운 한국어로 보여주는 분석 도구입니다.
+  url: https://github.com/Weo0o0/easy-log-packet-analyzer
+  updated: 2026-12-22
+
+- name: fastapi-structure-analyzer
+  title: FastAPI 구조 분석기
+  group: 보안 도구
+  status: 진행
+  language: Python
+  summary: FastAPI 프로젝트를 실행하지 않고 파일·API·호출 관계와 보안 의심 항목을 분석하는 로컬 학습 도구입니다.
+  url: https://github.com/Weo0o0/fastapi-structure-analyzer
+  updated: 2026-12-22
+
+- name: RookiRooki
+  title: RookiRooki (Mini-SIEM)
+  group: 보안 도구
+  status: 완료
+  language: Python
+  summary: Suricata 룰로 패킷을 분석해 탐지부터 트리아지·격리까지 체험하는 경량 Mini-SIEM입니다.
+  url: https://github.com/Weo0o0/RookiRooki
+  updated: 2026-12-22

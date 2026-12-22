@@ -1,7 +1,9 @@
 ---
 layout: post
 title:  "SQLi란?"
-categories: SQLi
+categories: [security]
+description: "SQL 인젝션 공격의 원리와 기본 개념을 정리했습니다."
+permalink: /SQLi/SQLi-basic/
 tags: [SQLi, 이론, 옵션]
 toc: true
 ---

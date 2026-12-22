@@ -1,7 +1,9 @@
 ---
 layout: post
 title:  "SQLi-sqlma 옵션 리스트 01"
-categories: SQLi
+categories: [security]
+description: "sqlmap 주요 옵션 목록을 정리한 첫 번째 글입니다."
+permalink: /SQLi/SQLi-sqlmap-otion-01/
 tags: [SQLi, sqlmap, 이론, 옵션]
 toc: true
 

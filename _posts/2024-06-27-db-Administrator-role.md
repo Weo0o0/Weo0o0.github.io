@@ -1,7 +1,9 @@
 ---
 layout: post
 title:  "데이터베이스 관리자 역활"
-categories: Database
+categories: [development]
+description: "데이터베이스 관리자의 역할과 책임을 정리했습니다."
+permalink: /Database/db-Administrator-role/
 tags: [데이터베이스, 관리자 권한, 이론]
 toc: true
 published: true

@@ -1,7 +1,9 @@
 ---
 layout: post
 title:  "데이터베이스 설계 및 SQL쿼리"
-categories: Database SQL
+categories: [development]
+description: "데이터베이스 설계와 SQL 쿼리 기초를 정리했습니다."
+permalink: /database/sql/Database-with-SQL-query/
 tags: [SQL, 데이터베이스,이론]
 toc: true
 ---

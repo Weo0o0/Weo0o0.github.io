@@ -1,7 +1,9 @@
 ---
 layout: post
 title:  "디지털 논리"
-categories: Digital-Logic
+categories: [development]
+description: "디지털 논리 회로의 기초 개념을 정리했습니다."
+permalink: /Digital-Logic/Digital-Logic/
 tags: [디지털 논리, 이론]
 toc: true
 ---

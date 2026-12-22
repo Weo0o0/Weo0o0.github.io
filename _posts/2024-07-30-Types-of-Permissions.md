@@ -1,7 +1,9 @@
 ---
 layout: post
 title: "관리자 권한의 종류와 시스템 권한"
-categories: etc
+categories: [security]
+description: "관리자 권한의 종류와 시스템 권한의 차이를 정리했습니다."
+permalink: /etc/Types-of-Permissions/
 tags: [이론, 권한]
 toc: true
 ---
@@ -20,7 +22,6 @@ toc: true
 
 ## 🧑‍🏫관리자 권한 (Administrator Privileges)
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-22-57-51-image.png)
 
 **설명**: 일반적으로 컴퓨터나 네트워크의 관리 및 유지보수를 담당하는 사용자에게 부여되는 권한이다
 
@@ -33,7 +34,6 @@ toc: true
 
 ### 일반 사용자 권한 (Regular User Privileges)
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-22-58-50-image.png)
 
 - **설명**: 특정 작업에 제한된 권한을 가진 사용자.
 - **역할**:
@@ -53,7 +53,6 @@ toc: true
 
 ## 🛠️시스템 권한 (System Privileges)
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-22-59-33-image.png)
 
 - **설명**: 운영체제의 핵심 부분을 제어할 수 있는 최고 수준의 권한이다.
   
@@ -71,7 +70,6 @@ toc: true
 
 ### 루트 권한 (Root Privileges)
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-23-05-30-image.png)
 
 리눅스 환경에서 ps -ef 명령어를 활용하여 프로세스의(ps) -e(모든 프로세스) -f(full format으로 세센의 정보 표시)정보를 확인한다.
 
@@ -88,13 +86,11 @@ ps -ef
 
 ## ⚙️기타 시스템 권한
 
-![스크린샷 2024-07-30 224919.png](../images/2024-07-30-Types-of-Permissions/eb0f61862cfc099e507d23abc9106be8402923b1.png)
 
 윈도우 11기준 작업 관리자 -> 자세히에서 확인 가능하다.
 
 ### NETWORK SERVICE 권한
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-22-29-50-image.png)
 
 - **설명**: 네트워크 서비스 계정은 네트워크 관련 서비스나 작업을 수행하는 데 사용되는 계정이다. 이 계정은 로컬 시스템에 제한된 권한을 가지고 있지만 네트워크 리소스에 액세스할 수 있는 권한이 있다.
 - **역할**:
@@ -105,7 +101,6 @@ ps -ef
 
 ### LOCAL SERVICE 권한
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-22-31-12-image.png)
 
 - **설명**: 로컬 서비스 계정은 로컬 시스템의 서비스나 작업을 수행하는 데 사용되는 계정이다. 이 계정은 네트워크 리소스에 접근할 수 없는 제한된 권한을 가지고 있다.
 - **역할**:
@@ -116,7 +111,6 @@ ps -ef
 
 ### UMFD 권한 (User-Mode Driver Framework Host)
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-22-31-33-image.png)
 
 - **설명**: UMFD는 사용자 모드 드라이버 프레임워크(UMDF) 호스트 프로세스를 실행하는 계정이다. UMDF는 드라이버를 사용자 모드에서 실행하여 시스템 안정성을 높이는 기술이다.
 - **역할**:
@@ -127,7 +121,6 @@ ps -ef
 
 ### DWM 권한 (Desktop Window Manager)
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-22-31-56-image.png)
 
 - **설명**: DWM은 윈도우 운영 체제에서 데스크탑 창 관리자(Desktop Window Manager) 프로세스를 실행하는 계정이다. 이 프로세스는 윈도우의 그래픽 사용자 인터페이스를 관리한다.
 - **역할**:
@@ -140,7 +133,6 @@ ps -ef
 
 공격자는 희생자의 hfs프로그램의 취약점을 활용하여 메타익스플로잇의 미터프리터 세센이 연결되었다는 가정한다.
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-23-18-39-image.png)
 
 희생자 유저 아이디를 확인하기 위해 getuid 명령어를 입력한다.
 
@@ -150,7 +142,6 @@ getuid
 
 희생자의 hfs프로그램은 일반사용자(IEUser) 권한으로 동작되는 것을 확인할 수 있다. 
 
-![](../images/2024-07-30-Types-of-Permissions/2024-07-30-23-20-01-image.png)
 
 만약 공격자가 미터프리터 세센를 활용하여 프로그램 삭제와 ,사용자 계정 관리 (생성, 삭제, 권한 부여),시스템 설정 변경 등 포스트 익스플로잇을 한다고 했을때
 
