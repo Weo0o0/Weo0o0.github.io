@@ -1,4 +1,5 @@
 ---
+title: 개인정보처리방침
 icon: fas fa-shield-alt
 order: 5
 ---
