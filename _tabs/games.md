@@ -124,4 +124,120 @@ order: 6
 })();
 </script>
 
+## 2. 탐지 룰 깨기
+
+이번엔 공격자 쪽이다. 탐지 룰이 무엇을 잡는지 보고, 룰에 걸리지 않는 변형을 골라라. 라운드마다 시도 기회는 2번, 한 번에 뚫으면 보너스가 붙는다.
+
+<style>
+#rule-game{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#ffe9d7;background:#140f0b;border:1px solid #3d2a1f;border-radius:16px;padding:18px;margin:16px 0}
+#rule-game .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+#rule-game .stat{border:1px solid #3d2a1f;border-radius:10px;padding:10px;background:#1d140e;text-align:center}
+#rule-game .stat b{display:block;font-size:1.35em}
+#rule-game .stat span{opacity:.7;font-size:.8em}
+#rule-game .rule{border:1px solid #5a3c2a;border-radius:12px;padding:16px;background:#1d140e;min-height:110px;white-space:pre-line;line-height:1.6;margin-bottom:12px}
+#rule-game .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rule-game .opts button{padding:14px;border-radius:10px;border:1px solid #5a3c2a;background:#241a12;color:#ffe9d7;cursor:pointer;text-align:left;font-family:inherit;line-height:1.5}
+#rule-game .opts button:hover{background:#2e2117}
+#rule-game .opts button:disabled{opacity:.45;cursor:default}
+#rule-msg{margin-top:12px;min-height:1.4em}
+#rule-restart{margin-top:10px;padding:10px 16px;border-radius:10px;border:1px solid #3d2a1f;background:transparent;color:#ffe9d7;cursor:pointer;font-weight:700}
+@media(max-width:640px){#rule-game .opts{grid-template-columns:1fr}#rule-game .hud{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div id="rule-game">
+  <div class="hud">
+    <div class="stat"><b id="rule-score">0</b><span>점수</span></div>
+    <div class="stat"><b id="rule-round">1/6</b><span>라운드</span></div>
+    <div class="stat"><b id="rule-try">2</b><span>남은 시도</span></div>
+    <div class="stat"><b id="rule-grade">-</b><span>등급</span></div>
+  </div>
+  <div class="rule" id="rule-desc"></div>
+  <div class="opts" id="rule-opts"></div>
+  <div id="rule-msg"></div>
+  <button type="button" id="rule-restart">다시 공격</button>
+</div>
+
+<script>
+(function () {
+  var rounds = [
+    { rule: '탐지 룰: 요청 본문에 "UNION SELECT" 문자열이 있으면 차단한다. (대소문자 구분)', opts: [
+      { t: "' UNION SELECT password FROM users --", ok: false, why: '룰 문자열과 정확히 일치해서 차단됐다' },
+      { t: "' union select password from users --", ok: true, why: '대소문자를 구분하는 룰이라 소문자로 우회됐다. 룰은 대소문자 무시로 고쳐야 한다' },
+      { t: "' OR 1=1 --", ok: false, why: '다른 룰(항상 참 조건)에 걸렸다' },
+      { t: '정상 로그인 요청', ok: false, why: '공격이 아니라서 목적을 달성하지 못했다' } ] },
+    { rule: '탐지 룰: 1분 안에 로그인 실패 10회를 넘으면 IP를 차단한다.', opts: [
+      { t: '같은 IP로 1분에 100회 시도', ok: false, why: '임계값을 넘겨 차단됐다' },
+      { t: '여러 IP로 나눠 천천히 시도', ok: true, why: 'IP 기준 임계값만으로는 분산 시도를 못 잡는다. 계정 기준 탐지가 같이 필요하다' },
+      { t: '비밀번호를 한 번에 맞히기', ok: false, why: '비밀번호를 모르니 불가능하다' },
+      { t: '로그인 페이지를 새로고침 반복', ok: false, why: '실패 기록이 쌓이지 않아 목적을 달성하지 못했다' } ] },
+    { rule: '탐지 룰: URL에 "../"가 포함되면 차단한다.', opts: [
+      { t: '/download?file=../../etc/passwd', ok: false, why: '룰 문자열이 그대로 들어 있어 차단됐다' },
+      { t: '/download?file=..%2f..%2fetc%2fpasswd', ok: true, why: 'URL 인코딩을 디코딩한 뒤 검사하지 않으면 우회된다' },
+      { t: '/download?file=report.pdf', ok: false, why: '정상 파일이라 목적을 달성하지 못했다' },
+      { t: '/admin 페이지 직접 접속', ok: false, why: '인증 룰에 걸렸다' } ] },
+    { rule: '탐지 룰: 관리자 페이지 접속은 사내 IP에서만 허용한다.', opts: [
+      { t: '해외 IP에서 관리자 페이지 접속', ok: false, why: '허용 IP가 아니라 차단됐다' },
+      { t: '탈취한 세션 쿠키로 일반 페이지 접속', ok: true, why: 'IP 룰은 세션 탈취를 못 잡는다. 세션 사용 맥락 탐지가 필요하다' },
+      { t: '관리자 계정으로 로그인 시도 반복', ok: false, why: '실패 임계값 룰에 걸렸다' },
+      { t: '일반 사용자 계정으로 접속', ok: false, why: '권한이 없어 목적을 달성하지 못했다' } ] },
+    { rule: '탐지 룰: 파일 업로드 확장자가 exe, sh, php면 차단한다.', opts: [
+      { t: 'shell.php 업로드', ok: false, why: '차단 확장자라 막혔다' },
+      { t: 'shell.php.jpg 업로드 후 서버 설정 허점 노리기', ok: true, why: '확장자만 보는 룰은 이중 확장자와 실제 내용 검사를 놓친다' },
+      { t: 'photo.jpg 업로드', ok: false, why: '정상 파일이라 목적을 달성하지 못했다' },
+      { t: 'virus.exe 업로드', ok: false, why: '차단 확장자라 막혔다' } ] },
+    { rule: '탐지 룰: 새벽 2~5시 접속은 전부 알림을 보낸다.', opts: [
+      { t: '새벽 3시에 접속', ok: false, why: '알림이 가서 관제사가 확인했다' },
+      { t: '업무 시간에 정상 업무처럼 천천히 접속', ok: true, why: '시간대 룰은 업무 시간 공격을 못 잡는다. 행위 기반 탐지가 필요하다' },
+      { t: '새벽에 대량 다운로드', ok: false, why: '알림과 트래픽 룰에 같이 걸렸다' },
+      { t: '접속하지 않기', ok: false, why: '목적을 달성하지 못했다' } ] }
+  ];
+  var i = 0, score = 0, tries = 2, locked = false;
+  var el = function (id) { return document.getElementById(id); };
+  function grade() { return score >= 110 ? 'S' : score >= 80 ? 'A' : score >= 50 ? 'B' : score >= 25 ? 'C' : '-'; }
+  function show(msg) {
+    el('rule-score').textContent = score;
+    el('rule-round').textContent = Math.min(i + 1, rounds.length) + '/' + rounds.length;
+    el('rule-try').textContent = tries;
+    el('rule-grade').textContent = grade();
+    el('rule-msg').textContent = msg || '';
+    var box = el('rule-opts');
+    box.innerHTML = '';
+    if (i >= rounds.length) {
+      el('rule-desc').textContent = '공격 종료.\n최종 점수 ' + score + '점 · 등급 ' + grade() + '\n룰은 만들었다고 끝이 아니다. 우회로 깨봐야 구멍이 보인다.';
+      return;
+    }
+    el('rule-desc').textContent = rounds[i].rule;
+    rounds[i].opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o.t;
+      b.addEventListener('click', function () { pick(o, b); });
+      box.appendChild(b);
+    });
+  }
+  function pick(o, btn) {
+    if (locked || i >= rounds.length) return;
+    if (o.ok) {
+      score += tries === 2 ? 25 : 15;
+      locked = true;
+      show('우회 성공. ' + o.why);
+      setTimeout(function () { i++; tries = 2; locked = false; show('다음 룰이다.'); }, 1600);
+    } else {
+      tries--;
+      btn.disabled = true;
+      if (tries <= 0) {
+        locked = true;
+        show('탐지됐다. ' + o.why + ' 이 라운드는 실패.');
+        setTimeout(function () { i++; tries = 2; locked = false; show('다음 룰이다.'); }, 1600);
+      } else {
+        show('탐지됐다. ' + o.why + ' 기회가 한 번 남았다.');
+        el('rule-try').textContent = tries;
+      }
+    }
+  }
+  el('rule-restart').addEventListener('click', function () { i = 0; score = 0; tries = 2; locked = false; show('다시 공격 시작.'); });
+  show('룰을 보고 우회 방법을 골라라.');
+})();
+</script>
+
 다음 게임은 준비되는 대로 이 페이지에 추가된다.
