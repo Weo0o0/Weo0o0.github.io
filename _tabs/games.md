@@ -8,14 +8,16 @@ order: 6
 
 <style>
 .game-grid{display:flex;flex-direction:column;gap:12px;margin:18px 0}
-.game-card{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:18px 20px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;box-sizing:border-box}
+.game-card{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:18px 20px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;column-gap:20px;width:100%;box-sizing:border-box}
 .game-card:hover{transform:translateX(4px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
-.game-card h3{margin:0;font-size:1.25em;flex:0 0 190px}
-.game-card p{margin:0;opacity:.85;line-height:1.55;flex:1;min-width:0}
-.game-card .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8em;font-weight:700;background:#123524;color:#7dffb0;width:fit-content;flex:0 0 auto;text-align:center}
+.game-info{min-width:0;text-align:left}
+.game-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.game-card h3{margin:0;font-size:1.25em;line-height:1.3}
+.game-card p{margin:0;opacity:.85;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.game-card .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8em;font-weight:700;background:#123524;color:#7dffb0;width:fit-content;flex:0 0 auto;text-align:center;white-space:nowrap}
 .game-card .tag.orange{background:#3a2412;color:#ffb37d}
 .game-card .tag.gray{background:#2a2a2a;color:#bbb}
-.game-card button{padding:12px 20px;border-radius:10px;border:0;background:#1e7a46;color:#fff;font-weight:700;cursor:pointer;font-size:1em;flex:0 0 140px}
+.game-card button{padding:12px 20px;border-radius:10px;border:0;background:#1e7a46;color:#fff;font-weight:700;cursor:pointer;font-size:1em;width:140px;justify-self:end;align-self:center}
 .game-card.soon{cursor:default;opacity:.75}
 .game-card.soon button{background:#555;cursor:default}
 #game-overlay{--urgency:0;--pulse-dur:2.2s;position:fixed;inset:0;z-index:9999;background:rgba(3,6,4,.97);color:#eafff0;display:none;opacity:0;transition:opacity .35s ease,background .4s ease;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-y:auto}
@@ -70,6 +72,7 @@ order: 6
 #rule-hint.pulse{animation:hintPulse 1s ease infinite;border-color:#f1c40f;color:#fff3c4}
 @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(241,196,15,.0)}50%{box-shadow:0 0 0 6px rgba(241,196,15,.25)}}
 .game-card .tag.blue{background:#122a3a;color:#7dcfff}
+.game-card .tag.purple{background:#2a123a;color:#d7a8ff}
 /* Log hunt */
 #log-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #log-list button{padding:11px 12px;border-radius:9px;border:1px solid #1f3d2a;background:#0e1d14;color:#d7ffe0;cursor:pointer;font-family:inherit;font-size:.86em;text-align:left;line-height:1.5;word-break:break-all}
@@ -80,33 +83,56 @@ order: 6
 @media(max-width:640px){#soc-main{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}#game-count .num{font-size:6em}#game-intro h2{font-size:1.7em}}
 #log-next{display:none;margin-top:14px;padding:14px 28px;border-radius:11px;border:0;background:#1e7a46;color:#fff;font-weight:800;cursor:pointer;font-size:1.05em}
 #log-next.show{display:inline-block}
-@media(max-width:760px){.game-card{flex-direction:column;align-items:stretch;gap:10px}.game-card h3{flex:none}.game-card button{flex:none;width:100%}.game-card .tag{align-self:flex-start}}
+@media(max-width:760px){.game-card{grid-template-columns:1fr;row-gap:14px}.game-card button{width:100%;justify-self:stretch}}
+/* Packet timing */
+#packet-attack{border:1px solid #4a2a5a;border-radius:14px;padding:18px;background:#170e1d;min-height:84px;white-space:pre-line;line-height:1.7;margin-bottom:14px;font-size:1.05em}
+#packet-track{position:relative;height:64px;border:1px solid #4a2a5a;border-radius:14px;background:linear-gradient(90deg,#1a0e22,#24102e,#1a0e22);overflow:hidden;margin:10px 0 14px}
+#packet-zone{position:absolute;top:0;bottom:0;background:rgba(46,204,113,.35);border-left:2px solid #2ecc71;border-right:2px solid #2ecc71;box-sizing:border-box}
+#packet-perfect{position:absolute;top:0;bottom:0;background:rgba(46,204,113,.75);box-sizing:border-box}
+#packet-marker{position:absolute;top:4px;bottom:4px;width:6px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.9)}
+#packet-marker.hit{background:#2ecc71;box-shadow:0 0 16px #2ecc71}
+#packet-marker.miss{background:#e74c3c;box-shadow:0 0 16px #e74c3c}
+#packet-block{width:100%;padding:22px;border-radius:12px;border:0;background:#7d3c98;color:#fff;font-weight:800;cursor:pointer;font-size:1.2em}
+#packet-block:disabled{opacity:.45;cursor:default}
+#packet-next{display:none;margin-top:14px;padding:14px 28px;border-radius:11px;border:0;background:#1e7a46;color:#fff;font-weight:800;cursor:pointer;font-size:1.05em}
+#packet-next.show{display:inline-block}
 @media(prefers-reduced-motion:reduce){#game-overlay::before,.fade-in,#game-count .num,#rule-pool button.shake,#rule-hint.pulse{animation:none!important}.game-card,#soc-alert{transition:none}}
 </style>
 
 <div class="game-grid">
   <div class="game-card" data-open-game="soc" role="button" tabindex="0">
-    <span class="tag">시간 압박 판정 · 방향키</span>
-    <h3>SOC 야간 근무</h3>
-    <p>쏟아지는 알림을 제한 시간 안에 차단할지 통과시킬지 판정한다. 왼쪽은 차단, 오른쪽은 통과. 콤보를 쌓아 등급을 올려라.</p>
+    <div class="game-info">
+      <div class="game-head"><h3>SOC 야간 근무</h3><span class="tag">시간 압박 판정 · 방향키</span></div>
+      <p>알림을 제한 시간 안에 차단할지 통과시킬지 판정한다. 왼쪽은 차단, 오른쪽은 통과다.</p>
+    </div>
     <button type="button">게임 시작</button>
   </div>
   <div class="game-card" data-open-game="rule" role="button" tabindex="0">
-    <span class="tag orange">토큰 조립 · 순서 맞추기</span>
-    <h3>탐지 룰 깨기</h3>
-    <p>이번엔 공격자 쪽이다. 탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립한다. 룰에 걸리는 토큰을 넣으면 스트라이크다.</p>
+    <div class="game-info">
+      <div class="game-head"><h3>탐지 룰 깨기</h3><span class="tag orange">토큰 조립 · 순서 맞추기</span></div>
+      <p>공격자 쪽에서 토큰을 순서대로 탭해 우회 페이로드를 조립한다. 룰에 걸리는 토큰은 스트라이크다.</p>
+    </div>
     <button type="button">게임 시작</button>
   </div>
   <div class="game-card" data-open-game="log" role="button" tabindex="0">
-    <span class="tag blue">로그 탐색 · 줄 클릭</span>
-    <h3>로그 속 침입자 찾기</h3>
-    <p>로그 목록 속에 침입 흔적이 있는 줄이 하나 숨어 있다. 제한 시간 안에 그 줄을 직접 클릭해 잡아라. 라운드가 갈수록 줄은 늘고 시간은 준다.</p>
+    <div class="game-info">
+      <div class="game-head"><h3>로그 속 침입자 찾기</h3><span class="tag blue">로그 탐색 · 줄 클릭</span></div>
+      <p>로그 목록에서 침입 흔적이 있는 줄 하나를 제한 시간 안에 직접 클릭해 잡는다.</p>
+    </div>
+    <button type="button">게임 시작</button>
+  </div>
+  <div class="game-card" data-open-game="packet" role="button" tabindex="0">
+    <div class="game-info">
+      <div class="game-head"><h3>패킷 차단 타이밍</h3><span class="tag purple">타이밍 · 클릭/스페이스</span></div>
+      <p>왕복하는 마커가 초록 차단 구간 안에 있을 때 멈춰 공격 패킷을 막는다. 중앙에 가까울수록 높은 점수다.</p>
+    </div>
     <button type="button">게임 시작</button>
   </div>
   <div class="game-card soon">
-    <span class="tag gray">준비 중</span>
-    <h3>다음 게임 준비 중</h3>
-    <p>네 번째 게임은 준비되는 대로 이 자리에 추가된다. 404 탐지 게임 같은 후보가 있다.</p>
+    <div class="game-info">
+      <div class="game-head"><h3>다음 게임 준비 중</h3><span class="tag gray">준비 중</span></div>
+      <p>다섯 번째 게임은 준비되는 대로 이 자리에 추가된다.</p>
+    </div>
     <button type="button" disabled>준비 중</button>
   </div>
 </div>
@@ -172,6 +198,22 @@ order: 6
       <button type="button" id="log-next">다음 문제</button>
       <button type="button" class="restart" id="log-restart">다시 찾기</button>
     </div>
+
+    <div id="game-packet" style="display:none">
+      <div class="hud">
+        <div class="stat"><b id="packet-score">0</b><span>점수</span></div>
+        <div class="stat"><b id="packet-round">1/8</b><span>라운드</span></div>
+        <div class="stat"><b id="packet-combo">x0</b><span>콤보</span></div>
+        <div class="stat"><b id="packet-grade">-</b><span>등급</span></div>
+      </div>
+      <div id="packet-attack"></div>
+      <div id="packet-track"><div id="packet-zone"></div><div id="packet-perfect"></div><div id="packet-marker"></div></div>
+      <button type="button" id="packet-block">차단!</button>
+      <div class="key-hint">마커가 초록 구간 안에 있을 때 클릭 또는 스페이스바 · 진한 중앙이 퍼펙트 구간</div>
+      <div class="msg" id="packet-msg"></div>
+      <button type="button" id="packet-next">다음 패킷</button>
+      <button type="button" class="restart" id="packet-restart">다시 차단</button>
+    </div>
   </div>
 </div>
 
@@ -184,7 +226,8 @@ order: 6
   var meta = {
     soc: { title: 'SOC 야간 근무', desc: '알림이 진짜 공격이면 왼쪽 차단, 정상이면 오른쪽 통과를 눌러라. 제한 시간 안에 판정하지 못하면 놓친 것으로 처리된다. 키보드 방향키도 쓸 수 있다.' },
     rule: { title: '탐지 룰 깨기', desc: '탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립해라. 올바른 토큰 3개를 순서대로 완성하면 우회 성공, 룰에 걸리는 토큰을 넣으면 스트라이크다. 막히면 힌트 버튼을 눌러라. 힌트는 5점이 깎인다.' },
-    log: { title: '로그 속 침입자 찾기', desc: '로그 목록 속에 침입 흔적이 있는 줄이 하나 숨어 있다. 제한 시간 안에 그 줄을 직접 클릭해 잡아라. 정상 줄을 클릭하면 감점, 시간 초과하면 놓친 것이다.' }
+    log: { title: '로그 속 침입자 찾기', desc: '로그 목록 속에 침입 흔적이 있는 줄이 하나 숨어 있다. 제한 시간 안에 그 줄을 직접 클릭해 잡아라. 정상 줄을 클릭하면 감점, 시간 초과하면 놓친 것이다.' },
+    packet: { title: '패킷 차단 타이밍', desc: '마커가 게이지를 좌우로 왕복한다. 초록 차단 구간 안에 있을 때 클릭하거나 스페이스바를 눌러 공격 패킷을 막아라. 진한 중앙 구간에서 멈추면 퍼펙트다. 라운드가 갈수록 마커는 빨라지고 구간은 좁아진다.' }
   };
 
   function setUrgency(v) {
@@ -205,13 +248,14 @@ order: 6
     el('game-soc').style.display = 'none';
     el('game-rule').style.display = 'none';
     el('game-log').style.display = 'none';
+    el('game-packet').style.display = 'none';
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
   function closeGame() {
     countTimers.forEach(clearTimeout); countTimers = [];
-    socStopTimer(); logStopTimer();
+    socStopTimer(); logStopTimer(); packetStop();
     playing = false; current = null; setUrgency(0);
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
@@ -229,6 +273,10 @@ order: 6
       if (e.key === 'ArrowLeft') socJudge(true);
       if (e.key === 'ArrowRight') socJudge(false);
     }
+    if (playing && current === 'packet' && (e.key === ' ' || e.key === 'Spacebar')) {
+      e.preventDefault();
+      if (!e.repeat) packetHit();
+    }
   });
 
   el('game-start').addEventListener('click', function () {
@@ -244,10 +292,10 @@ order: 6
     countTimers.push(setTimeout(function () {
       count.style.display = 'none';
       playing = true;
-      var box = el(current === 'soc' ? 'game-soc' : current === 'rule' ? 'game-rule' : 'game-log');
+      var box = el(current === 'soc' ? 'game-soc' : current === 'rule' ? 'game-rule' : current === 'log' ? 'game-log' : 'game-packet');
       box.style.display = 'block';
       box.classList.remove('fade-in'); void box.offsetWidth; box.classList.add('fade-in');
-      if (current === 'soc') socRestart(); else if (current === 'rule') ruleRestart(); else logRestart();
+      if (current === 'soc') socRestart(); else if (current === 'rule') ruleRestart(); else if (current === 'log') logRestart(); else packetRestart();
     }, 2700));
   });
 
@@ -552,6 +600,113 @@ order: 6
   }
   el('log-restart').addEventListener('click', logRestart);
   el('log-next').addEventListener('click', function () { if (lLocked) logNext(); });
+
+  /* ===== 게임 4: 패킷 차단 타이밍 ===== */
+  var packetRounds = [
+    { name: '포트 스캔', desc: '외부 IP가 열린 포트를 순회하며 정찰 중이다.', why: '정찰 단계에서 막으면 뒤의 공격 경로를 끊을 수 있다.' },
+    { name: '무차별 로그인 시도', desc: '같은 계정으로 로그인 실패가 반복되고 있다.', why: '속도 제한과 계정 잠금이 같이 있어야 한다.' },
+    { name: 'SQL 인젝션 시도', desc: '입력값에 데이터베이스 명령이 섞여 들어왔다.', why: '입력 검증과 파라미터 바인딩이 근본 대책이다.' },
+    { name: '경로 탐색', desc: '상위 폴더로 올라가 시스템 파일을 노리고 있다.', why: '경로를 정규화한 뒤 허용 범위를 검사해야 한다.' },
+    { name: 'SYN 플러드', desc: '연결 요청만 쏟아붓고 응답을 받지 않는다.', why: '연결 자원을 고갈시키는 서비스 거부 공격이다.' },
+    { name: '세션 탈취 재사용', desc: '탈취된 세션이 다른 IP에서 다시 쓰이고 있다.', why: '세션 사용 맥락이 바뀌면 재인증을 요구해야 한다.' },
+    { name: '악성 파일 업로드', desc: '이미지로 위장한 실행 파일이 올라오고 있다.', why: '확장자가 아니라 파일 내용을 검사해야 한다.' },
+    { name: '데이터 유출 전송', desc: '내부 서버에서 외부로 대량 전송이 시작됐다.', why: '유출이 끝나기 전에 끊는 것이 피해 규모를 가른다.' }
+  ];
+  var pI = 0, pScore = 0, pCombo = 0, pMisses = 0, pPos = 0, pDir = 1, pCenter = 50, pZone = 28, pRaf = null, pLast = 0, pLocked = false;
+  function packetGrade() { return pScore >= 190 ? 'S' : pScore >= 150 ? 'A' : pScore >= 100 ? 'B' : pScore >= 50 ? 'C' : '-'; }
+  function packetStop() { if (pRaf) cancelAnimationFrame(pRaf); pRaf = null; }
+  function packetUrgency() { setUrgency(Math.min(0.12 + pI / packetRounds.length * 0.45 + pMisses * 0.15, 1)); }
+  function packetShow(msg) {
+    el('packet-score').textContent = pScore;
+    el('packet-round').textContent = Math.min(pI + 1, packetRounds.length) + '/' + packetRounds.length;
+    el('packet-combo').textContent = 'x' + pCombo;
+    el('packet-grade').textContent = packetGrade();
+    if (msg !== undefined) el('packet-msg').textContent = msg;
+  }
+  function packetRound() {
+    pLocked = false;
+    el('packet-next').classList.remove('show');
+    el('packet-block').disabled = false;
+    var round = packetRounds[pI];
+    pZone = 28 - pI * 2;
+    pCenter = 22 + Math.random() * 56;
+    pPos = Math.random() < 0.5 ? 0 : 100;
+    pDir = pPos === 0 ? 1 : -1;
+    el('packet-attack').textContent = '라운드 ' + (pI + 1) + ' · ' + round.name + '\n' + round.desc;
+    var zone = el('packet-zone'), perfect = el('packet-perfect'), marker = el('packet-marker');
+    zone.style.left = (pCenter - pZone / 2) + '%';
+    zone.style.width = pZone + '%';
+    perfect.style.left = (pCenter - pZone / 8) + '%';
+    perfect.style.width = (pZone / 4) + '%';
+    marker.className = '';
+    marker.style.left = pPos + '%';
+    packetUrgency();
+    packetShow('마커가 초록 구간에 들어왔을 때 차단해라.');
+    packetStop();
+    pLast = 0;
+    var speed = 45 + pI * 10;
+    function step(ts) {
+      if (!playing || current !== 'packet' || pLocked) return;
+      if (!pLast) pLast = ts;
+      var dt = Math.min((ts - pLast) / 1000, 0.05);
+      pLast = ts;
+      pPos += pDir * speed * dt;
+      if (pPos >= 100) { pPos = 100; pDir = -1; }
+      if (pPos <= 0) { pPos = 0; pDir = 1; }
+      marker.style.left = pPos + '%';
+      pRaf = requestAnimationFrame(step);
+    }
+    pRaf = requestAnimationFrame(step);
+  }
+  function packetHit() {
+    if (!playing || current !== 'packet' || pLocked || pI >= packetRounds.length) return;
+    pLocked = true;
+    packetStop();
+    el('packet-block').disabled = true;
+    var dist = Math.abs(pPos - pCenter);
+    var round = packetRounds[pI];
+    var marker = el('packet-marker');
+    var msg;
+    if (dist <= pZone / 8) {
+      pCombo++; pScore += 30 + Math.min(pCombo - 1, 5) * 2;
+      marker.className = 'hit';
+      msg = '퍼펙트 차단! ' + round.name + '을(를) 정중앙에서 막았다. ' + round.why;
+    } else if (dist <= pZone / 2) {
+      pCombo++;
+      var gain = 15 + Math.round((1 - dist / (pZone / 2)) * 10);
+      pScore += gain;
+      marker.className = 'hit';
+      msg = '차단 성공 +' + gain + '점. ' + round.why;
+    } else {
+      pCombo = 0; pMisses++; pScore -= 10;
+      marker.className = 'miss';
+      msg = '놓쳤다. -10점. ' + round.name + ' 패킷이 통과했다. ' + round.why;
+    }
+    packetUrgency();
+    packetShow(msg);
+    var next = el('packet-next');
+    next.textContent = pI >= packetRounds.length - 1 ? '결과 보기' : '다음 패킷';
+    next.classList.add('show');
+  }
+  function packetNext() {
+    el('packet-next').classList.remove('show');
+    pI++;
+    if (pI >= packetRounds.length) {
+      packetStop(); setUrgency(0); pLocked = true;
+      el('packet-attack').textContent = '차단 종료.\n최종 점수 ' + pScore + '점 · 등급 ' + packetGrade() + ' · 놓친 패킷 ' + pMisses + '개\n' + (pMisses === 0 ? '전부 막았다. 방화벽이 든든하다.' : '놓친 패킷이 어디로 갔는지 로그를 확인하자.');
+      el('packet-block').disabled = true;
+      packetShow('');
+    } else {
+      packetRound();
+    }
+  }
+  function packetRestart() {
+    pI = 0; pScore = 0; pCombo = 0; pMisses = 0; pLocked = false;
+    packetRound();
+  }
+  el('packet-block').addEventListener('click', packetHit);
+  el('packet-next').addEventListener('click', function () { if (pLocked) packetNext(); });
+  el('packet-restart').addEventListener('click', packetRestart);
 
 })();
 </script>
