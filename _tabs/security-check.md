@@ -5,7 +5,7 @@ permalink: /security-check/
 order: 7
 ---
 
-스스로 체크해보는 보안 점검 목록이다. 체크한 내용은 서버로 보내지 않고, 이 브라우저 안에만 저장된다.
+스스로 체크해보는 보안 점검 목록이다. 체크한 내용은 서버로 보내지 않고, 이 브라우저 안에만 저장된다. 필수 항목은 2점, 권장 항목은 1점으로 계산하고, 필수 항목이 하나라도 비어 있으면 최고 등급은 받을 수 없다.
 
 <style>
 .sc-wrap{margin:18px 0}
@@ -13,33 +13,49 @@ order: 7
 .sc-summary-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .sc-score{font-size:1.6em;font-weight:800;line-height:1.2}
 .sc-grade{display:inline-block;padding:4px 12px;border-radius:999px;background:#123524;color:#7dffb0;font-weight:800}
+.sc-sub{opacity:.82;margin-top:4px;line-height:1.5}
 .sc-bar{height:12px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin:14px 0 8px}
 .sc-bar-fill{height:100%;width:0;background:#1e7a46;border-radius:999px;transition:width .25s ease}
 .sc-done{margin:8px 0 0;font-weight:700}
-.sc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sc-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sc-filters button{padding:8px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.sc-filters button.active{background:#1e7a46;border-color:#1e7a46;color:#fff}
+.sc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .sc-actions button{padding:10px 16px;border-radius:10px;border:0;background:#1e7a46;color:#fff;font-weight:700;cursor:pointer}
 .sc-actions button.secondary{background:rgba(127,127,127,.25);color:inherit}
 .sc-cat{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:16px 20px;margin-bottom:14px}
 .sc-cat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .sc-cat-head h3{margin:0;font-size:1.15em}
-.sc-cat-score{font-size:.9em;opacity:.8;white-space:nowrap}
+.sc-cat-score{font-size:.9em;opacity:.8;white-space:nowrap;text-align:right}
 .sc-item{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;align-items:start;padding:10px 0;border-top:1px solid rgba(127,127,127,.2);cursor:pointer}
-.sc-item:first-of-type{border-top:0}
 .sc-item input{width:18px;height:18px;margin-top:3px;cursor:pointer}
-.sc-item-title{font-weight:700;line-height:1.45}
-.sc-item-desc{opacity:.82;line-height:1.55;margin-top:2px}
+.sc-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.45}
+.sc-item-title{font-weight:700}
+.sc-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78em;font-weight:800;line-height:1.6}
+.sc-tag.essential{background:#5a1f1f;color:#ffb4a2}
+.sc-tag.recommended{background:rgba(127,127,127,.28);color:inherit}
+.sc-item-desc{display:block;opacity:.82;line-height:1.55;margin-top:2px}
 .sc-item.checked .sc-item-title{text-decoration:line-through;opacity:.65}
-@media (max-width:640px){.sc-summary,.sc-cat{padding:14px 16px}.sc-actions button{flex:1}}
+.sc-empty{opacity:.82;margin:6px 0 2px}
+@media (max-width:640px){.sc-summary,.sc-cat{padding:14px 16px}.sc-actions button{flex:1}.sc-filters button{flex:1}}
 </style>
 
 <div class="sc-wrap" id="security-check">
   <div class="sc-summary">
     <div class="sc-summary-top">
-      <div class="sc-score"><span id="sc-count">0</span>/20 · <span id="sc-percent">0</span>점</div>
+      <div>
+        <div class="sc-score"><span id="sc-count">0</span>/48 · <span id="sc-percent">0</span>점</div>
+        <div class="sc-sub" id="sc-essential">필수 0/0 완료</div>
+      </div>
       <span class="sc-grade" id="sc-grade">등급 C</span>
     </div>
     <div class="sc-bar"><div class="sc-bar-fill" id="sc-bar-fill"></div></div>
-    <p class="sc-done" id="sc-done" hidden>20개 항목을 모두 체크했다. 가끔 다시 열어보면 된다.</p>
+    <p class="sc-done" id="sc-done" hidden>48개 항목을 모두 체크했다. 가끔 다시 열어보면 된다.</p>
+    <div class="sc-filters" role="group" aria-label="항목 필터">
+      <button type="button" data-filter="all" class="active">전체</button>
+      <button type="button" data-filter="essential">필수만</button>
+      <button type="button" data-filter="left">아직 안 한 것만</button>
+    </div>
     <div class="sc-actions">
       <button type="button" id="sc-copy">결과 복사</button>
       <button type="button" class="secondary" id="sc-reset">초기화</button>
@@ -51,42 +67,79 @@ order: 7
 
 <script>
 (function () {
+  var E = '필수';
+  var R = '권장';
   var categories = [
-    { name: '계정', items: [
-      ['비밀번호 재사용 안 함', '한 곳이 털려도 다른 계정으로 번지는 것을 막는다.'],
-      ['2단계 인증 켬', '비밀번호가 새어도 로그인 한 번 더 막는다.'],
-      ['복구 이메일/전화 최신', '계정을 잃었을 때 되찾을 길이 열려 있어야 한다.'],
-      ['로그인 알림 켬', '모르는 로그인을 빨리 알아챌 수 있다.'],
-      ['안 쓰는 계정 정리', '잊고 있던 계정이 공격 통로가 되는 것을 줄인다.']
+    { name: '계정·인증', items: [
+      ['비밀번호 재사용 안 함', E, '한 곳이 털려도 다른 계정으로 번지는 것을 막는다. 주요 계정 비밀번호가 서로 다른지 확인한다.'],
+      ['비밀번호 관리자 사용', R, '길고 다른 비밀번호를 외우지 않고 쓸 수 있다. 브라우저 기본 저장이나 전용 앱 중 하나를 정해 쓴다.'],
+      ['2단계 인증 켬', E, '비밀번호가 새어도 로그인을 한 번 더 막는다. 인증 앱이나 보안 키를 먼저 쓰고, SMS는 차선으로 둔다.'],
+      ['복구 코드 보관', E, '휴대폰을 잃어도 계정을 되찾을 수 있다. 복구 코드를 내려받아 오프라인이나 안전한 곳에 따로 둔다.'],
+      ['복구 이메일·전화 최신화', E, '복구 수단이 옛 번호면 계정을 되찾기 어렵다. 계정 설정에서 복구 이메일과 전화번호가 지금 쓰는 것인지 본다.'],
+      ['로그인 알림 켬', R, '모르는 로그인을 빨리 알아챌 수 있다. 새 기기 로그인 알림이 켜져 있는지 설정에서 확인한다.'],
+      ['세션·로그인 기기 목록 점검', R, '잊은 기기에 로그인이 남아 있을 수 있다. 로그인 기기 목록을 열어 모르는 기기를 로그아웃한다.'],
+      ['안 쓰는 계정·연결 앱 정리', R, '잊고 있던 계정과 연결 앱이 공격 통로가 된다. 최근 1년 안 쓴 계정과 권한을 준 앱을 지운다.']
     ]},
-    { name: '기기', items: [
-      ['화면 잠금', '자리를 비운 사이 기기를 열어보는 것을 막는다.'],
-      ['OS/브라우저 자동 업데이트', '알려진 취약점이 패치된 상태로 유지된다.'],
-      ['공용 PC 로그인 후 로그아웃', '다음 사람이 내 계정에 들어가는 것을 막는다.'],
-      ['백업', '기기가 고장 나거나 파일이 잠겨도 되돌릴 수 있다.'],
-      ['출처 모르는 파일 실행 안 함', '악성 파일이 들어오는 흔한 길을 끊는다.']
+    { name: '기기·브라우저', items: [
+      ['화면 잠금과 자동 잠금 시간', E, '자리를 비운 사이 기기를 열어보는 것을 막는다. 자동 잠금이 몇 분 안에 걸리는지 설정에서 본다.'],
+      ['OS 자동 업데이트', E, '알려진 취약점이 패치된 상태로 유지된다. 운영체제와 주요 앱 자동 업데이트가 켜져 있는지 확인한다.'],
+      ['브라우저·확장 프로그램 점검', R, '확장 프로그램은 페이지 내용을 볼 수 있다. 설치 목록을 열어 안 쓰는 것과 출처가 불분명한 것을 지운다.'],
+      ['디스크 암호화', R, '기기를 잃어도 저장된 파일을 바로 읽기 어렵게 한다. FileVault나 BitLocker 같은 기능이 켜져 있는지 본다.'],
+      ['중요 파일 백업 2곳', E, '기기가 고장 나거나 파일이 잠겨도 되돌릴 수 있다. 중요한 파일이 기기 밖 한 곳 이상에 복사돼 있는지 확인한다.'],
+      ['공용 PC 사용 후 정리', R, '다음 사람이 내 계정과 파일에 닿는 것을 막는다. 로그아웃하고 다운로드 폴더와 브라우저 기록을 지운다.'],
+      ['출처 모르는 파일·링크 확인', E, '악성 파일과 피싱이 들어오는 흔한 길이다. 보낸 사람과 링크 주소를 먼저 보고, 급하다는 문구에 바로 누르지 않는다.'],
+      ['USB·외장 저장장치 자동 실행 끔', R, '꽂자마자 프로그램이 도는 것을 막는다. 자동 실행 설정이 꺼져 있고, 모르는 USB는 열지 않는다.']
+    ]},
+    { name: '네트워크·이메일', items: [
+      ['공유기 관리자 비밀번호 변경', E, '기본 비밀번호는 누구나 찾아볼 수 있다. 공유기 관리 페이지에서 기본 계정 비밀번호를 바꿨는지 확인한다.'],
+      ['Wi-Fi 암호화 WPA2 이상', E, '약한 암호화는 근처에서 쉽게 뚫릴 수 있다. 공유기 설정에서 WPA2나 WPA3로 돼 있는지 본다.'],
+      ['공용 Wi-Fi에서 민감 작업 자제', R, '같은 네트워크에서 오가는 내용을 엿볼 수 있다. 은행·관리자 작업은 피하거나 VPN을 켠 뒤 한다.'],
+      ['이메일 발신자·링크 주소 확인', E, '피싱은 이름만 비슷하게 꾸미는 경우가 많다. 발신 주소 도메인과 링크가 가리키는 실제 주소를 확인한다.'],
+      ['첨부파일 확장자 확인', E, '문서로 위장한 실행 파일이 많다. 확장자가 exe, scr, js 같은 실행 형태인지 열고 전에 본다.'],
+      ['스팸·피싱 신고와 차단', R, '같은 메일이 반복해서 오는 것을 줄인다. 메일 앱의 신고·차단 기능을 쓰고, 링크는 누르지 않는다.'],
+      ['메일 자동 전달 규칙 점검', R, '계정이 털리면 메일을 몰래 전달하는 규칙이 심어질 수 있다. 메일 설정의 필터와 자동 전달 목록을 확인한다.'],
+      ['도메인 메일 SPF·DKIM·DMARC', R, '내 도메인으로 위장한 메일을 받는 쪽이 걸러낼 수 있다. 도메인 메일을 쓴다면 세 레코드가 등록돼 있는지 확인한다.']
     ]},
     { name: '웹사이트 공개 전', items: [
-      ['개인정보처리방침', '어떤 도구가 방문 정보를 수집하는지 방문자에게 알린다.'],
-      ['API 키/비밀 노출 없음', '공개된 키는 누구나 가져다 쓸 수 있다.'],
-      ['.env가 gitignore에 있음', '비밀 값을 실수로 커밋하는 것을 막는다.'],
-      ['HTTPS 적용', '오가는 내용이 중간에서 읽히거나 바뀌는 것을 막는다.'],
-      ['관리자 페이지 접근 제한', '관리 화면이 아무에게나 열려 있지 않게 한다.']
+      ['개인정보처리방침과 실제 수집 일치', E, '문서와 실제 수집이 다르면 방문자를 속이는 셈이 된다. 분석 도구와 댓글 등 수집 항목이 문서에 적혀 있는지 대조한다.'],
+      ['쿠키·분석 도구 고지', R, '방문 정보를 모으는 도구는 알리고 쓰는 편이 안전하다. 어떤 도구를 쓰는지 개인정보 페이지에 적는다.'],
+      ['HTTPS와 인증서 만료 알림', E, '오가는 내용이 읽히거나 바뀌는 것을 막는다. 주소가 https인지, 인증서 만료를 알 방법이 있는지 확인한다.'],
+      ['API 키·비밀 노출 검색', E, '공개된 키는 누구나 가져다 쓸 수 있다. 레포와 빌드 결과물에서 키, 토큰, 비밀번호 문자열을 검색한다.'],
+      ['.env 등 gitignore 확인', E, '비밀 값을 실수로 커밋하는 것을 막는다. .env와 키 파일 패턴이 .gitignore에 있는지 본다.'],
+      ['관리자 페이지 접근 제한·기본 계정 변경', E, '관리 화면이 아무에게나 열려 있으면 안 된다. 기본 계정을 바꾸고, 가능하면 IP나 추가 인증으로 제한한다.'],
+      ['에러 페이지 내부 정보 노출 없음', R, '스택 트레이스와 경로는 공격자에게 단서가 된다. 운영 환경에서 상세 에러가 방문자에게 보이지 않는지 확인한다.'],
+      ['백업과 복원 방법 확인', E, '장애가 나도 되돌릴 길이 있어야 한다. 백업이 어디에 있고 어떤 순서로 복원하는지 적어둔다.']
     ]},
-    { name: '개발/운영', items: [
-      ['의존성 업데이트', '라이브러리의 알려진 취약점을 방치하지 않는다.'],
-      ['로그에 민감정보 안 남김', '로그가 새어도 비밀번호나 토큰이 같이 새지 않게 한다.'],
-      ['권한 최소 부여', '계정이 털려도 닿을 수 있는 범위를 줄인다.'],
-      ['백업 복원 테스트', '백업이 실제로 복원되는지 확인해야 백업이다.'],
-      ['탐지 알림 받을 곳 정함', '이상 신호를 알아챌 사람이 있어야 대응이 시작된다.']
+    { name: '개발·코드', items: [
+      ['의존성 취약점 점검·업데이트', E, '라이브러리의 알려진 취약점을 방치하지 않는다. 패키지 점검 명령이나 알림을 돌리고 오래된 의존성을 올린다.'],
+      ['입력 검증', E, '사용자 입력이 그대로 쿼리나 명령에 들어가면 안 된다. 길이, 형식, 허용 범위를 서버 쪽에서도 확인한다.'],
+      ['인증과 인가 구분해 확인', E, '로그인했다고 모든 데이터에 닿으면 안 된다. 다른 사용자 자원 주소로 바꿔 넣어 막히는지 테스트한다.'],
+      ['최소 권한 토큰·키 만료 설정', R, '키가 새어도 닿을 범위와 기간을 줄인다. 토큰 권한을 필요한 만큼만 주고 만료일을 정한다.'],
+      ['로그에 비밀번호·토큰 안 남김', E, '로그가 새어도 비밀까지 같이 새지 않게 한다. 로그인 요청과 헤더가 로그에 그대로 찍히지 않는지 본다.'],
+      ['비밀은 환경변수·시크릿 저장소', E, '코드에 박힌 비밀은 레포를 보는 누구나 본다. 비밀 값을 코드 밖으로 빼고, 이미 올렸다면 값을 교체한다.'],
+      ['테스트 계정·디버그 모드 끔', E, '운영 환경의 디버그 화면과 테스트 계정은 뒷문이 된다. 배포 설정에서 디버그가 꺼져 있고 테스트 계정이 없는지 확인한다.'],
+      ['코드 리뷰나 정적 분석', R, '혼자 보면 놓치는 실수를 도구와 사람이 잡는다. 배포 전에 리뷰를 받거나 정적 분석을 한 번 돌린다.']
+    ]},
+    { name: '운영·관제', items: [
+      ['탐지 알림 받을 채널 정함', E, '이상 신호를 알아챌 사람이 있어야 대응이 시작된다. 알림이 실제로 닿는 채널과 담당을 정해둔다.'],
+      ['알림 기준 주기 점검', R, '오탐이 많으면 알림을 무시하게 되고, 기준이 느슨하면 놓친다. 최근 알림을 보고 기준을 주기적으로 손본다.'],
+      ['로그 보관 기간과 접근 권한', R, '사고 뒤에 되짚을 기록이 있어야 하고, 아무나 보면 안 된다. 보관 기간과 볼 수 있는 사람을 정해둔다.'],
+      ['인시던트 대응 순서 문서화', E, '급할 때 순서를 외워서 움직이기 어렵다. 탐지, 격리, 증거 보존, 복구, 보고 순서를 한 장으로 적어둔다.'],
+      ['백업 복원 테스트', E, '백업이 실제로 복원되는지 확인해야 백업이다. 가끔 빈 환경에 복원해보고 걸린 시간을 적어둔다.'],
+      ['권한 있는 사람 목록 주기 점검', R, '필요 없어진 권한이 남아 있으면 사고 범위가 커진다. 관리자 권한 목록을 주기적으로 열어 정리한다.'],
+      ['퇴사·역할 변경 시 계정 회수', E, '떠난 사람의 계정이 남아 있으면 안 된다. 역할이 바뀔 때 계정, 토큰, 공유 비밀을 함께 회수하고 교체한다.'],
+      ['사고 시 연락망·공지 문구 준비', R, '사고 중에 문구를 처음부터 쓰면 늦어진다. 연락할 사람 순서와 공지 초안을 미리 적어둔다.']
     ]}
   ];
-  var KEY = 'weo0o0-security-check-v1';
+
+  var KEY = 'weo0o0-security-check-v2';
   var state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+  var filter = 'all';
 
   var list = document.getElementById('sc-list');
   var boxes = [];
+  var sections = [];
 
   categories.forEach(function (cat, ci) {
     var section = document.createElement('section');
@@ -101,6 +154,12 @@ order: 7
     head.appendChild(h);
     head.appendChild(score);
     section.appendChild(head);
+    var empty = document.createElement('p');
+    empty.className = 'sc-empty';
+    empty.textContent = '이 필터에 보이는 항목이 없다.';
+    empty.hidden = true;
+    section.appendChild(empty);
+    sections.push({ el: section, empty: empty });
 
     cat.items.forEach(function (item, ii) {
       var id = ci + '-' + ii;
@@ -112,15 +171,22 @@ order: 7
       input.dataset.id = id;
       input.dataset.title = item[0];
       input.dataset.category = cat.name;
+      input.dataset.level = item[1];
       var text = document.createElement('span');
+      var headLine = document.createElement('span');
+      headLine.className = 'sc-item-head';
       var title = document.createElement('span');
       title.className = 'sc-item-title';
       title.textContent = item[0];
+      var tag = document.createElement('span');
+      tag.className = 'sc-tag ' + (item[1] === E ? 'essential' : 'recommended');
+      tag.textContent = item[1];
+      headLine.appendChild(title);
+      headLine.appendChild(tag);
       var desc = document.createElement('span');
       desc.className = 'sc-item-desc';
-      desc.textContent = item[1];
-      text.appendChild(title);
-      text.appendChild(document.createElement('br'));
+      desc.textContent = item[2];
+      text.appendChild(headLine);
       text.appendChild(desc);
       label.appendChild(input);
       label.appendChild(text);
@@ -135,8 +201,8 @@ order: 7
     list.appendChild(section);
   });
 
-  function gradeFor(percent) {
-    if (percent >= 90) return 'S';
+  function gradeFor(percent, essentialLeft) {
+    if (percent >= 90 && essentialLeft === 0) return 'S';
     if (percent >= 70) return 'A';
     if (percent >= 45) return 'B';
     return 'C';
@@ -144,25 +210,58 @@ order: 7
 
   function render() {
     var done = 0;
-    var perCat = categories.map(function () { return 0; });
+    var points = 0;
+    var totalPoints = 0;
+    var essentialTotal = 0;
+    var essentialDone = 0;
+    var perCat = categories.map(function () { return { done: 0, total: 0, visible: 0 }; });
     boxes.forEach(function (box) {
-      box.closest('.sc-item').classList.toggle('checked', box.checked);
+      var ci = Number(box.dataset.id.split('-')[0]);
+      var weight = box.dataset.level === E ? 2 : 1;
+      totalPoints += weight;
+      perCat[ci].total += 1;
+      if (box.dataset.level === E) {
+        essentialTotal += 1;
+        if (box.checked) essentialDone += 1;
+      }
       if (box.checked) {
         done += 1;
-        perCat[Number(box.dataset.id.split('-')[0])] += 1;
+        points += weight;
+        perCat[ci].done += 1;
       }
+      var show = filter === 'all' ||
+        (filter === 'essential' && box.dataset.level === E) ||
+        (filter === 'left' && !box.checked);
+      box.closest('.sc-item').style.display = show ? '' : 'none';
+      box.closest('.sc-item').classList.toggle('checked', box.checked);
+      if (show) perCat[ci].visible += 1;
     });
-    var percent = Math.round(done / boxes.length * 100);
+    var percent = Math.round(points / totalPoints * 100);
+    var essentialLeft = essentialTotal - essentialDone;
     document.getElementById('sc-count').textContent = done;
     document.getElementById('sc-percent').textContent = percent;
-    document.getElementById('sc-grade').textContent = '등급 ' + gradeFor(percent);
+    document.getElementById('sc-grade').textContent = '등급 ' + gradeFor(percent, essentialLeft);
+    document.getElementById('sc-essential').textContent =
+      '필수 ' + essentialDone + '/' + essentialTotal + ' 완료' +
+      (essentialLeft > 0 && percent >= 90 ? ' · 필수 항목이 남아 있어 S 등급은 아직이다' : '');
     document.getElementById('sc-bar-fill').style.width = percent + '%';
     document.getElementById('sc-done').hidden = done !== boxes.length;
-    perCat.forEach(function (n, i) {
-      document.getElementById('sc-cat-score-' + i).textContent = n + '/5';
+    perCat.forEach(function (c, i) {
+      document.getElementById('sc-cat-score-' + i).textContent = c.done + '/' + c.total;
+      sections[i].empty.hidden = c.visible !== 0;
     });
-    return { done: done, percent: percent };
+    return { done: done, percent: percent, essentialLeft: essentialLeft };
   }
+
+  document.querySelectorAll('.sc-filters button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filter = btn.dataset.filter;
+      document.querySelectorAll('.sc-filters button').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      render();
+    });
+  });
 
   document.getElementById('sc-reset').addEventListener('click', function () {
     state = {};
@@ -174,14 +273,22 @@ order: 7
 
   document.getElementById('sc-copy').addEventListener('click', function () {
     var r = render();
-    var lines = ['보안 점검 결과: ' + r.done + '/20 (' + r.percent + '점, 등급 ' + gradeFor(r.percent) + ')'];
-    var left = boxes.filter(function (box) { return !box.checked; });
-    if (left.length) {
-      lines.push('', '아직 안 된 항목:');
-      left.forEach(function (box) {
+    var lines = ['보안 점검 결과: ' + r.done + '/48 (' + r.percent + '점, 등급 ' + gradeFor(r.percent, r.essentialLeft) + ')'];
+    var leftEssential = boxes.filter(function (box) { return !box.checked && box.dataset.level === E; });
+    var leftRecommended = boxes.filter(function (box) { return !box.checked && box.dataset.level !== E; });
+    if (leftEssential.length) {
+      lines.push('', '아직 안 된 필수 항목:');
+      leftEssential.forEach(function (box) {
         lines.push('- [' + box.dataset.category + '] ' + box.dataset.title);
       });
-    } else {
+    }
+    if (leftRecommended.length) {
+      lines.push('', '아직 안 된 권장 항목:');
+      leftRecommended.forEach(function (box) {
+        lines.push('- [' + box.dataset.category + '] ' + box.dataset.title);
+      });
+    }
+    if (!leftEssential.length && !leftRecommended.length) {
       lines.push('', '모든 항목 완료.');
     }
     var text = lines.join('\n');
