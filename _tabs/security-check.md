@@ -49,7 +49,7 @@ order: 7
     <div class="sc-summary-top">
       <div>
         <div class="sc-score">48개 중 <span id="sc-count">0</span>개 완료 · <span id="sc-percent">0</span>점</div>
-        <div class="sc-sub" id="sc-essential">필수 0/0 완료</div>
+        <div class="sc-sub" id="sc-essential">필수 0/28 완료</div>
       </div>
       <span class="sc-grade" id="sc-grade">등급 C</span>
     </div>
@@ -66,6 +66,7 @@ order: 7
     </div>
     <p id="sc-copy-msg" aria-live="polite"></p>
   </div>
+  <noscript><p class="sc-empty">자바스크립트를 켜면 체크 목록이 나온다.</p></noscript>
   <div id="sc-list"></div>
 </div>
 

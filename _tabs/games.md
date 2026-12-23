@@ -15,9 +15,9 @@ order: 6
 .game-card h3{margin:0;font-size:1.25em;line-height:1.3}
 .game-card p{margin:0;opacity:.85;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .game-card .tag{display:inline-block;font-size:.82em;font-weight:400;color:var(--text-muted-color,#8b93a1);width:fit-content;flex:0 0 auto;white-space:nowrap;border:0;background:transparent;padding:0;border-radius:0;box-shadow:none}
-.game-card button{padding:8px 16px;border-radius:6px;border:0;background:var(--wn-accent,#6ea8fe);color:var(--wn-btn-accent-text,#0f1115);font-weight:600;cursor:pointer;font-size:1em;width:140px;justify-self:end;align-self:center}
+.game-card .game-start-label{padding:8px 16px;text-align:center;box-sizing:border-box;border-radius:6px;border:0;background:var(--wn-accent,#6ea8fe);color:var(--wn-btn-accent-text,#0f1115);font-weight:600;cursor:pointer;font-size:1em;width:140px;justify-self:end;align-self:center}
 .game-card.soon{cursor:default;opacity:.75}
-.game-card.soon button{background:#555;cursor:default}
+.game-card.soon .game-start-label{background:#555;cursor:default}
 #game-overlay{--urgency:0;--pulse-dur:2.2s;position:fixed;inset:0;z-index:9999;background:rgba(15,17,21,.97);color:#e6e8eb;display:none;opacity:0;transition:opacity .35s ease,background .4s ease;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-y:auto}
 #game-overlay::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:var(--urgency);box-shadow:inset 0 0 120px 40px rgba(220,40,30,.75),inset 0 0 36px 8px rgba(255,60,40,.8);animation:urgencyPulse var(--pulse-dur) ease-in-out infinite}
 @keyframes urgencyPulse{0%,100%{opacity:calc(var(--urgency)*.45)}50%{opacity:var(--urgency)}}
@@ -79,7 +79,7 @@ order: 6
 @media(max-width:640px){#soc-main{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}#game-count .num{font-size:6em}#game-intro h2{font-size:1.7em}}
 #log-next{display:none;margin-top:14px;padding:14px 28px;border-radius:6px;border:0;background:#6ea8fe;color:#0f1115;font-weight:600;cursor:pointer;font-size:1.05em}
 #log-next.show{display:inline-block}
-@media(max-width:760px){.game-card{grid-template-columns:1fr;row-gap:14px}.game-card button{width:100%;justify-self:stretch}}
+@media(max-width:760px){.game-card{grid-template-columns:1fr;row-gap:14px}.game-card .game-start-label{width:100%;justify-self:stretch}}
 /* Packet timing */
 #packet-attack{border:1px solid #2a303a;border-radius:6px;padding:18px;background:#161a20;min-height:84px;white-space:pre-line;line-height:1.7;margin-bottom:14px;font-size:1.05em}
 #packet-track{position:relative;height:64px;border:1px solid #2a303a;border-radius:6px;background:#161a20;overflow:hidden;margin:10px 0 14px}
@@ -134,46 +134,46 @@ order: 6
       <div class="game-head"><h3>SOC 야간 근무</h3><span class="tag">시간 압박 판정 · 방향키</span></div>
       <p>알림을 제한 시간 안에 차단할지 통과시킬지 판정한다. 왼쪽은 차단, 오른쪽은 통과다.</p>
     </div>
-    <button type="button">게임 시작</button>
+    <span class="game-start-label" aria-hidden="true">게임 시작</span>
   </div>
   <div class="game-card" data-open-game="rule" role="button" tabindex="0">
     <div class="game-info">
       <div class="game-head"><h3>탐지 룰 깨기</h3><span class="tag orange">토큰 조립 · 순서 맞추기</span></div>
       <p>공격자 쪽에서 토큰을 순서대로 탭해 우회 페이로드를 조립한다. 룰에 걸리는 토큰은 스트라이크다.</p>
     </div>
-    <button type="button">게임 시작</button>
+    <span class="game-start-label" aria-hidden="true">게임 시작</span>
   </div>
   <div class="game-card" data-open-game="log" role="button" tabindex="0">
     <div class="game-info">
       <div class="game-head"><h3>로그 속 침입자 찾기</h3><span class="tag blue">로그 탐색 · 줄 클릭</span></div>
       <p>로그 목록에서 침입 흔적이 있는 줄 하나를 제한 시간 안에 직접 클릭해 잡는다.</p>
     </div>
-    <button type="button">게임 시작</button>
+    <span class="game-start-label" aria-hidden="true">게임 시작</span>
   </div>
   <div class="game-card" data-open-game="packet" role="button" tabindex="0">
     <div class="game-info">
       <div class="game-head"><h3>패킷 차단 타이밍</h3><span class="tag purple">타이밍 · 클릭/스페이스</span></div>
       <p>왕복하는 마커가 초록 차단 구간 안에 있을 때 멈춰 공격 패킷을 막는다. 중앙에 가까울수록 높은 점수다.</p>
     </div>
-    <button type="button">게임 시작</button>
+    <span class="game-start-label" aria-hidden="true">게임 시작</span>
   </div>
   <div class="game-card" data-open-game="incident" role="button" tabindex="0">
     <div class="game-info">
       <div class="game-head"><h3>인시던트 대응 순서</h3><span class="tag teal">드래그 · 순서 배열</span></div>
       <p>인시던트 상황을 보고 대응 단계 카드를 올바른 순서로 배열해 제출한다.</p>
     </div>
-    <button type="button">게임 시작</button>
+    <span class="game-start-label" aria-hidden="true">게임 시작</span>
   </div>
   <div class="game-card" data-open-game="password" role="button" tabindex="0">
     <div class="game-info">
       <div class="game-head"><h3>비밀번호 버티기</h3><span class="tag pink">슬라이더 · 균형 맞추기</span></div>
       <p>길이와 문자 종류를 조절해 공격을 버티면서도 외우기 어렵지 않은 조건을 찾는다.</p>
     </div>
-    <button type="button">게임 시작</button>
+    <span class="game-start-label" aria-hidden="true">게임 시작</span>
   </div>
 </div>
 
-<div id="game-overlay" aria-hidden="true">
+<div id="game-overlay" role="dialog" aria-modal="true" aria-labelledby="game-overlay-title" aria-hidden="true">
   <div class="wrap">
     <div class="top"><b id="game-overlay-title">미니게임</b><button type="button" id="game-close" aria-label="닫기">×</button></div>
 
@@ -302,7 +302,7 @@ order: 6
 (function () {
   var el = function (id) { return document.getElementById(id); };
   var overlay = el('game-overlay');
-  var current = null, playing = false, countTimers = [];
+  var current = null, playing = false, countTimers = [], lastCard = null;
 
   var meta = {
     soc: { title: 'SOC 야간 근무', desc: '알림이 진짜 공격이면 왼쪽 차단, 정상이면 오른쪽 통과를 눌러라. 제한 시간 안에 판정하지 못하면 놓친 것으로 처리된다. 키보드 방향키도 쓸 수 있다.' },
@@ -320,7 +320,8 @@ order: 6
     overlay.style.background = 'rgba(' + Math.round(3 + v * 38) + ',6,4,.97)';
   }
   function timerUrgency(ratio) { return ratio <= 0.5 ? 0.15 + (0.5 - ratio) * 1.7 : 0; }
-  function openGame(id) {
+  function openGame(id, card) {
+    lastCard = card || document.activeElement;
     current = id; playing = false; setUrgency(0);
     el('game-overlay-title').textContent = meta[id].title;
     el('game-intro-title').textContent = meta[id].title;
@@ -337,6 +338,7 @@ order: 6
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    el('game-close').focus();
   }
   function closeGame() {
     countTimers.forEach(clearTimeout); countTimers = [];
@@ -345,10 +347,12 @@ order: 6
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (lastCard && lastCard.focus) lastCard.focus();
+    lastCard = null;
   }
   document.querySelectorAll('[data-open-game]').forEach(function (card) {
-    card.addEventListener('click', function () { openGame(card.getAttribute('data-open-game')); });
-    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGame(card.getAttribute('data-open-game')); } });
+    card.addEventListener('click', function () { openGame(card.getAttribute('data-open-game'), card); });
+    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGame(card.getAttribute('data-open-game'), card); } });
   });
   el('game-close').addEventListener('click', closeGame);
   document.addEventListener('keydown', function (e) {
