@@ -1,7 +1,7 @@
 ---
 title: 개인정보처리방침
 icon: fas fa-shield-alt
-order: 7
+order: 8
 ---
 
 ## 개인정보처리방침
