@@ -14,7 +14,7 @@ order: 6
 .game-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .game-card h3{margin:0;font-size:1.25em;line-height:1.3}
 .game-card p{margin:0;opacity:.85;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.game-card .tag{display:inline-block;font-size:.82em;font-weight:400;color:var(--text-muted-color,#8b93a1);width:fit-content;flex:0 0 auto;white-space:nowrap}
+.game-card .tag{display:inline-block;font-size:.82em;font-weight:400;color:var(--text-muted-color,#8b93a1);width:fit-content;flex:0 0 auto;white-space:nowrap;border:0;background:transparent;padding:0;border-radius:0;box-shadow:none}
 .game-card button{padding:8px 16px;border-radius:6px;border:0;background:var(--wn-accent,#6ea8fe);color:var(--wn-btn-accent-text,#0f1115);font-weight:600;cursor:pointer;font-size:1em;width:140px;justify-self:end;align-self:center}
 .game-card.soon{cursor:default;opacity:.75}
 .game-card.soon button{background:#555;cursor:default}
