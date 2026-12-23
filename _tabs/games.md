@@ -96,6 +96,41 @@ order: 6
 #packet-block:disabled{opacity:.45;cursor:default}
 #packet-next{display:none;margin-top:14px;padding:14px 28px;border-radius:11px;border:0;background:#1e7a46;color:#fff;font-weight:800;cursor:pointer;font-size:1.05em}
 #packet-next.show{display:inline-block}
+
+.game-card .tag.teal{background:#0f2f2c;color:#7de8dc}
+.game-card .tag.pink{background:#3a1224;color:#ff9ec4}
+/* Incident order */
+#incident-situation{border:1px solid #1f4a44;border-radius:14px;padding:18px;background:#0c1d1a;min-height:84px;white-space:pre-line;line-height:1.7;margin-bottom:12px;font-size:1.05em}
+#incident-list{display:flex;flex-direction:column;gap:8px}
+.incident-item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #1f4a44;border-radius:11px;padding:12px;background:#102622;color:#eafff8;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.incident-item:active{cursor:grabbing}
+.incident-item.dragging{opacity:.45;border-style:dashed}
+.incident-item.correct{border-color:#2ecc71;background:#123524}
+.incident-item.wrong{border-color:#e74c3c;background:#351512}
+.incident-num{width:34px;height:34px;border-radius:999px;background:#16423b;display:flex;align-items:center;justify-content:center;font-weight:900}
+.incident-move{display:flex;gap:6px}
+.incident-move button{width:38px;height:38px;border-radius:9px;border:1px solid #2a6a60;background:#0c1d1a;color:#eafff8;cursor:pointer;font-weight:900}
+.incident-move button:disabled{opacity:.35;cursor:default}
+#incident-submit,#pw-submit{width:100%;margin-top:14px;padding:18px;border-radius:12px;border:0;color:#fff;font-weight:800;cursor:pointer;font-size:1.1em}
+#incident-submit{background:#148f7a}
+#incident-submit:disabled,#pw-submit:disabled{opacity:.45;cursor:default}
+#incident-next,#pw-next{display:none;margin-top:14px;padding:14px 28px;border-radius:11px;border:0;background:#1e7a46;color:#fff;font-weight:800;cursor:pointer;font-size:1.05em}
+#incident-next.show,#pw-next.show{display:inline-block}
+/* Password endurance */
+#pw-attack{border:1px solid #5a2440;border-radius:14px;padding:18px;background:#21101a;min-height:92px;white-space:pre-line;line-height:1.7;margin-bottom:14px;font-size:1.05em}
+.pw-control{border:1px solid #5a2440;border-radius:14px;padding:16px;background:#170c13;margin-bottom:12px}
+.pw-control label{display:flex;justify-content:space-between;gap:12px;font-weight:800;margin-bottom:10px}
+.pw-control input[type=range]{width:100%;accent-color:#e84393;height:34px;cursor:pointer}
+.pw-scale{display:flex;justify-content:space-between;opacity:.65;font-size:.82em}
+.pw-gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pw-gauge{border:1px solid #5a2440;border-radius:14px;padding:16px;background:#170c13;min-height:132px;box-sizing:border-box}
+.pw-gauge b{display:block;font-size:1.35em;line-height:1.35;margin:6px 0;word-break:keep-all}
+.pw-gauge span{opacity:.75;font-size:.88em;line-height:1.55}
+.pw-meter{position:relative;height:14px;border-radius:999px;background:#2a1420;overflow:hidden;margin-top:12px}
+.pw-meter i{display:block;height:100%;width:0;background:#e84393;transition:width .2s ease}
+.pw-meter .limit{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 8px #fff}
+#pw-submit{background:#c2186b}
+@media(max-width:640px){.pw-gauges{grid-template-columns:1fr}.incident-item{grid-template-columns:36px minmax(0,1fr) auto;padding:10px}.incident-move button{width:34px;height:36px}}
 @media(prefers-reduced-motion:reduce){#game-overlay::before,.fade-in,#game-count .num,#rule-pool button.shake,#rule-hint.pulse{animation:none!important}.game-card,#soc-alert{transition:none}}
 </style>
 
@@ -128,12 +163,19 @@ order: 6
     </div>
     <button type="button">게임 시작</button>
   </div>
-  <div class="game-card soon">
+  <div class="game-card" data-open-game="incident" role="button" tabindex="0">
     <div class="game-info">
-      <div class="game-head"><h3>다음 게임 준비 중</h3><span class="tag gray">준비 중</span></div>
-      <p>다섯 번째 게임은 준비되는 대로 이 자리에 추가된다.</p>
+      <div class="game-head"><h3>인시던트 대응 순서</h3><span class="tag teal">드래그 · 순서 배열</span></div>
+      <p>인시던트 상황을 보고 대응 단계 카드를 올바른 순서로 배열해 제출한다.</p>
     </div>
-    <button type="button" disabled>준비 중</button>
+    <button type="button">게임 시작</button>
+  </div>
+  <div class="game-card" data-open-game="password" role="button" tabindex="0">
+    <div class="game-info">
+      <div class="game-head"><h3>비밀번호 버티기</h3><span class="tag pink">슬라이더 · 균형 맞추기</span></div>
+      <p>길이와 문자 종류를 조절해 공격을 버티면서도 외우기 어렵지 않은 조건을 찾는다.</p>
+    </div>
+    <button type="button">게임 시작</button>
   </div>
 </div>
 
@@ -214,6 +256,51 @@ order: 6
       <button type="button" id="packet-next">다음 패킷</button>
       <button type="button" class="restart" id="packet-restart">다시 차단</button>
     </div>
+
+    <div id="game-incident" style="display:none">
+      <div class="hud">
+        <div class="stat"><b id="incident-score">0</b><span>점수</span></div>
+        <div class="stat"><b id="incident-round">1/4</b><span>라운드</span></div>
+        <div class="stat"><b id="incident-tries">2</b><span>남은 제출</span></div>
+        <div class="stat"><b id="incident-grade">-</b><span>등급</span></div>
+      </div>
+      <div id="incident-situation"></div>
+      <div id="incident-list"></div>
+      <button type="button" id="incident-submit">이 순서로 제출</button>
+      <div class="key-hint">카드를 드래그하거나 위·아래 버튼으로 순서를 바꿔라</div>
+      <div class="msg" id="incident-msg"></div>
+      <button type="button" id="incident-next">다음 상황</button>
+      <button type="button" class="restart" id="incident-restart">다시 대응</button>
+    </div>
+
+    <div id="game-password" style="display:none">
+      <div class="hud">
+        <div class="stat"><b id="pw-score">0</b><span>점수</span></div>
+        <div class="stat"><b id="pw-round">1/5</b><span>라운드</span></div>
+        <div class="stat"><b id="pw-tries">0</b><span>실패 횟수</span></div>
+        <div class="stat"><b id="pw-grade">-</b><span>등급</span></div>
+      </div>
+      <div id="pw-attack"></div>
+      <div class="pw-control">
+        <label for="pw-length"><span>비밀번호 길이</span><span id="pw-length-value">8자</span></label>
+        <input type="range" id="pw-length" min="6" max="24" step="1" value="8">
+        <div class="pw-scale"><span>6자</span><span>24자</span></div>
+      </div>
+      <div class="pw-control">
+        <label for="pw-charset"><span>문자 종류</span><span id="pw-charset-value">소문자</span></label>
+        <input type="range" id="pw-charset" min="1" max="5" step="1" value="2">
+        <div class="pw-scale"><span>숫자</span><span>소문자</span><span>대소문자</span><span>+숫자</span><span>+기호</span></div>
+      </div>
+      <div class="pw-gauges">
+        <div class="pw-gauge"><span>예상 깨는 시간</span><b id="pw-crack">-</b><span id="pw-target">목표 -</span><div class="pw-meter"><i id="pw-strength-bar"></i></div></div>
+        <div class="pw-gauge"><span>외우기 어려움</span><b id="pw-burden">-</b><span id="pw-burden-note">제한 -</span><div class="pw-meter"><i id="pw-burden-bar"></i><em class="limit" id="pw-burden-limit"></em></div></div>
+      </div>
+      <button type="button" id="pw-submit">이 조건으로 버티기</button>
+      <div class="key-hint">실제 비밀번호는 입력하지 않는다. 길이와 문자 종류만 조절한다.</div>
+      <div class="msg" id="pw-msg"></div>
+      <button type="button" id="pw-next">다음 공격</button>
+      <button type="button" class="restart" id="pw-restart">다시 버티기</button>
+    </div>
   </div>
 </div>
 
@@ -227,7 +314,9 @@ order: 6
     soc: { title: 'SOC 야간 근무', desc: '알림이 진짜 공격이면 왼쪽 차단, 정상이면 오른쪽 통과를 눌러라. 제한 시간 안에 판정하지 못하면 놓친 것으로 처리된다. 키보드 방향키도 쓸 수 있다.' },
     rule: { title: '탐지 룰 깨기', desc: '탐지 룰을 보고 토큰을 순서대로 탭해 우회 페이로드를 조립해라. 올바른 토큰 3개를 순서대로 완성하면 우회 성공, 룰에 걸리는 토큰을 넣으면 스트라이크다. 막히면 힌트 버튼을 눌러라. 힌트는 5점이 깎인다.' },
     log: { title: '로그 속 침입자 찾기', desc: '로그 목록 속에 침입 흔적이 있는 줄이 하나 숨어 있다. 제한 시간 안에 그 줄을 직접 클릭해 잡아라. 정상 줄을 클릭하면 감점, 시간 초과하면 놓친 것이다.' },
-    packet: { title: '패킷 차단 타이밍', desc: '마커가 게이지를 좌우로 왕복한다. 초록 차단 구간 안에 있을 때 클릭하거나 스페이스바를 눌러 공격 패킷을 막아라. 진한 중앙 구간에서 멈추면 퍼펙트다. 라운드가 갈수록 마커는 빨라지고 구간은 좁아진다.' }
+    packet: { title: '패킷 차단 타이밍', desc: '마커가 게이지를 좌우로 왕복한다. 초록 차단 구간 안에 있을 때 클릭하거나 스페이스바를 눌러 공격 패킷을 막아라. 진한 중앙 구간에서 멈추면 퍼펙트다. 라운드가 갈수록 마커는 빨라지고 구간은 좁아진다.' },
+    incident: { title: '인시던트 대응 순서', desc: '인시던트 상황이 주어지면 대응 단계 카드를 올바른 순서로 배열해 제출해라. 카드를 드래그하거나 위·아래 버튼으로 옮길 수 있다. 제출은 라운드마다 두 번까지 가능하다.' },
+    password: { title: '비밀번호 버티기', desc: '실제 비밀번호는 입력하지 않는다. 길이와 문자 종류 슬라이더를 조절해 목표 시간 이상 버티면서도 외우기 어려움 제한을 넘기지 않는 조건을 찾아라. 라운드가 갈수록 공격 속도가 빨라진다.' }
   };
 
   function setUrgency(v) {
@@ -249,6 +338,8 @@ order: 6
     el('game-rule').style.display = 'none';
     el('game-log').style.display = 'none';
     el('game-packet').style.display = 'none';
+    el('game-incident').style.display = 'none';
+    el('game-password').style.display = 'none';
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -292,10 +383,10 @@ order: 6
     countTimers.push(setTimeout(function () {
       count.style.display = 'none';
       playing = true;
-      var box = el(current === 'soc' ? 'game-soc' : current === 'rule' ? 'game-rule' : current === 'log' ? 'game-log' : 'game-packet');
+      var box = el(current === 'soc' ? 'game-soc' : current === 'rule' ? 'game-rule' : current === 'log' ? 'game-log' : current === 'packet' ? 'game-packet' : current === 'incident' ? 'game-incident' : 'game-password');
       box.style.display = 'block';
       box.classList.remove('fade-in'); void box.offsetWidth; box.classList.add('fade-in');
-      if (current === 'soc') socRestart(); else if (current === 'rule') ruleRestart(); else if (current === 'log') logRestart(); else packetRestart();
+      if (current === 'soc') socRestart(); else if (current === 'rule') ruleRestart(); else if (current === 'log') logRestart(); else if (current === 'packet') packetRestart(); else if (current === 'incident') incidentRestart(); else passwordRestart();
     }, 2700));
   });
 
@@ -707,6 +798,274 @@ order: 6
   el('packet-block').addEventListener('click', packetHit);
   el('packet-next').addEventListener('click', function () { if (pLocked) packetNext(); });
   el('packet-restart').addEventListener('click', packetRestart);
+
+  /* ===== 게임 5: 인시던트 대응 순서 (드래그 순서 배열) ===== */
+  var incidentRounds = [
+    { name: '랜섬웨어 의심', desc: '직원 PC 여러 대에서 파일 확장자가 바뀌고 있고, 공유 폴더까지 암호화가 번지는 중이다.',
+      steps: ['탐지 내용과 감염 PC 확인', '감염 PC 네트워크 격리', '영향 범위와 감염 경로 파악', '로그와 증거 보존', '악성 파일 제거와 백업 복구', '재발 방지 조치와 보고'],
+      why: '먼저 번지는 길을 끊는 격리가 핵심이다. 복구 전에 증거를 남겨야 감염 경로를 다시 확인할 수 있다.' },
+    { name: '계정 탈취', desc: '새벽 시간 해외 IP에서 관리자 계정 로그인이 성공했고, 평소와 다른 설정 변경이 이어지고 있다.',
+      steps: ['이상 로그인 내용 확인', '계정 세션 강제 종료', '비밀번호 재설정과 MFA 재등록', '계정 접근 기록 확인', '변경된 설정과 피해 데이터 확인', '사용자 안내와 보고'],
+      why: '비밀번호를 바꾸기 전에 살아 있는 세션부터 끊어야 공격자가 계속 들어오지 못한다.' },
+    { name: '웹셸 업로드', desc: '웹서버 업로드 폴더에서 낯선 스크립트 파일이 실행됐고, 외부 주소로 연결을 시도하고 있다.',
+      steps: ['실행된 파일과 연결 내용 확인', '웹서버 외부 연결 차단', '웹셸 파일 격리와 증거 보존', '업로드 침입 경로 확인', '취약점 패치와 설정 수정', '전체 파일 무결성 점검과 보고'],
+      why: '파일을 바로 지우면 침입 경로를 알 수 없다. 연결을 끊고 격리한 뒤 경로를 확인해야 같은 구멍이 다시 열리지 않는다.' },
+    { name: '데이터 유출 의심', desc: '내부 DB 서버에서 처음 보는 외부 주소로 대량 전송이 시작됐고, 아직 전송이 끝나지 않았다.',
+      steps: ['대량 전송 탐지 내용 확인', '외부 전송 즉시 차단', '유출된 데이터 범위 파악', '관련 계정과 서버 격리', '로그와 증거 보존', '신고·보고와 재발 방지 조치'],
+      why: '전송이 진행 중일 때는 범위 파악보다 차단이 먼저다. 피해 규모는 얼마나 빨리 끊느냐로 갈린다.' }
+  ];
+  var iI = 0, iScore = 0, iTries = 2, iFails = 0, iOrder = [], iLocked = false, iDragFrom = null;
+  function incidentGrade() { return iScore >= 130 ? 'S' : iScore >= 100 ? 'A' : iScore >= 70 ? 'B' : iScore >= 40 ? 'C' : '-'; }
+  function incidentUrgency() { setUrgency(Math.min(0.1 + iI / incidentRounds.length * 0.4 + (2 - iTries) * 0.18 + iFails * 0.1, 1)); }
+  function incidentShow(msg) {
+    el('incident-score').textContent = iScore;
+    el('incident-round').textContent = Math.min(iI + 1, incidentRounds.length) + '/' + incidentRounds.length;
+    el('incident-tries').textContent = iTries;
+    el('incident-grade').textContent = incidentGrade();
+    if (msg !== undefined) el('incident-msg').textContent = msg;
+  }
+  function incidentRender(marks) {
+    var list = el('incident-list');
+    list.innerHTML = '';
+    iOrder.forEach(function (step, idx) {
+      var item = document.createElement('div');
+      item.className = 'incident-item' + (marks ? (marks[idx] ? ' correct' : ' wrong') : '');
+      item.draggable = !iLocked;
+      var num = document.createElement('div'); num.className = 'incident-num'; num.textContent = idx + 1;
+      var text = document.createElement('div'); text.textContent = step;
+      var move = document.createElement('div'); move.className = 'incident-move';
+      var up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.setAttribute('aria-label', '위로 이동'); up.disabled = iLocked || idx === 0;
+      var down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.setAttribute('aria-label', '아래로 이동'); down.disabled = iLocked || idx === iOrder.length - 1;
+      up.addEventListener('click', function () { incidentMove(idx, idx - 1); });
+      down.addEventListener('click', function () { incidentMove(idx, idx + 1); });
+      move.appendChild(up); move.appendChild(down);
+      item.appendChild(num); item.appendChild(text); item.appendChild(move);
+      item.addEventListener('dragstart', function (e) {
+        if (iLocked) return;
+        iDragFrom = idx;
+        item.classList.add('dragging');
+        if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx)); }
+      });
+      item.addEventListener('dragend', function () { item.classList.remove('dragging'); iDragFrom = null; });
+      item.addEventListener('dragover', function (e) { if (!iLocked) e.preventDefault(); });
+      item.addEventListener('drop', function (e) {
+        e.preventDefault();
+        if (iLocked || iDragFrom === null || iDragFrom === idx) return;
+        var moved = iOrder.splice(iDragFrom, 1)[0];
+        iOrder.splice(idx, 0, moved);
+        iDragFrom = null;
+        incidentRender(null);
+      });
+      list.appendChild(item);
+    });
+  }
+  function incidentMove(from, to) {
+    if (iLocked || to < 0 || to >= iOrder.length) return;
+    var moved = iOrder.splice(from, 1)[0];
+    iOrder.splice(to, 0, moved);
+    incidentRender(null);
+  }
+  function incidentRound() {
+    iLocked = false; iTries = 2;
+    var round = incidentRounds[iI];
+    do {
+      iOrder = round.steps.slice().sort(function () { return Math.random() - 0.5; });
+    } while (iOrder.join('|') === round.steps.join('|'));
+    el('incident-situation').textContent = '상황 ' + (iI + 1) + ' · ' + round.name + '\n' + round.desc;
+    el('incident-submit').disabled = false;
+    el('incident-next').classList.remove('show');
+    incidentRender(null);
+    incidentUrgency();
+    incidentShow('대응 단계를 올바른 순서로 배열한 뒤 제출해라. 제출은 두 번까지 가능하다.');
+  }
+  function incidentSubmit() {
+    if (!playing || current !== 'incident' || iLocked || iI >= incidentRounds.length) return;
+    var round = incidentRounds[iI];
+    var marks = iOrder.map(function (step, idx) { return step === round.steps[idx]; });
+    var correct = marks.filter(Boolean).length;
+    iTries--;
+    if (correct === round.steps.length) {
+      iLocked = true;
+      var gain = iTries === 1 ? 40 : 25;
+      iScore += gain;
+      el('incident-submit').disabled = true;
+      incidentRender(marks);
+      incidentShow('순서가 맞다. +' + gain + '점. ' + round.why);
+      var next = el('incident-next');
+      next.textContent = iI >= incidentRounds.length - 1 ? '결과 보기' : '다음 상황';
+      next.classList.add('show');
+    } else if (iTries > 0) {
+      incidentRender(marks);
+      incidentShow(correct + '개 위치가 맞다. 빨간 카드의 순서를 다시 생각해봐라. 제출 기회가 한 번 남았다.');
+    } else {
+      iLocked = true; iFails++;
+      var partial = correct * 5;
+      iScore += partial;
+      el('incident-submit').disabled = true;
+      iOrder = round.steps.slice();
+      incidentRender(round.steps.map(function () { return true; }));
+      incidentShow('제출 기회를 다 썼다. 맞은 위치 ' + correct + '개로 +' + partial + '점. 위가 올바른 순서다. ' + round.why);
+      var nextBtn = el('incident-next');
+      nextBtn.textContent = iI >= incidentRounds.length - 1 ? '결과 보기' : '다음 상황';
+      nextBtn.classList.add('show');
+    }
+    incidentUrgency();
+  }
+  function incidentNext() {
+    el('incident-next').classList.remove('show');
+    iI++;
+    if (iI >= incidentRounds.length) {
+      iLocked = true; setUrgency(0);
+      el('incident-situation').textContent = '대응 종료.\n최종 점수 ' + iScore + '점 · 등급 ' + incidentGrade() + ' · 순서를 놓친 상황 ' + iFails + '개\n' + (iFails === 0 ? '모든 상황에서 순서를 잡았다. 침착한 대응이다.' : '격리와 증거 보존 중 무엇이 먼저인지 상황별로 다시 보자.');
+      el('incident-list').innerHTML = '';
+      el('incident-submit').disabled = true;
+      incidentShow('');
+    } else {
+      incidentRound();
+    }
+  }
+  function incidentRestart() {
+    iI = 0; iScore = 0; iFails = 0; iLocked = false;
+    incidentRound();
+  }
+  el('incident-submit').addEventListener('click', incidentSubmit);
+  el('incident-next').addEventListener('click', function () { if (iLocked) incidentNext(); });
+  el('incident-restart').addEventListener('click', incidentRestart);
+
+  /* ===== 게임 6: 비밀번호 버티기 (슬라이더 균형) ===== */
+  var pwCharsets = [
+    { name: '숫자만', size: 10 },
+    { name: '소문자', size: 26 },
+    { name: '대소문자', size: 52 },
+    { name: '대소문자+숫자', size: 62 },
+    { name: '대소문자+숫자+기호', size: 94 }
+  ];
+  var pwRounds = [
+    { name: '온라인 로그인 시도', rate: 100, rateText: '초당 100회', targetYears: 1, burdenLimit: 65,
+      desc: '로그인 화면에서 계속 비밀번호를 넣어보는 공격이다. 속도 제한이 걸려 있어 느리다.',
+      why: '온라인 공격은 속도 제한과 MFA가 같이 있으면 짧은 비밀번호도 오래 버틴다.' },
+    { name: '오프라인 해시 공격', rate: 10000, rateText: '초당 1만 회', targetYears: 10, burdenLimit: 60,
+      desc: '유출된 비밀번호 해시를 가져가 자기 컴퓨터에서 대조하는 공격이다. 느린 해시를 쓴 경우다.',
+      why: '해시를 느리게 만드는 저장 방식이 공격 속도를 크게 낮춘다.' },
+    { name: '빠른 해시 + GPU', rate: 10000000000, rateText: '초당 100억 회', targetYears: 10, burdenLimit: 60,
+      desc: '빠른 해시로 저장된 비밀번호를 GPU로 대조한다. 문자 종류보다 길이가 더 크게 작용한다.',
+      why: '길이를 한 자 늘리는 효과가 기호를 섞는 것보다 큰 경우가 많다.' },
+    { name: 'GPU 클러스터', rate: 1000000000000, rateText: '초당 1조 회', targetYears: 100, burdenLimit: 55,
+      desc: '여러 GPU를 묶어 동시에 대조한다. 외우기 쉬운 범위 안에서 길이를 확보해야 한다.',
+      why: '짧고 복잡한 비밀번호보다 길고 단순한 문장형 비밀번호가 버티기 쉽다.' },
+    { name: '대규모 클러스터', rate: 100000000000000, rateText: '초당 100조 회', targetYears: 1000, burdenLimit: 55,
+      desc: '공격 장비 규모가 더 커졌다. 복잡하게 만드는 대신 길게 가는 쪽이 유리한지 확인해봐라.',
+      why: '외우기 어려움 제한 안에서는 길이를 늘리는 쪽이 가장 싸게 강해진다.' }
+  ];
+  var wI = 0, wScore = 0, wFails = 0, wRoundFails = 0, wLocked = false;
+  function pwGrade() { return wScore >= 150 ? 'S' : wScore >= 120 ? 'A' : wScore >= 85 ? 'B' : wScore >= 50 ? 'C' : '-'; }
+  function pwUrgency() { setUrgency(Math.min(0.1 + wI / pwRounds.length * 0.45 + wRoundFails * 0.15, 1)); }
+  function pwValues() {
+    var length = Number(el('pw-length').value);
+    var level = Number(el('pw-charset').value);
+    var charset = pwCharsets[level - 1];
+    var round = pwRounds[wI];
+    var log10Seconds = length * Math.log10(charset.size) - Math.log10(2) - Math.log10(round.rate);
+    var years = Math.pow(10, log10Seconds) / 31557600;
+    var burden = Math.round((length - 6) * 3 + (level - 1) * 12);
+    return { length: length, level: level, charset: charset, years: years, log10Years: log10Seconds - Math.log10(31557600), burden: burden };
+  }
+  function pwFormatYears(years) {
+    if (years < 1 / 365) return '하루도 못 버팀';
+    if (years < 1) return '약 ' + Math.max(1, Math.round(years * 365)) + '일';
+    if (years < 10000) return '약 ' + Math.round(years).toLocaleString('ko-KR') + '년';
+    if (years < 100000000) return '약 ' + Math.round(years / 10000).toLocaleString('ko-KR') + '만 년';
+    return '약 ' + Math.round(years / 100000000).toLocaleString('ko-KR') + '억 년 이상';
+  }
+  function pwShow(msg) {
+    el('pw-score').textContent = wScore;
+    el('pw-round').textContent = Math.min(wI + 1, pwRounds.length) + '/' + pwRounds.length;
+    el('pw-tries').textContent = wFails;
+    el('pw-grade').textContent = pwGrade();
+    if (msg !== undefined) el('pw-msg').textContent = msg;
+  }
+  function pwUpdate() {
+    if (wI >= pwRounds.length) return;
+    var v = pwValues();
+    var round = pwRounds[wI];
+    el('pw-length-value').textContent = v.length + '자';
+    el('pw-charset-value').textContent = v.charset.name;
+    el('pw-crack').textContent = pwFormatYears(v.years);
+    el('pw-target').textContent = '목표 ' + round.targetYears.toLocaleString('ko-KR') + '년 이상' + (v.years >= round.targetYears ? ' · 달성' : ' · 아직 부족');
+    var strengthPct = Math.max(0, Math.min(100, (v.log10Years + 2) / (Math.log10(round.targetYears) + 4) * 100));
+    el('pw-strength-bar').style.width = strengthPct + '%';
+    el('pw-strength-bar').style.background = v.years >= round.targetYears ? '#2ecc71' : '#e84393';
+    el('pw-burden').textContent = v.burden + ' / 100';
+    el('pw-burden-note').textContent = '제한 ' + round.burdenLimit + ' 이하' + (v.burden <= round.burdenLimit ? ' · 외울 만함' : ' · 너무 어려움');
+    el('pw-burden-bar').style.width = Math.min(100, v.burden) + '%';
+    el('pw-burden-bar').style.background = v.burden <= round.burdenLimit ? '#f39c12' : '#e74c3c';
+    el('pw-burden-limit').style.left = round.burdenLimit + '%';
+  }
+  function pwRound() {
+    wLocked = false; wRoundFails = 0;
+    var round = pwRounds[wI];
+    el('pw-attack').textContent = '라운드 ' + (wI + 1) + ' · ' + round.name + ' (' + round.rateText + ')\n' + round.desc + '\n목표: ' + round.targetYears.toLocaleString('ko-KR') + '년 이상 버티기 · 외우기 어려움 ' + round.burdenLimit + ' 이하';
+    el('pw-length').value = 8;
+    el('pw-charset').value = 2;
+    el('pw-length').disabled = false;
+    el('pw-charset').disabled = false;
+    el('pw-submit').disabled = false;
+    el('pw-next').classList.remove('show');
+    pwUpdate();
+    pwUrgency();
+    pwShow('슬라이더를 조절해 목표 시간과 외우기 어려움 제한을 동시에 맞춰라.');
+  }
+  function pwSubmit() {
+    if (!playing || current !== 'password' || wLocked || wI >= pwRounds.length) return;
+    var v = pwValues();
+    var round = pwRounds[wI];
+    var strongEnough = v.years >= round.targetYears;
+    var memorableEnough = v.burden <= round.burdenLimit;
+    if (strongEnough && memorableEnough) {
+      wLocked = true;
+      var gain = Math.max(15, 30 + Math.round((round.burdenLimit - v.burden) / 3) - wRoundFails * 5);
+      wScore += gain;
+      el('pw-length').disabled = true;
+      el('pw-charset').disabled = true;
+      el('pw-submit').disabled = true;
+      pwShow('버텼다. +' + gain + '점. 길이 ' + v.length + '자, ' + v.charset.name + ' 조건으로 ' + pwFormatYears(v.years) + ' 버티고 외우기 어려움은 ' + v.burden + '이다. ' + round.why);
+      var next = el('pw-next');
+      next.textContent = wI >= pwRounds.length - 1 ? '결과 보기' : '다음 공격';
+      next.classList.add('show');
+    } else {
+      wFails++; wRoundFails++;
+      var reasons = [];
+      if (!strongEnough) reasons.push('깨는 시간이 목표보다 짧다. 길이를 늘려봐라');
+      if (!memorableEnough) reasons.push('외우기 어려움이 제한을 넘었다. 문자 종류를 줄이고 길이를 늘리는 쪽이 나을 수 있다');
+      pwShow('아직이다. ' + reasons.join('. ') + '.');
+    }
+    pwUpdate();
+    pwUrgency();
+  }
+  function pwNext() {
+    el('pw-next').classList.remove('show');
+    wI++;
+    if (wI >= pwRounds.length) {
+      wLocked = true; setUrgency(0);
+      el('pw-attack').textContent = '버티기 종료.\n최종 점수 ' + wScore + '점 · 등급 ' + pwGrade() + ' · 실패 ' + wFails + '회\n' + (wFails === 0 ? '한 번도 흔들리지 않았다. 길이와 외우기 쉬움의 균형이 좋다.' : '복잡하게 만드는 것보다 길게 만드는 쪽이 싸게 강해진다는 점을 기억하자.');
+      el('pw-length').disabled = true;
+      el('pw-charset').disabled = true;
+      el('pw-submit').disabled = true;
+      pwShow('');
+    } else {
+      pwRound();
+    }
+  }
+  function passwordRestart() {
+    wI = 0; wScore = 0; wFails = 0; wRoundFails = 0; wLocked = false;
+    pwRound();
+  }
+  el('pw-length').addEventListener('input', pwUpdate);
+  el('pw-charset').addEventListener('input', pwUpdate);
+  el('pw-submit').addEventListener('click', pwSubmit);
+  el('pw-next').addEventListener('click', function () { if (wLocked) pwNext(); });
+  el('pw-restart').addEventListener('click', passwordRestart);
+
 
 })();
 </script>
