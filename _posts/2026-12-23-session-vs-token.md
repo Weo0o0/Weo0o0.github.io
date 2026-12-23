@@ -50,6 +50,120 @@ date: 2026-12-23 07:50:00 +0900
 
 구분하는 질문은 하나다. **"지금 당장 끊을 수 있는가."** 세션은 되고, 토큰은 설계에 따라 다르다.
 
+### 직접 눌러보기
+
+같은 상황에서 세션과 토큰이 각각 어떻게 되는지 눌러보면서 확인해보자. 로그인한 뒤 비밀번호 변경, 로그아웃, 탈취 시도를 순서대로 눌러보면 차이가 보인다.
+
+<div id="session-token-demo" style="border:1px solid var(--main-border-color,#d9d9d9);border-radius:12px;padding:16px;margin:16px 0">
+  <style>
+    #session-token-demo .std-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    #session-token-demo .std-panel{border:1px dashed var(--main-border-color,#d9d9d9);border-radius:8px;padding:12px}
+    #session-token-demo .std-bar{height:10px;border:1px solid var(--main-border-color,#d9d9d9);border-radius:5px;overflow:hidden;margin:8px 0 4px}
+    #session-token-demo .std-fill{height:100%;width:0;transition:width .4s ease}
+    #session-token-demo .std-btns{display:flex;gap:6px;flex-wrap:wrap}
+    @media (max-width:640px){#session-token-demo .std-grid{grid-template-columns:1fr}}
+  </style>
+  <div class="std-grid">
+    <div class="std-panel">
+      <strong>세션 방식</strong>
+      <div id="std-session-status" style="margin-top:8px">로그인 상태: 안 됨</div>
+      <div id="std-session-attacker">공격자 사용: 해당 없음</div>
+      <div class="std-bar"><div id="std-session-bar" class="std-fill" style="background:#2f9e44"></div></div>
+      <div id="std-session-time" style="font-size:0.85em;opacity:0.85">유효 시간: 없음</div>
+    </div>
+    <div class="std-panel">
+      <strong>토큰 방식</strong>
+      <div id="std-token-status" style="margin-top:8px">로그인 상태: 안 됨</div>
+      <div id="std-token-attacker">공격자 사용: 해당 없음</div>
+      <div class="std-bar"><div id="std-token-bar" class="std-fill" style="background:#1971c2"></div></div>
+      <div id="std-token-time" style="font-size:0.85em;opacity:0.85">유효 시간: 없음</div>
+    </div>
+  </div>
+  <div class="std-btns">
+    <button type="button" data-std="login">로그인</button>
+    <button type="button" data-std="password">비밀번호 변경</button>
+    <button type="button" data-std="logout">로그아웃</button>
+    <button type="button" data-std="steal">토큰 탈취 (공격자 사용 시도)</button>
+    <button type="button" data-std="expire">시간 경과 (만료까지)</button>
+    <button type="button" data-std="reset">초기화</button>
+  </div>
+  <div id="std-log" style="margin-top:12px;font-size:0.9em;opacity:0.85;white-space:pre-line"></div>
+</div>
+<script>
+(function () {
+  var state;
+  function fresh() {
+    return { session: false, token: false, tokenCopy: false,
+             sessionAttacker: '해당 없음', tokenAttacker: '해당 없음',
+             sessionLeft: 0, tokenLeft: 0, log: [] };
+  }
+  state = fresh();
+  var els = {};
+  ['session-status','session-attacker','session-bar','session-time',
+   'token-status','token-attacker','token-bar','token-time','log'].forEach(function (k) {
+    els[k] = document.getElementById('std-' + k);
+  });
+  function render(msg) {
+    if (msg) state.log.unshift(msg);
+    els['session-status'].textContent = '로그인 상태: ' + (state.session ? '로그인됨' : '안 됨');
+    els['session-attacker'].textContent = '공격자 사용: ' + state.sessionAttacker;
+    els['session-bar'].style.width = state.sessionLeft + '%';
+    els['session-time'].textContent = '유효 시간: ' + (state.session ? '서버에 남아 있는 동안' : '없음');
+    els['token-status'].textContent = '로그인 상태: ' +
+      (state.token ? '로그인됨' : (state.tokenCopy ? '내 기기는 로그아웃, 복사본은 유효' : '안 됨'));
+    els['token-attacker'].textContent = '공격자 사용: ' + state.tokenAttacker;
+    els['token-bar'].style.width = state.tokenLeft + '%';
+    els['token-time'].textContent = '유효 시간: ' +
+      (state.tokenLeft > 0 ? '만료까지 ' + state.tokenLeft + '% 남음' : '없음');
+    els['log'].textContent = state.log.slice(0, 5).join('\n');
+  }
+  document.querySelectorAll('[data-std]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var a = btn.getAttribute('data-std');
+      if (a === 'login') {
+        state.session = true; state.token = true; state.tokenCopy = false;
+        state.sessionLeft = 100; state.tokenLeft = 100;
+        state.sessionAttacker = '해당 없음'; state.tokenAttacker = '해당 없음';
+        render('로그인 → 양쪽 다 로그인됐다. 세션은 서버에, 토큰은 사용자가 들고 있다');
+      }
+      if (a === 'password') {
+        if (!state.session && !state.token) { render('비밀번호 변경 → 먼저 로그인부터 눌러보자'); return; }
+        state.session = false; state.sessionLeft = 0;
+        render('비밀번호 변경 → 세션은 서버에서 지워져 즉시 로그아웃. 토큰은 만료 전까지 그대로 유효하다');
+      }
+      if (a === 'logout') {
+        if (!state.session && !state.token) { render('로그아웃 → 먼저 로그인부터 눌러보자'); return; }
+        state.session = false; state.sessionLeft = 0;
+        if (state.token) { state.token = false; state.tokenCopy = true; }
+        render('로그아웃 → 세션은 즉시 종료. 토큰은 내 기기에서 지워도 복사본이 있으면 만료까지 유효하다');
+      }
+      if (a === 'steal') {
+        if (!state.session && !state.token && !state.tokenCopy) { render('탈취 시도 → 먼저 로그인부터 눌러보자'); return; }
+        if (state.session) {
+          state.session = false; state.sessionLeft = 0;
+          state.sessionAttacker = '서버에서 세션을 끊어 바로 막힘';
+        }
+        if (state.token || state.tokenCopy) {
+          state.tokenAttacker = '만료나 차단 목록 전까지 사용 가능';
+        }
+        render('탈취 시도 → 세션은 서버에서 끊으면 공격자도 바로 막힌다. 토큰은 만료 전까지 공격자가 쓸 수 있다');
+      }
+      if (a === 'expire') {
+        state.session = false; state.token = false; state.tokenCopy = false;
+        state.sessionLeft = 0; state.tokenLeft = 0;
+        state.sessionAttacker = '막힘'; state.tokenAttacker = '만료돼서 막힘';
+        render('시간 경과 → 토큰이 만료됐다. 이제 양쪽 다 종료된 상태다');
+      }
+      if (a === 'reset') {
+        state = fresh();
+        render('초기화 → 처음 상태로 돌아갔다');
+      }
+    });
+  });
+  render('로그인 버튼부터 눌러보자');
+})();
+</script>
+
 ## 딥다이브
 
 ### 관제에서 봐야 할 신호
