@@ -1,22 +1,21 @@
 <style>
   .wn-sc-home {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 140px;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 20px;
+    column-gap: 16px;
     width: 100%;
     box-sizing: border-box;
-    margin: 0 0 1.25rem;
-    padding: 18px 20px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
     border: 1px solid var(--main-border-color, #d9d9d9);
-    border-radius: 16px;
+    border-radius: 6px;
     color: inherit;
     text-decoration: none;
-    transition: transform .15s ease, box-shadow .15s ease;
+    transition: border-color .15s ease;
   }
   .wn-sc-home:hover {
-    transform: translateX(4px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
+    border-color: var(--wn-accent, #6ea8fe);
     color: inherit;
     text-decoration: none;
   }
@@ -24,30 +23,19 @@
   .wn-sc-home__head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
-  .wn-sc-home__tag {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #123524;
-    color: #7dffb0;
-    font-size: .8em;
-    font-weight: 700;
-    line-height: 1.5;
-    white-space: nowrap;
-  }
-  .wn-sc-home__title { font-size: 1.25em; font-weight: 700; line-height: 1.3; }
-  .wn-sc-home__desc { display: block; opacity: .85; line-height: 1.55; }
-  .wn-sc-home__progress { display: block; margin-top: 12px; }
+  .wn-sc-home__title { font-size: 1.05em; font-weight: 600; line-height: 1.3; }
+  .wn-sc-home__desc { display: block; font-size: .92em; color: var(--text-muted-color, inherit); line-height: 1.55; }
+  .wn-sc-home__progress { display: block; margin-top: 8px; }
   .wn-sc-home__progress[hidden] { display: none; }
-  .wn-sc-home__progress-text { display: block; font-size: .9em; font-weight: 700; line-height: 1.5; }
+  .wn-sc-home__progress-text { display: block; font-size: .9em; font-weight: 600; line-height: 1.5; }
   .wn-sc-home__bar {
     display: block;
-    height: 9px;
-    margin-top: 6px;
+    height: 8px;
+    margin-top: 4px;
     border-radius: 999px;
     background: rgba(127, 127, 127, .25);
     overflow: hidden;
@@ -57,17 +45,17 @@
     height: 100%;
     width: 0;
     border-radius: 999px;
-    background: #1e7a46;
+    background: var(--wn-accent, #6ea8fe);
     transition: width .25s ease;
   }
   .wn-sc-home__btn {
     justify-self: end;
     align-self: center;
-    width: 140px;
+    width: auto; min-width: 120px;
     box-sizing: border-box;
     padding: 12px 20px;
     border-radius: 10px;
-    background: #1e7a46;
+    background: var(--wn-accent, #6ea8fe);
     color: #fff;
     font-weight: 700;
     line-height: 1.4;
@@ -82,7 +70,6 @@
 <a class="wn-sc-home" href="{{ '/security-check/' | relative_url }}" aria-label="보안 점검 해보기">
   <span class="wn-sc-home__info">
     <span class="wn-sc-home__head">
-      <span class="wn-sc-home__tag">셀프 점검</span>
       <span class="wn-sc-home__title">보안 점검 해보기</span>
     </span>
     <span class="wn-sc-home__desc">계정·기기·사이트·운영까지 48개 항목을 스스로 체크하고 점수를 확인한다. 체크 내용은 브라우저에만 저장된다.</span>
