@@ -5,46 +5,52 @@ permalink: /security-check/
 order: 7
 ---
 
-내 계정과 기기, 운영하는 사이트를 스스로 점검하는 목록이다. 체크한 내용은 서버로 보내지 않고 이 브라우저에만 저장한다. 필수 항목은 2점, 권장 항목은 1점이며, 필수 항목이 하나라도 비어 있으면 최고 등급을 받을 수 없다.
+내 계정과 기기, 운영하는 사이트를 스스로 점검하는 목록이다. 계정·인증부터 운영·관제까지 여섯 분야로 나눠, 지금 상태를 하나씩 확인한다.
+
+체크한 내용은 서버로 보내지 않고 이 브라우저에만 저장한다. 같은 브라우저로 다시 열면 체크한 상태가 그대로 남아 있다.
+
+필수 항목은 2점, 권장 항목은 1점으로 계산한다. 필수 항목이 하나라도 비어 있으면 최고 등급을 받을 수 없으므로, 필수 항목부터 확인한다.
 
 <style>
-.sc-wrap{margin:18px 0}
-.sc-summary{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:18px 20px;margin-bottom:14px}
-.sc-summary-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.sc-score{font-size:1.6em;font-weight:800;line-height:1.2}
+.sc-wrap{margin:22px 0;line-height:1.65}
+.sc-summary{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:22px 24px;margin-bottom:18px}
+.sc-summary-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.sc-score{font-size:1.55em;font-weight:800;line-height:1.35}
 .sc-grade{display:inline-block;padding:4px 12px;border-radius:999px;background:#123524;color:#7dffb0;font-weight:800}
-.sc-sub{opacity:.82;margin-top:4px;line-height:1.5}
-.sc-bar{height:12px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin:14px 0 8px}
+.sc-sub{opacity:.82;margin-top:6px;line-height:1.65}
+.sc-bar{height:12px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin:18px 0 10px}
 .sc-bar-fill{height:100%;width:0;background:#1e7a46;border-radius:999px;transition:width .25s ease}
-.sc-done{margin:8px 0 0;font-weight:700}
-.sc-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sc-done{margin:10px 0 0;font-weight:700;line-height:1.65}
+.sc-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .sc-filters button{padding:8px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font-weight:700;cursor:pointer}
 .sc-filters button.active{background:#1e7a46;border-color:#1e7a46;color:#fff}
-.sc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .sc-actions button{padding:10px 16px;border-radius:10px;border:0;background:#1e7a46;color:#fff;font-weight:700;cursor:pointer}
 .sc-actions button.secondary{background:rgba(127,127,127,.25);color:inherit}
-.sc-cat{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:16px 20px;margin-bottom:14px}
-.sc-cat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.sc-cat-head h3{margin:0;font-size:1.15em}
-.sc-cat-score{font-size:.9em;opacity:.8;white-space:nowrap;text-align:right}
-.sc-item{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;align-items:start;padding:10px 0;border-top:1px solid rgba(127,127,127,.2);cursor:pointer}
-.sc-item input{width:18px;height:18px;margin-top:3px;cursor:pointer}
-.sc-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.45}
-.sc-item-title{font-weight:700}
+.sc-cat{border:1px solid var(--main-border-color,#d9d9d9);border-radius:16px;padding:20px 24px 8px;margin-bottom:18px}
+.sc-cat-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px}
+.sc-cat-head h3{margin:0;font-size:1.25em;line-height:1.4}
+.sc-cat-intro{opacity:.82;line-height:1.65;margin:4px 0 10px}
+.sc-cat-score{font-size:.9em;opacity:.8;white-space:nowrap;text-align:right;line-height:1.65;padding-top:3px}
+.sc-item{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;align-items:start;padding:14px 0;border-top:1px solid rgba(127,127,127,.2);cursor:pointer}
+.sc-item-text{min-width:0}
+.sc-item input{width:18px;height:18px;margin:4px 0 0 3px;cursor:pointer}
+.sc-item-head{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;line-height:1.5}
+.sc-item-title{font-size:1.02em;font-weight:750}
 .sc-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78em;font-weight:800;line-height:1.6}
 .sc-tag.essential{background:#5a1f1f;color:#ffb4a2}
 .sc-tag.recommended{background:rgba(127,127,127,.28);color:inherit}
-.sc-item-desc{display:block;opacity:.82;line-height:1.55;margin-top:2px}
+.sc-item-desc{display:block;opacity:.82;line-height:1.7;margin-top:5px;max-width:46em}
 .sc-item.checked .sc-item-title{text-decoration:line-through;opacity:.65}
-.sc-empty{opacity:.82;margin:6px 0 2px}
-@media (max-width:640px){.sc-summary,.sc-cat{padding:14px 16px}.sc-actions button{flex:1}.sc-filters button{flex:1}}
+.sc-empty{opacity:.82;line-height:1.65;margin:10px 0 14px}
+@media (max-width:640px){.sc-summary{padding:18px 16px}.sc-cat{padding:18px 16px 6px}.sc-item{grid-template-columns:22px minmax(0,1fr);column-gap:10px;padding:13px 0}.sc-item input{margin-left:2px}.sc-actions button{flex:1}.sc-filters button{flex:1}}
 </style>
 
 <div class="sc-wrap" id="security-check">
   <div class="sc-summary">
     <div class="sc-summary-top">
       <div>
-        <div class="sc-score"><span id="sc-count">0</span>/48 · <span id="sc-percent">0</span>점</div>
+        <div class="sc-score">48개 중 <span id="sc-count">0</span>개 완료 · <span id="sc-percent">0</span>점</div>
         <div class="sc-sub" id="sc-essential">필수 0/0 완료</div>
       </div>
       <span class="sc-grade" id="sc-grade">등급 C</span>
@@ -70,7 +76,7 @@ order: 7
   var E = '필수';
   var R = '권장';
   var categories = [
-    { name: '계정·인증', items: [
+    { name: '계정·인증', intro: '로그인이 뚫리는 길을 줄이는 항목이다.', items: [
       ['비밀번호 계정마다 다르게 쓰기', E, '한 곳에서 비밀번호가 새어도 다른 계정까지 열리지 않도록, 주요 계정 비밀번호가 서로 다른지 확인한다.'],
       ['비밀번호 관리자 쓰기', R, '길고 서로 다른 비밀번호를 외우지 않고 쓸 수 있도록, 브라우저 저장 기능이나 전용 앱 중 하나를 정해 쓴다.'],
       ['2단계 인증 켜기', E, '비밀번호가 새어도 로그인을 한 번 더 막을 수 있도록, 인증 앱이나 보안 키로 2단계 인증을 켜고 SMS는 차선으로 둔다.'],
@@ -80,7 +86,7 @@ order: 7
       ['로그인된 기기 목록 확인하기', R, '잊은 기기에 로그인이 남아 있지 않도록, 로그인 기기 목록을 열어 모르는 기기를 로그아웃한다.'],
       ['안 쓰는 계정과 연결 앱 정리하기', R, '잊고 있던 계정과 연결 앱이 공격 통로가 되지 않도록, 최근 1년 동안 안 쓴 계정과 권한을 준 앱을 지운다.']
     ]},
-    { name: '기기·브라우저', items: [
+    { name: '기기·브라우저', intro: '기기를 잃거나 악성 파일을 열었을 때 피해가 커지지 않게 하는 항목이다.', items: [
       ['화면 잠금 켜고 자동 잠금 시간 정하기', E, '자리를 비운 사이 다른 사람이 기기를 열지 못하도록, 자동 잠금이 몇 분 안에 걸리는지 설정에서 확인한다.'],
       ['운영체제 자동 업데이트 켜기', E, '알려진 취약점을 고친 상태로 유지할 수 있도록, 운영체제와 주요 앱의 자동 업데이트가 켜져 있는지 확인한다.'],
       ['브라우저 확장 프로그램 정리하기', R, '확장 프로그램은 페이지 내용을 볼 수 있으므로, 설치 목록을 열어 안 쓰는 것과 출처가 불분명한 것을 지운다.'],
@@ -90,7 +96,7 @@ order: 7
       ['출처 모르는 파일과 링크 먼저 확인하기', E, '악성 파일과 피싱이 들어오는 흔한 길이므로, 보낸 사람과 링크 주소를 먼저 보고 급하다는 문구에 바로 누르지 않는다.'],
       ['USB 자동 실행 끄기', R, 'USB를 꽂자마자 프로그램이 돌지 않도록 자동 실행 설정을 끄고, 모르는 USB는 열지 않는다.']
     ]},
-    { name: '네트워크·이메일', items: [
+    { name: '네트워크·이메일', intro: '연결된 네트워크와 메일로 들어오는 공격을 줄이는 항목이다.', items: [
       ['공유기 관리자 비밀번호 바꾸기', E, '기본 비밀번호는 누구나 찾아볼 수 있으므로, 공유기 관리 페이지에서 기본 계정 비밀번호를 바꿨는지 확인한다.'],
       ['Wi-Fi 암호화를 WPA2 이상으로 설정하기', E, '약한 암호화는 근처에서 쉽게 뚫릴 수 있으므로, 공유기 설정에서 WPA2나 WPA3로 돼 있는지 확인한다.'],
       ['공용 Wi-Fi에서 민감한 작업 피하기', R, '같은 네트워크에서 오가는 내용을 엿볼 수 있으므로, 은행이나 관리자 작업은 피하거나 VPN을 켠 뒤에 한다.'],
@@ -100,7 +106,7 @@ order: 7
       ['메일 자동 전달 규칙 확인하기', R, '계정이 털리면 메일을 몰래 전달하는 규칙이 심어질 수 있으므로, 메일 설정의 필터와 자동 전달 목록을 확인한다.'],
       ['도메인 메일에 SPF·DKIM·DMARC 설정하기', R, '내 도메인으로 위장한 메일을 받는 쪽이 걸러낼 수 있도록, 도메인 메일을 쓴다면 발신자를 확인하는 세 가지 레코드가 등록돼 있는지 확인한다.']
     ]},
-    { name: '웹사이트 공개 전', items: [
+    { name: '웹사이트 공개 전', intro: '사이트를 열기 전에 비밀과 관리자 화면이 드러나지 않는지 확인하는 항목이다.', items: [
       ['개인정보처리방침과 실제 수집 항목 맞추기', E, '문서와 실제 수집이 다르면 방문자를 속이는 셈이 되므로, 분석 도구와 댓글 등 수집 항목이 문서에 적혀 있는지 대조한다.'],
       ['쿠키와 분석 도구 사용 알리기', R, '방문 정보를 모으는 도구는 알리고 쓰는 편이 안전하므로, 어떤 도구를 쓰는지 개인정보 페이지에 적는다.'],
       ['HTTPS 적용하고 인증서 만료 알림 받기', E, '오가는 내용이 읽히거나 바뀌지 않도록 주소가 https인지 확인하고, 인증서가 만료되기 전에 알 방법을 정한다.'],
@@ -110,7 +116,7 @@ order: 7
       ['에러 페이지에 내부 정보 보이지 않게 하기', R, '에러 상세 내용과 파일 경로는 공격자에게 단서가 되므로, 운영 환경에서 상세 에러가 방문자에게 보이지 않는지 확인한다.'],
       ['웹사이트 백업과 복원 방법 적어두기', E, '장애가 나도 되돌릴 수 있도록, 백업이 어디에 있고 어떤 순서로 복원하는지 적어둔다.']
     ]},
-    { name: '개발·코드', items: [
+    { name: '개발·코드', intro: '코드를 만들 때 실수가 취약점으로 남지 않게 확인하는 항목이다.', items: [
       ['의존성 취약점 점검하고 업데이트하기', E, '라이브러리의 알려진 취약점을 방치하지 않도록, 패키지 점검 명령이나 알림을 돌리고 오래된 의존성을 업데이트한다.'],
       ['사용자 입력 검증하기', E, '사용자 입력이 그대로 쿼리나 명령에 들어가지 않도록, 길이와 형식, 허용 범위를 서버 쪽에서도 확인한다.'],
       ['인증과 인가를 나눠서 확인하기', E, '인증은 누구인지, 인가는 무엇을 할 수 있는지 확인하는 일이라, 다른 사용자 자원 주소로 바꿔 넣어 막히는지 테스트한다.'],
@@ -120,7 +126,7 @@ order: 7
       ['운영 환경에서 테스트 계정과 디버그 모드 끄기', E, '디버그 화면과 테스트 계정은 뒷문이 될 수 있으므로, 배포 설정에서 디버그가 꺼져 있고 테스트 계정이 없는지 확인한다.'],
       ['코드 리뷰 받거나 정적 분석 돌리기', R, '혼자 보면 놓치는 실수를 잡을 수 있도록, 배포 전에 코드 리뷰를 받거나 정적 분석 도구를 한 번 돌린다.']
     ]},
-    { name: '운영·관제', items: [
+    { name: '운영·관제', intro: '이상을 빨리 알아채고, 사고가 나도 순서대로 대응할 수 있게 준비하는 항목이다.', items: [
       ['탐지 알림 받을 채널과 담당 정하기', E, '이상 신호를 알아챌 사람이 있어야 대응을 시작할 수 있으므로, 알림이 실제로 닿는 채널과 담당을 정해둔다.'],
       ['알림 기준 주기적으로 손보기', R, '오탐이 많으면 알림을 무시하게 되고 기준이 느슨하면 놓치므로, 최근 알림을 보고 기준을 주기적으로 손본다.'],
       ['로그 보관 기간과 볼 수 있는 사람 정하기', R, '사고 뒤에 되짚을 기록이 있어야 하고 아무나 보면 안 되므로, 로그 보관 기간과 볼 수 있는 사람을 정해둔다.'],
@@ -154,6 +160,10 @@ order: 7
     head.appendChild(h);
     head.appendChild(score);
     section.appendChild(head);
+    var intro = document.createElement('p');
+    intro.className = 'sc-cat-intro';
+    intro.textContent = cat.intro;
+    section.appendChild(intro);
     var empty = document.createElement('p');
     empty.className = 'sc-empty';
     empty.textContent = '조건에 맞는 항목이 없다.';
@@ -173,6 +183,7 @@ order: 7
       input.dataset.category = cat.name;
       input.dataset.level = item[1];
       var text = document.createElement('span');
+      text.className = 'sc-item-text';
       var headLine = document.createElement('span');
       headLine.className = 'sc-item-head';
       var title = document.createElement('span');
