@@ -1,0 +1,119 @@
+<style>
+  .wn-sc-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px;
+    align-items: center;
+    column-gap: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 1.25rem;
+    padding: 18px 20px;
+    border: 1px solid var(--main-border-color, #d9d9d9);
+    border-radius: 16px;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .wn-sc-home:hover {
+    transform: translateX(4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
+    color: inherit;
+    text-decoration: none;
+  }
+  .wn-sc-home__info { min-width: 0; text-align: left; }
+  .wn-sc-home__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .wn-sc-home__tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #123524;
+    color: #7dffb0;
+    font-size: .8em;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .wn-sc-home__title { font-size: 1.25em; font-weight: 700; line-height: 1.3; }
+  .wn-sc-home__desc { display: block; opacity: .85; line-height: 1.55; }
+  .wn-sc-home__progress { display: block; margin-top: 12px; }
+  .wn-sc-home__progress[hidden] { display: none; }
+  .wn-sc-home__progress-text { display: block; font-size: .9em; font-weight: 700; line-height: 1.5; }
+  .wn-sc-home__bar {
+    display: block;
+    height: 9px;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: rgba(127, 127, 127, .25);
+    overflow: hidden;
+  }
+  .wn-sc-home__bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: #1e7a46;
+    transition: width .25s ease;
+  }
+  .wn-sc-home__btn {
+    justify-self: end;
+    align-self: center;
+    width: 140px;
+    box-sizing: border-box;
+    padding: 12px 20px;
+    border-radius: 10px;
+    background: #1e7a46;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+  }
+  @media (max-width: 640px) {
+    .wn-sc-home { grid-template-columns: minmax(0, 1fr); row-gap: 14px; padding: 16px; }
+    .wn-sc-home__btn { justify-self: stretch; width: 100%; }
+  }
+</style>
+
+<a class="wn-sc-home" href="{{ '/security-check/' | relative_url }}" aria-label="보안 점검 해보기">
+  <span class="wn-sc-home__info">
+    <span class="wn-sc-home__head">
+      <span class="wn-sc-home__tag">셀프 점검</span>
+      <span class="wn-sc-home__title">보안 점검 해보기</span>
+    </span>
+    <span class="wn-sc-home__desc">계정·기기·사이트·운영까지 48개 항목을 스스로 체크하고 점수를 확인한다. 체크 내용은 브라우저에만 저장된다.</span>
+    <span class="wn-sc-home__progress" id="wn-sc-home-progress" hidden>
+      <span class="wn-sc-home__progress-text" id="wn-sc-home-progress-text"></span>
+      <span class="wn-sc-home__bar" aria-hidden="true"><i id="wn-sc-home-bar-fill"></i></span>
+    </span>
+  </span>
+  <span class="wn-sc-home__btn" id="wn-sc-home-btn">점검 시작하기</span>
+</a>
+
+<script>
+  (function () {
+    var total = 48;
+    var done = 0;
+    try {
+      var state = JSON.parse(localStorage.getItem('weo0o0-security-check-v2') || '{}');
+      done = Object.keys(state).filter(function (key) { return state[key] === true; }).length;
+    } catch (e) {
+      done = 0;
+    }
+    if (done > total) done = total;
+    if (done === 0) return;
+    var progress = document.getElementById('wn-sc-home-progress');
+    var text = document.getElementById('wn-sc-home-progress-text');
+    var fill = document.getElementById('wn-sc-home-bar-fill');
+    var btn = document.getElementById('wn-sc-home-btn');
+    if (!progress || !text || !fill || !btn) return;
+    text.textContent = total + '개 중 ' + done + '개 완료';
+    fill.style.width = Math.round(done / total * 100) + '%';
+    btn.textContent = done === total ? '결과 확인하기' : '이어서 점검하기';
+    progress.hidden = false;
+  })();
+</script>
