@@ -9,7 +9,7 @@
   .wn-ab-home__all:hover { text-decoration: underline; text-underline-offset: 3px; }
   .wn-ab-home__list { display: flex; flex-direction: column; gap: 12px; }
   .wn-ab-card {
-    display: block; width: 100%; box-sizing: border-box;
+    display: flex; gap: 20px; align-items: center; width: 100%; box-sizing: border-box;
     padding: 24px;
     border: 1px solid var(--main-border-color, #2a303a);
     border-radius: 6px;
@@ -31,8 +31,15 @@
     color: var(--text-muted-color, #8b93a1); font-size: .9em; line-height: 1.5;
   }
   .wn-ab-card__meta i { margin-right: 7px; }
+  .wn-ab-card__main { flex: 1; min-width: 0; }
+  .wn-ab-card__listen {
+    flex: 0 0 140px; box-sizing: border-box; padding: 14px 12px;
+    border-radius: 6px; background: var(--wn-accent, #6ea8fe);
+    color: #0f1115; font-weight: 600; text-align: center; line-height: 1.4;
+  }
   @media (max-width: 640px) {
-    .wn-ab-card { padding: 20px; }
+    .wn-ab-card { padding: 20px; flex-direction: column; align-items: stretch; }
+    .wn-ab-card__listen { flex-basis: auto; width: 100%; }
   }
 </style>
 
@@ -43,22 +50,24 @@
   </div>
   <div class="wn-ab-home__list">
     <a class="wn-ab-card" href="{{ '/audiobook/#open-door-is-quiet' | relative_url }}" aria-label="오디오북 열린 문은 조용하다 듣기">
-      <span class="wn-ab-card__title">열린 문은 조용하다</span>
+      <span class="wn-ab-card__main"><span class="wn-ab-card__title">열린 문은 조용하다</span>
       <span class="wn-ab-card__desc">관리자 경로 로그에서 404 반복보다 200 성공 접근을 먼저 봐야 하는 이유와 NAC 격리, 셀프호스팅 탐지 도구</span>
       <span class="wn-ab-card__meta">
         <span><i class="far fa-calendar" aria-hidden="true"></i>2026/12/24</span>
         <span><i class="far fa-folder-open" aria-hidden="true"></i>탐지와 대응</span>
         <span><i class="far fa-clock" aria-hidden="true"></i>1:26</span>
-      </span>
+      </span></span>
+      <span class="wn-ab-card__listen" aria-hidden="true">듣기</span>
     </a>
     <a class="wn-ab-card" href="{{ '/audiobook/#detection-rule-prove-it-wrong' | relative_url }}" aria-label="오디오북 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기 듣기">
-      <span class="wn-ab-card__title">탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기</span>
+      <span class="wn-ab-card__main"><span class="wn-ab-card__title">탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기</span>
       <span class="wn-ab-card__desc">탐지 룰을 오탐, 미탐, 우회라는 반례 세 가지로 일부러 깨보며 검증하는 방법</span>
       <span class="wn-ab-card__meta">
         <span><i class="far fa-calendar" aria-hidden="true"></i>2026/12/24</span>
         <span><i class="far fa-folder-open" aria-hidden="true"></i>탐지 룰</span>
         <span><i class="far fa-clock" aria-hidden="true"></i>1:20</span>
-      </span>
+      </span></span>
+      <span class="wn-ab-card__listen" aria-hidden="true">듣기</span>
     </a>
   </div>
 </section>
