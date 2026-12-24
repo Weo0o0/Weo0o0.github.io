@@ -96,6 +96,7 @@ var list=document.getElementById('ab-list'),filters=document.getElementById('ab-
 var audio=new Audio();audio.preload='metadata';
 var current=TRACKS[0],activeIndex=-1,blobCache={},loading=false;
 function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function fmtDur(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var topics=['전체'];TRACKS.forEach(function(t){if(topics.indexOf(t.topic)<0)topics.push(t.topic);});
 topics.forEach(function(topic){
@@ -111,7 +112,7 @@ function renderList(topic){
     var card=document.createElement('a');card.className='ab-card';card.href='#'+t.id;
     card.setAttribute('aria-label','오디오북 '+t.title+' 듣기');
     if(current&&current.id===t.id)card.setAttribute('aria-current','true');
-    card.innerHTML='<div><div class="ab-meta">오디오북 · '+esc(t.date)+' · '+esc(t.topic)+' · '+fmt(t.duration_seconds)+'</div><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary)+'</p></div><span class="ab-listen">듣기</span>';
+    card.innerHTML='<div><div class="ab-meta">오디오북 · '+esc(t.date)+' · '+esc(t.topic)+' · '+fmtDur(t.duration_seconds)+'</div><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary)+'</p></div><span class="ab-listen">듣기</span>';
     card.onclick=function(e){e.preventDefault();history.replaceState(null,'','#'+t.id);selectTrack(t,true);markCurrentCard();document.getElementById('ab-player').scrollIntoView({behavior:'smooth',block:'start'});};
     list.appendChild(card);
   });
@@ -182,7 +183,7 @@ function loadAudio(t){
 }
 function selectTrack(t,autoplay){
   current=t;activeIndex=-1;audio.pause();
-  document.getElementById('ab-now-meta').textContent=t.date+' · '+t.topic+' · '+fmt(t.duration_seconds);
+  document.getElementById('ab-now-meta').textContent=t.date+' · '+t.topic+' · '+fmtDur(t.duration_seconds);
   document.getElementById('ab-now-title').textContent=t.title;
   document.getElementById('ab-now-summary').textContent=t.summary;
   var rel=document.getElementById('ab-related');rel.href=t.related;rel.textContent=t.related_title;
