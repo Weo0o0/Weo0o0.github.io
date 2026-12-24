@@ -1,0 +1,69 @@
+<style>
+  .wn-ab-home { margin: 0 0 16px; word-break: keep-all; overflow-wrap: break-word; }
+  .wn-ab-home__head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; margin: 0 0 10px;
+  }
+  .wn-ab-home__heading { font-size: 1.05em; font-weight: 600; line-height: 1.3; }
+  .wn-ab-home__all { font-size: .92em; color: var(--wn-accent, #6ea8fe); text-decoration: none; }
+  .wn-ab-home__all:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wn-ab-home__list { display: flex; flex-direction: column; gap: 12px; }
+  .wn-ab-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) 120px;
+    align-items: center; column-gap: 16px;
+    width: 100%; box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid var(--main-border-color, #2a303a);
+    border-radius: 6px;
+    color: inherit; text-decoration: none;
+    transition: border-color .15s ease;
+  }
+  .wn-ab-card:hover { border-color: var(--wn-accent, #6ea8fe); color: inherit; text-decoration: none; }
+  .wn-ab-card:focus-visible, .wn-ab-home__all:focus-visible {
+    outline: 2px solid var(--wn-accent, #6ea8fe); outline-offset: 2px;
+  }
+  .wn-ab-card__info { min-width: 0; text-align: left; }
+  .wn-ab-card__meta {
+    display: block; margin-bottom: 6px;
+    color: var(--text-muted-color, #8b93a1); font-size: .88em; line-height: 1.5;
+  }
+  .wn-ab-card__title { display: block; margin-bottom: 6px; font-size: 1.08em; font-weight: 600; line-height: 1.4; }
+  .wn-ab-card__desc { display: block; color: var(--text-muted-color, inherit); font-size: .95em; line-height: 1.55; }
+  .wn-ab-card__btn {
+    justify-self: end; align-self: center;
+    width: 100%; box-sizing: border-box;
+    padding: 9px 12px; border-radius: 6px;
+    border: 1px solid var(--wn-accent, #6ea8fe);
+    background: var(--wn-accent, #6ea8fe); color: #0f1115;
+    font-weight: 600; line-height: 1.4; text-align: center;
+  }
+  @media (max-width: 640px) {
+    .wn-ab-card { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+    .wn-ab-card__btn { justify-self: stretch; }
+  }
+</style>
+
+<section class="wn-ab-home" aria-label="오디오북">
+  <div class="wn-ab-home__head">
+    <span class="wn-ab-home__heading">오디오북</span>
+    <a class="wn-ab-home__all" href="{{ '/audiobook/' | relative_url }}">전체 보기</a>
+  </div>
+  <div class="wn-ab-home__list">
+    <a class="wn-ab-card" href="{{ '/audiobook/#open-door-is-quiet' | relative_url }}" aria-label="오디오북 열린 문은 조용하다 듣기">
+      <span class="wn-ab-card__info">
+        <span class="wn-ab-card__meta">오디오북 · 2026-12-24 · 탐지와 대응 · 1:26</span>
+        <span class="wn-ab-card__title">열린 문은 조용하다</span>
+        <span class="wn-ab-card__desc">관리자 경로 로그에서 404 반복보다 200 성공 접근을 먼저 봐야 하는 이유와 NAC 격리, 셀프호스팅 탐지 도구</span>
+      </span>
+      <span class="wn-ab-card__btn">듣기</span>
+    </a>
+    <a class="wn-ab-card" href="{{ '/audiobook/#detection-rule-prove-it-wrong' | relative_url }}" aria-label="오디오북 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기 듣기">
+      <span class="wn-ab-card__info">
+        <span class="wn-ab-card__meta">오디오북 · 2026-12-24 · 탐지 룰 · 1:20</span>
+        <span class="wn-ab-card__title">탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기</span>
+        <span class="wn-ab-card__desc">탐지 룰을 오탐, 미탐, 우회라는 반례 세 가지로 일부러 깨보며 검증하는 방법</span>
+      </span>
+      <span class="wn-ab-card__btn">듣기</span>
+    </a>
+  </div>
+</section>
