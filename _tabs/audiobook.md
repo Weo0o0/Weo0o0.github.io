@@ -234,10 +234,12 @@ function trackFromHash(){
 }
 function showList(){
   audio.pause();updateUI();
+  var pt=document.querySelector('.dynamic-title');if(pt)pt.style.display='';
   document.getElementById('ab-player').hidden=true;
   document.getElementById('ab-list-view').hidden=false;
 }
 function showDetail(t){
+  var pt=document.querySelector('.dynamic-title');if(pt)pt.style.display='none';
   document.getElementById('ab-list-view').hidden=true;
   document.getElementById('ab-player').hidden=false;
   if(!current||current.id!==t.id||!audio.src)selectTrack(t,false);
