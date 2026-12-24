@@ -13,11 +13,14 @@ order: 1
 .ab-chip{border:1px solid var(--main-border-color,#2a303a);border-radius:6px;background:transparent;color:inherit;padding:6px 12px;cursor:pointer;font-size:.92em}
 .ab-chip[aria-pressed="true"]{border-color:#6ea8fe;color:#6ea8fe}
 .ab-list{display:flex;flex-direction:column;gap:12px;margin:12px 0 24px}
-.ab-card{border:1px solid var(--main-border-color,#2a303a);border-radius:6px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:16px;align-items:center}
+.ab-card{border:1px solid var(--main-border-color,#2a303a);border-radius:6px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:16px;align-items:center;color:inherit;text-decoration:none;transition:border-color .15s ease}
+.ab-card:hover{border-color:#6ea8fe;color:inherit;text-decoration:none}
+.ab-card:focus-visible{outline:2px solid #6ea8fe;outline-offset:2px}
+.ab-card[aria-current="true"]{border-color:#6ea8fe}
 .ab-card h3{margin:0 0 6px;font-size:1.08em;font-weight:600}
 .ab-meta{color:var(--text-muted-color,#8b93a1);font-size:.88em;margin-bottom:6px}
 .ab-card p{margin:0}
-.ab-listen{border:1px solid #6ea8fe;border-radius:6px;background:#6ea8fe;color:#0f1115;padding:9px 12px;cursor:pointer;font-weight:600;width:100%}
+.ab-listen{border:1px solid #6ea8fe;border-radius:6px;background:#6ea8fe;color:#0f1115;padding:9px 12px;font-weight:600;width:100%;box-sizing:border-box;text-align:center}
 .ab-player{border:1px solid var(--main-border-color,#2a303a);border-radius:6px;padding:18px;margin:24px 0}
 .ab-player h2{margin-top:0;font-size:1.25em;font-weight:600}
 .ab-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
@@ -105,13 +108,20 @@ topics.forEach(function(topic){
 function renderList(topic){
   list.innerHTML='';
   TRACKS.filter(function(t){return topic==='전체'||t.topic===topic;}).forEach(function(t){
-    var card=document.createElement('article');card.className='ab-card';
-    card.innerHTML='<div><div class="ab-meta">'+esc(t.date)+' · '+esc(t.topic)+' · '+fmt(t.duration_seconds)+'</div><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary)+'</p></div>';
-    var b=document.createElement('button');b.type='button';b.className='ab-listen';b.textContent='듣기';
-    b.onclick=function(){selectTrack(t,true);document.getElementById('ab-player').scrollIntoView({behavior:'smooth',block:'start'});};
-    card.appendChild(b);list.appendChild(card);
+    var card=document.createElement('a');card.className='ab-card';card.href='#'+t.id;
+    card.setAttribute('aria-label','오디오북 '+t.title+' 듣기');
+    if(current&&current.id===t.id)card.setAttribute('aria-current','true');
+    card.innerHTML='<div><div class="ab-meta">오디오북 · '+esc(t.date)+' · '+esc(t.topic)+' · '+fmt(t.duration_seconds)+'</div><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary)+'</p></div><span class="ab-listen">듣기</span>';
+    card.onclick=function(e){e.preventDefault();history.replaceState(null,'','#'+t.id);selectTrack(t,true);markCurrentCard();document.getElementById('ab-player').scrollIntoView({behavior:'smooth',block:'start'});};
+    list.appendChild(card);
   });
   if(!list.children.length)list.textContent='이 주제의 오디오북이 아직 없다.';
+}
+function markCurrentCard(){
+  list.querySelectorAll('.ab-card').forEach(function(card){
+    if(card.getAttribute('href')==='#'+current.id)card.setAttribute('aria-current','true');
+    else card.removeAttribute('aria-current');
+  });
 }
 function visualHTML(t,s){
   var v=s.visual||{},lines=String(v.content||'').split('\n');
@@ -176,7 +186,7 @@ function selectTrack(t,autoplay){
   document.getElementById('ab-now-title').textContent=t.title;
   document.getElementById('ab-now-summary').textContent=t.summary;
   var rel=document.getElementById('ab-related');rel.href=t.related;rel.textContent=t.related_title;
-  renderSentences();setActive(0,false);updateUI();
+  renderSentences();setActive(0,false);updateUI();markCurrentCard();
   loading=true;document.getElementById('ab-play').textContent='불러오는 중';
   loadAudio(t).then(function(url){
     if(current!==t)return;
@@ -218,7 +228,17 @@ audio.addEventListener('timeupdate',function(){
 audio.addEventListener('play',updateUI);
 audio.addEventListener('pause',updateUI);
 audio.addEventListener('ended',function(){audio.pause();updateUI();});
+function trackFromHash(){
+  var id=decodeURIComponent((location.hash||'').replace(/^#/,''));
+  return TRACKS.filter(function(t){return t.id===id;})[0]||null;
+}
 renderList('전체');
-selectTrack(TRACKS[0],false);
+var initialTrack=trackFromHash()||TRACKS[0];
+selectTrack(initialTrack,false);
+if(trackFromHash())document.getElementById('ab-player').scrollIntoView({block:'start'});
+window.addEventListener('hashchange',function(){
+  var t=trackFromHash();
+  if(t&&t.id!==current.id){selectTrack(t,false);document.getElementById('ab-player').scrollIntoView({behavior:'smooth',block:'start'});}
+});
 })();
 </script>
