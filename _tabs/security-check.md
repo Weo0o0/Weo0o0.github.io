@@ -2,7 +2,7 @@
 title: 보안 점검
 icon: fas fa-clipboard-check
 permalink: /security-check/
-order: 7
+order: 4
 ---
 
 내 계정과 기기, 운영하는 사이트를 스스로 점검하는 목록이다. 계정·인증부터 운영·관제까지 여섯 분야로 나눠, 지금 상태를 하나씩 확인한다.
