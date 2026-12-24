@@ -4,7 +4,7 @@ layout: default
 
 {%- comment -%}
   Copied from jekyll-theme-chirpy 7.6.0 `_layouts/home.html`.
-  Only change: the security-check widget include above #post-list, shown on the first page only.
+  Only changes: the security-check and audiobook widget includes above #post-list, shown on the first page only.
   Re-copy from the installed gem when upgrading Chirpy, then re-apply this change.
 {%- endcomment -%}
 
@@ -54,6 +54,7 @@ layout: default
 
 {% if paginator.page == 1 %}
   {% include home-security-check.html %}
+  {% include home-audiobook.html %}
 {% endif %}
 
 <div id="post-list" class="flex-grow-1 px-xl-1">
