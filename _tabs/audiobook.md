@@ -11,7 +11,7 @@ order: 1
 .ab-chip{border:1px solid var(--main-border-color,#2a303a);border-radius:6px;background:transparent;color:inherit;padding:6px 12px;cursor:pointer;font-size:.92em}
 .ab-chip[aria-pressed="true"]{border-color:#6ea8fe;color:#6ea8fe}
 .ab-list{display:flex;flex-direction:column;gap:12px;margin:12px 0 24px}
-.ab-card{display:block;border:1px solid var(--main-border-color,#2a303a);border-radius:6px;padding:24px;color:inherit;text-decoration:none;transition:border-color .15s ease}
+.ab-card{display:flex;gap:20px;align-items:center;border:1px solid var(--main-border-color,#2a303a);border-radius:6px;padding:24px;color:inherit;text-decoration:none;transition:border-color .15s ease}
 .ab-card:hover{border-color:#6ea8fe;color:inherit;text-decoration:none}
 .ab-card:focus-visible{outline:2px solid #6ea8fe;outline-offset:2px}
 .ab-card h3{margin:0;font-size:1.3em;font-weight:400;line-height:1.45}
@@ -64,7 +64,8 @@ order: 1
 .ab-paused .ab-visual *{animation-play-state:paused!important}
 @keyframes abIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes abCable{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(max-width:640px){.ab-card{padding:20px}.ab-sentence.active{font-size:1.18em}.ab-switch{min-width:0;width:100%}}
+.ab-card-main{flex:1;min-width:0}.ab-listen{flex:0 0 140px;box-sizing:border-box;padding:14px 12px;border-radius:6px;background:#6ea8fe;color:#0f1115;font-weight:600;text-align:center;line-height:1.4}
+@media(max-width:640px){.ab-card{padding:20px;flex-direction:column;align-items:stretch}.ab-listen{flex-basis:auto;width:100%}.ab-sentence.active{font-size:1.18em}.ab-switch{min-width:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.ab-visual *,.ab-sentence{animation:none!important;transition:none!important;opacity:1!important}.ab-sentences{scroll-behavior:auto}}
 </style>
 
@@ -118,7 +119,7 @@ function renderList(topic){
   TRACKS.filter(function(t){return topic==='전체'||t.topic===topic;}).forEach(function(t){
     var card=document.createElement('a');card.className='ab-card';card.href='#'+t.id;
     card.setAttribute('aria-label','오디오북 '+t.title+' 듣기');
-    card.innerHTML='<h3>'+esc(t.title)+'</h3><p>'+esc(t.summary)+'</p>'+metaHTML(t);;
+    card.innerHTML='<span class="ab-card-main"><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary)+'</p>'+metaHTML(t)+'</span><span class="ab-listen" aria-hidden="true">듣기</span>';
     list.appendChild(card);
   });
   if(!list.children.length)list.textContent='이 주제의 오디오북이 아직 없다.';
