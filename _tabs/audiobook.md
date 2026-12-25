@@ -119,43 +119,65 @@ order: 1
 @keyframes abCheck{0%{opacity:0;transform:scale(.82)}18%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 
 .ab-svg .big-t-c{font-size:40px;font-weight:700}
-.ab-svg .c-rise{opacity:0;animation:cRise calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-slide{opacity:0;animation:cSlide calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:cPop calc(.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-packet{opacity:0;animation:cPacket calc(1.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-bounce{opacity:0;animation:cBounce calc(2.2s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-stop{opacity:0;animation:cStop calc(1.6s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-led{animation:cLed calc(1.1s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) infinite}
-.ab-svg .c-scan{opacity:0;animation:cScan calc(1.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-dim{animation:cDim calc(.7s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-sweep{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:cSweep calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-draw{stroke-dasharray:700;stroke-dashoffset:700;animation:cDraw calc(1s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-gate{transform-box:fill-box;transform-origin:left bottom;animation:cGate calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-gate-close{transform-box:fill-box;transform-origin:left bottom;transform:rotate(-72deg);animation:cGateClose calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-bell{transform-box:fill-box;transform-origin:top center;animation:cBell calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) 2}
-.ab-svg .c-check{opacity:0;transform-box:fill-box;transform-origin:center;animation:cCheck calc(.45s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-.ab-svg .c-knob{animation:cKnob calc(.6s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
-@keyframes cRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes cSlide{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:translateX(0)}}
-@keyframes cPop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
-@keyframes cPacket{0%{opacity:0;transform:translateX(var(--tx,0px))}18%{opacity:1}100%{opacity:1;transform:translateX(0)}}
-@keyframes cBounce{0%{opacity:0;transform:translateX(0)}18%{opacity:1}55%{opacity:1;transform:translateX(var(--tx,96px))}100%{opacity:1;transform:translateX(18px)}}
-@keyframes cStop{0%{opacity:0;transform:translateX(var(--tx,-118px))}18%{opacity:1}100%{opacity:1;transform:translateX(0)}}
-@keyframes cLed{0%,100%{fill:#8b93a1}50%{fill:#6fbf73}}
-@keyframes cScan{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(var(--dy,64px))}}
-@keyframes cDim{to{opacity:.42}}
-@keyframes cSweep{to{transform:scaleX(1)}}
+.ab-svg .c-anim{transform-box:fill-box;transform-origin:center}
+.ab-svg .c-rise{opacity:0;animation:cRise calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-slideL{opacity:0;animation:cSlideL calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-slideR{opacity:0;animation:cSlideR calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-drop{opacity:0;animation:cDrop calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-pop{opacity:0;animation:cPop calc(.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-packet{opacity:0;animation:cPacket calc(1.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-bounce{opacity:0;animation:cBounce calc(2.2s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-stop{opacity:0;animation:cStop calc(1.6s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-led{animation:cLed calc(1.1s/var(--speed,1)) ease-in-out calc(var(--d,0s)/var(--speed,1)) infinite}
+.ab-svg .c-scan{opacity:0;animation:cScan calc(1.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-sweep{transform-origin:left center;transform:scaleX(0);animation:cSweep calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-draw{stroke-dasharray:var(--len,300);stroke-dashoffset:var(--len,300);animation:cDraw calc(1s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-gate-open{transform-origin:left center;animation:cGateOpen calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-gate-close{transform-origin:left center;animation:cGateClose calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-bell{transform-origin:top center;animation:cBell calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-check{opacity:0;animation:cCheck calc(.45s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-knob{animation:cKnob calc(.6s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-fadeout{animation:cFadeOut calc(.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-fadein{opacity:0;animation:cFadeIn calc(.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+.ab-svg .c-dim{animation:cDim calc(.7s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) both}
+@keyframes cRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cSlideL{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes cSlideR{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes cDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cPop{0%{opacity:0;transform:scale(.82)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes cPacket{0%{opacity:0;transform:translateX(0)}12%{opacity:1}88%{opacity:1}100%{opacity:1;transform:translateX(var(--tx,120px))}}
+@keyframes cBounce{0%{opacity:0;transform:translateX(0)}10%{opacity:1}45%{opacity:1;transform:translateX(var(--tx,150px))}58%{transform:translateX(calc(var(--tx,150px) - 22px))}72%{transform:translateX(var(--tx,150px))}100%{opacity:1;transform:translateX(18px)}}
+@keyframes cStop{0%{opacity:0;transform:translateX(0)}12%{opacity:1}70%{opacity:1;transform:translateX(var(--tx,120px))}82%{transform:translateX(calc(var(--tx,120px) - 14px))}100%{opacity:1;transform:translateX(calc(var(--tx,120px) - 6px))}}
+@keyframes cLed{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes cScan{0%{opacity:0;transform:translateY(0)}15%,85%{opacity:.85}100%{opacity:0;transform:translateY(var(--ty,110px))}}
+@keyframes cDim{from{opacity:1}to{opacity:.42}}
+@keyframes cSweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes cDraw{to{stroke-dashoffset:0}}
-@keyframes cGate{from{transform:rotate(0)}to{transform:rotate(-72deg)}}
+@keyframes cGateOpen{from{transform:rotate(0)}to{transform:rotate(-72deg)}}
 @keyframes cGateClose{from{transform:rotate(-72deg)}to{transform:rotate(0)}}
-@keyframes cBell{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}55%{transform:rotate(-9deg)}80%{transform:rotate(5deg)}}
-@keyframes cCheck{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes cBell{0%{transform:rotate(0)}20%{transform:rotate(9deg)}45%{transform:rotate(-8deg)}70%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+@keyframes cCheck{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
 @keyframes cKnob{from{transform:translateX(0)}to{transform:translateX(-44px)}}
+@keyframes cFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes cFadeIn{from{opacity:0}to{opacity:1}}
+.ab-visual.c-final svg *{animation:none!important}
+.ab-visual.c-final .c-anim{opacity:1}
+.ab-visual.c-final .end-dim{opacity:.42}
+.ab-visual.c-final .end-hidden{opacity:0}
+.ab-visual.c-final .end-shown{opacity:1}
+.ab-visual.c-final .c-packet{transform:translateX(var(--tx,120px))}
+.ab-visual.c-final .c-bounce{transform:translateX(18px)}
+.ab-visual.c-final .c-stop{transform:translateX(calc(var(--tx,120px) - 6px))}
+.ab-visual.c-final .c-knob{transform:translateX(-44px)}
+.ab-visual.c-final .c-gate-open{transform:rotate(-72deg)}
+.ab-visual.c-final .c-sweep{transform:scaleX(1)}
+.ab-visual.c-final .c-draw{stroke-dashoffset:0}
 .ab-related{margin-top:28px;padding-top:16px;border-top:1px solid var(--main-border-color,#2a303a)}
 .ab-paused .ab-visual *{animation-play-state:paused!important}
 .ab-card-main{flex:1;min-width:0}.ab-listen{flex:0 0 140px;box-sizing:border-box;padding:14px 12px;border-radius:6px;background:#6ea8fe;color:#0f1115;font-weight:600;text-align:center;line-height:1.4}
 @media(max-width:640px){.ab-card{padding:20px;flex-direction:column;align-items:stretch}.ab-listen{flex-basis:auto;width:100%}.ab-switch{min-width:0;width:100%}.ab-stage{padding:14px}.ab-current-wrap{padding:18px 16px}.ab-controls .ab-play{min-width:120px}.ab-speeds button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.ab-visual *,.ab-sentence{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}.ab-sentences{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.ab-svg.c-svg .end-dim{opacity:.42!important}.ab-svg.c-svg .end-hidden{opacity:0!important}.ab-svg.c-svg .c-packet{transform:translateX(var(--tx,120px))!important}.ab-svg.c-svg .c-bounce{transform:translateX(18px)!important}.ab-svg.c-svg .c-stop{transform:translateX(calc(var(--tx,120px) - 6px))!important}.ab-svg.c-svg .c-knob{transform:translateX(-44px)!important}.ab-svg.c-svg .c-gate-open{transform:rotate(-72deg)!important}.ab-svg.c-svg .c-sweep{transform:scaleX(1)!important}.ab-svg.c-svg .c-draw{stroke-dashoffset:0!important}}
 </style>
 
 <div class="ab-wrap" id="ab-wrap">
@@ -233,7 +255,7 @@ function renderList(topic){
   });
   if(!list.children.length)list.textContent='이 주제의 오디오북이 아직 없다.';
 }
-function svgS(h,inner,label){return '<svg class="ab-svg" viewBox="0 0 640 '+h+'" role="img" aria-label="'+esc(label||'')+'">'+inner+'</svg>';}
+function svgS(h,inner,label,cls){return '<svg class="ab-svg'+(cls?' '+cls:'')+'" viewBox="0 0 640 '+h+'" role="img" aria-label="'+esc(label||'')+'">'+inner+'</svg>';}
 function tx(x,y,s,cls,anchor){return '<text x="'+x+'" y="'+y+'" class="'+(cls||'txt')+'" text-anchor="'+(anchor||'middle')+'">'+esc(s)+'</text>';}
 function grp(inner,anim,d,extra){return '<g class="'+(anim||'a-rise')+'" style="--d:'+(d||0)+'s;'+(extra||'')+'">'+inner+'</g>';}
 function chip(x,y,w,label,cls,anim,d,extra){return grp('<rect class="'+(cls||'chip')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="37" rx="6"/>'+tx(x+w/2,y+25,label,'chip-t'),anim||'a-pop',d,extra);}
@@ -298,29 +320,58 @@ function panel(x,y,w,h,title,sub,cls,anim,d){
   +tx(x+w/2,y+h/2-8,title,'txt')+(sub?tx(x+w/2,y+h/2+30,sub,'sub'):''),anim||'a-pop',d);
 }
 
-function album(x,y,w,h,label,anim,d){
-  var cx=x+w/2;
-  return grp('<rect class="panel" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>'
-  +'<path d="M'+cx+' '+(y+14)+' l'+(w*0.24)+' '+(h*0.42)+' h-'+(w*0.14)+' l'+(w*0.2)+' '+(h*0.3)+' h-'+(w*0.6)+' l'+(w*0.2)+' -'+(h*0.3)+' h-'+(w*0.14)+' z" fill="rgba(111,191,115,.18)" stroke="#6fbf73" stroke-width="2"/>'
-  +'<rect x="'+(cx-5)+'" y="'+(y+h*0.84)+'" width="10" height="'+(h*0.1)+'" fill="#d9a441"/>'
-  +(label?tx(cx,y+h-8,label,'sub'):''),anim||'c-pop',d);
+function cGrp(inner,cls,d,extra){return '<g class="c-anim '+(cls||'c-rise')+'" style="--d:'+(d||0)+'s;'+(extra||'')+'">'+inner+'</g>';}
+function cTx(x,y,str,cls,anchor,fill,extra){return '<text x="'+x+'" y="'+y+'" class="'+(cls||'txt-s')+'" text-anchor="'+(anchor||'middle')+'"'+(fill?' fill="'+fill+'"':'')+(extra?' '+extra:'')+'>'+esc(str)+'</text>';}
+function cChip(x,y,w,label,color,cls,d,extra){
+  return cGrp('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="37" rx="6" fill="#161a20" stroke="'+(color||'#2a303a')+'" stroke-width="1.5"/>'
+  +cTx(x+w/2,y+25,label,'chip-t','middle',color||null),cls||'c-pop',d,extra);
 }
-function phone(x,y,w,h,label,anim,d){
-  return grp('<rect class="dev" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12"/>'
-  +'<rect class="screen" x="'+(x+8)+'" y="'+(y+14)+'" width="'+(w-16)+'" height="'+(h-34)+'" rx="4"/>'
-  +'<rect x="'+(x+w/2-22)+'" y="'+(y+h-14)+'" width="44" height="5" rx="2" fill="#4c5768"/>'
-  +(label?tx(x+w/2,y+h+22,label,'sub'):''),anim||'c-slide',d);
+function cAlbum(x,y,w,h,cls,d){
+  var tw=w*0.34,tx0=x+w/2-tw/2,ty=y+h*0.18,th=h*0.62,cx=x+w/2;
+  return cGrp('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#0f1115" stroke="#2a303a" stroke-width="1.5"/>'
+  +'<polygon points="'+cx+','+ty+' '+(tx0+tw)+','+(ty+th)+' '+tx0+','+(ty+th)+'" fill="#6fbf73" opacity="0.8"/>'
+  +'<rect x="'+(cx-4)+'" y="'+(ty+th)+'" width="8" height="'+(h*0.12)+'" fill="#8b93a1"/>'
+  +'<polygon points="'+cx+','+(ty-9)+' '+(cx+5)+','+(ty+2)+' '+(cx-5)+','+(ty+2)+'" fill="#d9a441"/>',cls||'c-pop',d);
 }
-function gate(x,y,h,color,anim,d){
-  var bars='';
-  for(var i=0;i<4;i++){bars+='<rect x="'+(x+10+i*24)+'" y="'+y+'" width="5" height="'+h+'" fill="'+color+'"/>';}
-  return '<rect class="dev" x="'+(x-8)+'" y="'+(y-8)+'" width="16" height="'+(h+16)+'" rx="3"/>'
-  +'<g class="'+(anim||'c-gate')+'" style="--d:'+(d||0)+'s">'+bars
-  +'<rect x="'+x+'" y="'+y+'" width="92" height="6" fill="'+color+'"/>'
-  +'<rect x="'+x+'" y="'+(y+h-6)+'" width="92" height="6" fill="'+color+'"/></g>';
+function cPhone(x,y,w,h,cls,d){
+  return cGrp('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'
+  +'<rect x="'+(x+w/2-18)+'" y="'+(y+8)+'" width="36" height="6" rx="3" fill="#2a303a"/>',cls||'c-rise',d);
 }
-function checkAt(x,y,anim,d){return grp('<path d="M'+(x-14)+' '+y+' l10 11 l20 -24" fill="none" stroke="#6fbf73" stroke-width="5" stroke-linecap="round"/>',anim||'c-check',d);}
-function crossAt(x,y,anim,d){return grp('<line x1="'+(x-13)+'" y1="'+(y-13)+'" x2="'+(x+13)+'" y2="'+(y+13)+'" stroke="#e5736b" stroke-width="5" stroke-linecap="round"/><line x1="'+(x+13)+'" y1="'+(y-13)+'" x2="'+(x-13)+'" y2="'+(y+13)+'" stroke="#e5736b" stroke-width="5" stroke-linecap="round"/>',anim||'c-pop',d);}
+function cLaptop(x,y,w,cls,d){
+  var h=w*0.62;
+  return cGrp('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'
+  +'<rect x="'+(x-8)+'" y="'+(y+h)+'" width="'+(w+16)+'" height="9" rx="4" fill="#2a303a"/>',cls||'c-rise',d);
+}
+function cServer(x,y,w,cls,d){
+  var u='';
+  for(var i=0;i<3;i++){var uy=y+i*46;
+    u+='<rect x="'+x+'" y="'+uy+'" width="'+w+'" height="38" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'
+    +'<rect class="c-anim c-led" style="--d:'+(i*0.35)+'s" x="'+(x+12)+'" y="'+(uy+14)+'" width="18" height="9" rx="4" fill="#6fbf73"/>'
+    +'<rect x="'+(x+40)+'" y="'+(uy+14)+'" width="'+(w-58)+'" height="9" rx="4" fill="#2a303a"/>';}
+  return cGrp(u,cls||'c-rise',d);
+}
+function cGate(x,y,h,color,cls,d,len){
+  len=len||86;
+  return cGrp('<rect x="'+(x-5)+'" y="'+(y-8)+'" width="10" height="'+(h+16)+'" rx="4" fill="#2a303a"/>'
+  +'<rect x="'+x+'" y="'+(y+h/2-5)+'" width="'+len+'" height="10" rx="5" fill="'+color+'"/>'
+  +'<rect x="'+(x+len-8)+'" y="'+(y+h/2-13)+'" width="9" height="26" rx="4" fill="'+color+'"/>',cls,d);
+}
+function cShield(x,y,sz,color,cls,d){
+  return cGrp('<path d="M'+(x+sz/2)+' '+y+' L'+(x+sz)+' '+(y+sz*0.18)+' V'+(y+sz*0.55)+' Q'+(x+sz)+' '+(y+sz*0.88)+' '+(x+sz/2)+' '+(y+sz)+' Q'+x+' '+(y+sz*0.88)+' '+x+' '+(y+sz*0.55)+' V'+(y+sz*0.18)+' Z" fill="#161a20" stroke="'+color+'" stroke-width="2.5"/>',cls||'c-pop',d);
+}
+function cCheck(x,y,color,cls,d){
+  return cGrp('<path d="M'+x+' '+y+' l9 10 l17 -20" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',cls||'c-check',d);
+}
+function cCross(x,y,color,cls,d){
+  return cGrp('<path d="M'+x+' '+y+' l18 18 M'+(x+18)+' '+y+' l-18 18" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round"/>',cls||'c-check',d);
+}
+function cTerminal(x,y,w,h,cls,d){
+  return cGrp('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#0f1115" stroke="#2a303a" stroke-width="1.5"/>'
+  +'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="30" rx="6" fill="#161a20"/>'
+  +'<rect x="'+(x+12)+'" y="'+(y+11)+'" width="18" height="9" rx="4" fill="#e5736b"/>'
+  +'<rect x="'+(x+38)+'" y="'+(y+11)+'" width="18" height="9" rx="4" fill="#d9a441"/>'
+  +'<rect x="'+(x+64)+'" y="'+(y+11)+'" width="18" height="9" rx="4" fill="#6fbf73"/>',cls||'c-rise',d);
+}
 function deviceScene(t,s){
   var k=t.id+':'+s.index;
   var scenes={
@@ -465,93 +516,129 @@ function deviceScene(t,s){
     +shieldAt(320,138,46,'a-pop',1.2)
     +chip(226,232,188,'깨보면서 고친 룰','chip-acc','a-pop',2.2),s.visual.title);},
   'christmas-share-link:0':function(){return svgS(312,
-    phone(70,150,140,150,'내 스마트폰','c-slide',0.2)
-    +album(92,176,96,86,'가족 사진','c-pop',0.7)
-    +grp('<rect class="panel-acc" x="356" y="150" width="214" height="112" rx="12"/><path d="M356 226 l-34 22 l10 -38 z" fill="#12161c" stroke="#6ea8fe" stroke-width="1.5"/>'
-      +tx(463,196,'단톡방','txt-s')+tx(463,230,'앨범 링크를 보냈어요','sub'),'c-rise',1.1)
-    +chip(212,196,112,'앨범 링크','chip-acc','c-packet',1.5,'--tx:0px;'),s.visual.title);},
+    cGrp(cTx(320,52,'사진 공유 링크를 보냈을 뿐인데,','big-t-c'),'c-rise',0.1)
+    +cGrp(cTx(320,102,'왜 누구나 볼 수 있을까','big-t-c'),'c-rise',0.45)
+    +'<rect class="c-anim c-sweep" style="--d:0.9s" x="150" y="120" width="340" height="4" rx="2" fill="#6ea8fe"/>'
+    +cPhone(70,150,140,150,'c-rise',1.2)
+    +cAlbum(88,178,104,82,'c-pop',1.55)
+    +cGrp(cTx(140,288,'가족 사진 앨범','sub'),'c-rise',1.8)
+    +cGrp('<rect x="330" y="158" width="230" height="52" rx="10" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'+cTx(350,191,'단톡방에 링크 보냈어!','txt-s','start'),'c-slideR',2.1)
+    +cGrp('<rect x="380" y="224" width="180" height="46" rx="10" fill="#161a20" stroke="#6ea8fe" stroke-width="1.5"/>'+cTx(398,253,'앨범 링크 열기','txt-s','start'),'c-slideR',2.5)
+    +cChip(212,196,112,'앨범 링크','#6ea8fe','c-packet',2.9,'--tx:0px;'),s.visual.title,'c-svg');},
   'christmas-share-link:1':function(){return svgS(280,
-    grp('<rect class="panel" x="28" y="38" width="184" height="202" rx="6"/>'+tx(120,76,'나만 보기','txt-s'),'c-pop',0.3)
-    +shieldAt(120,142,40,'c-pop',0.7)
-    +grp('<rect x="104" y="196" width="32" height="26" rx="4" fill="#161a20" stroke="#6ea8fe" stroke-width="2"/><path d="M112 196 v-10 a8 8 0 0 1 16 0 v10" fill="none" stroke="#6ea8fe" stroke-width="3"/>','c-pop',1.0)
-    +grp('<rect class="panel" x="228" y="38" width="184" height="202" rx="6"/>'+tx(320,76,'정한 사람만','txt-s'),'c-pop',0.9)
-    +chip(262,104,116,'초대 계정','chip-green','c-pop',1.3)
-    +chip(262,156,116,'초대 계정','chip-green','c-pop',1.7)
-    +grp('<rect class="panel" x="428" y="38" width="184" height="202" rx="6"/>'+tx(520,76,'링크가 있는 누구나','txt-s amber'),'c-pop',1.5)
-    +chip(464,96,112,'앨범 링크','chip-amber','c-pop',1.9)
-    +gate(468,158,62,'#d9a441','c-gate',2.3),s.visual.title);},
+    cGrp('<rect x="40" y="24" width="560" height="212" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'
+      +'<rect x="40" y="24" width="560" height="30" rx="6" fill="#1c2129"/>'
+      +'<rect x="56" y="35" width="18" height="9" rx="4" fill="#6ea8fe"/>'
+      +cTx(86,46,'공유 설정','sub','start')
+      +'<rect x="292" y="236" width="56" height="10" rx="4" fill="#2a303a"/>'
+      +'<rect x="252" y="246" width="136" height="9" rx="4" fill="#2a303a"/>','c-rise',0.1)
+    +cGrp('<rect x="64" y="70" width="156" height="150" rx="6" fill="#0f1115" stroke="#6ea8fe" stroke-width="1.5"/>'+cTx(142,202,'나만 보기','txt-s'),'c-pop',0.5)
+    +cGrp('<rect x="242" y="70" width="156" height="150" rx="6" fill="#0f1115" stroke="#6fbf73" stroke-width="1.5"/>'+cTx(320,202,'정한 사람만','txt-s'),'c-pop',1.05)
+    +cGrp('<rect x="420" y="70" width="156" height="150" rx="6" fill="#0f1115" stroke="#d9a441" stroke-width="1.5"/>'+cTx(498,202,'링크가 있는 누구나','txt-s'),'c-pop',1.6)
+    +cShield(107,92,70,'#6ea8fe','c-pop',0.9)
+    +cGrp('<rect x="128" y="118" width="28" height="24" rx="5" fill="#6ea8fe"/><path d="M134 118 v-7 a8 8 0 0 1 16 0 v7" fill="none" stroke="#6ea8fe" stroke-width="4"/>','c-pop',1.15)
+    +cChip(266,96,108,'초대 계정','#6fbf73','c-pop',1.5)
+    +cChip(266,142,108,'초대 계정','#6fbf73','c-pop',1.8)
+    +cChip(444,92,108,'링크','#d9a441','c-pop',2.1)
+    +cGate(430,140,24,'#d9a441','c-gate-open',2.45,44),s.visual.title,'c-svg');},
   'christmas-share-link:2':function(){return svgS(268,
-    laptop(28,70,'다른 사람','c-slide',0.2)
-    +album(58,84,90,66,'','c-pop',0.6)
-    +serverDev(430,42,160,180,'앨범 서버','c-slide',0.4)
-    +gate(402,92,104,'#e5736b','c-rise',0.9)
-    +chip(250,190,112,'앨범 링크','chip-red','c-bounce',1.3,'--tx:96px;')
-    +crossAt(402,82,'c-pop',2.6)
-    +chip(452,232,140,'내 계정만 허용','chip-acc','c-pop',3.0),s.visual.title);},
+    cLaptop(48,84,170,'c-slideR',0.2)
+    +cAlbum(78,102,110,74,'c-pop',0.55)
+    +cGrp(cTx(133,222,'링크를 받은 사람','sub'),'c-rise',0.8)
+    +cServer(452,66,140,'c-slideL',0.35)
+    +cGrp(cTx(522,222,'앨범 서버','sub'),'c-rise',0.7)
+    +cGate(300,84,110,'#e5736b','c-pop',1.0,86)
+    +cChip(196,112,118,'앨범 링크','#6ea8fe','c-bounce',1.35,'--tx:96px;')
+    +cCross(338,84,'#e5736b','c-check',2.5)
+    +cChip(430,222,184,'내 계정만 허용','#6fbf73','c-pop',2.9),s.visual.title,'c-svg');},
   'christmas-share-link:3':function(){return svgS(280,
-    serverDev(430,42,160,180,'앨범 서버','c-slide',0.3)
-    +gate(402,92,104,'#6fbf73','c-gate',0.8)
-    +chip(452,96,124,'초대 계정','chip-green','c-packet',1.2,'--tx:-318px;')
-    +checkAt(598,82,'c-check',2.4)
-    +chip(452,146,124,'초대 계정','chip-green','c-packet',2.0,'--tx:-318px;')
-    +checkAt(598,132,'c-check',3.2)
-    +chip(152,200,170,'초대받지 않은 계정','chip-red','c-stop',2.8,'--tx:-118px;')
-    +crossAt(340,218,'c-pop',4.25),s.visual.title);},
+    cServer(470,58,132,'c-slideL',0.2)
+    +cGrp(cTx(536,212,'앨범 서버','sub'),'c-rise',0.5)
+    +cGate(356,64,140,'#6fbf73','c-pop',0.6,86)
+    +cChip(40,52,128,'초대 계정','#6fbf73','c-packet',1.0,'--tx:318px;')
+    +cCheck(496,60,'#6fbf73','c-check',2.35)
+    +cChip(40,118,128,'초대 계정','#6fbf73','c-packet',1.9,'--tx:318px;')
+    +cCheck(496,126,'#6fbf73','c-check',3.25)
+    +cChip(40,184,196,'초대받지 않은 계정','#e5736b','c-stop',2.8,'--tx:118px;')
+    +cCross(368,192,'#e5736b','c-check',4.25),s.visual.title,'c-svg');},
   'christmas-share-link:4':function(){return svgS(296,
-    laptop(24,62,'단톡방','c-slide',0.2)+album(54,76,90,66,'','c-pop',0.6)
-    +phone(252,58,104,150,'전달받은 사람','c-rise',1.0)+album(268,82,72,64,'','c-pop',1.5)
-    +laptop(452,62,'또 다른 사람','c-slide',1.8)+album(482,76,90,66,'','c-pop',2.2)
-    +chip(178,176,96,'링크','chip-amber','c-packet',1.1,'--tx:-70px;')
-    +chip(366,176,96,'링크','chip-amber','c-packet',1.9,'--tx:-70px;')
-    +chip(196,248,248,'어디까지 퍼졌는지 알 수 없음','chip-amber','c-pop',2.8),s.visual.title);},
+    cLaptop(36,96,160,'c-rise',0.2)
+    +cAlbum(64,112,104,72,'c-pop',0.6)
+    +cGrp(cTx(116,228,'단톡방','sub'),'c-rise',0.85)
+    +cLaptop(240,96,160,'c-rise',1.5)
+    +cAlbum(268,112,104,72,'c-pop',1.95)
+    +cGrp(cTx(320,228,'전달받은 사람','sub'),'c-rise',2.2)
+    +cPhone(486,84,104,140,'c-rise',2.8)
+    +cAlbum(500,112,76,64,'c-pop',3.25)
+    +cGrp(cTx(538,248,'또 전달','sub'),'c-rise',3.5)
+    +cChip(150,44,118,'앨범 링크','#d9a441','c-packet',1.0,'--tx:150px;')
+    +cChip(392,44,118,'앨범 링크','#d9a441','c-packet',2.35,'--tx:60px;')
+    +cChip(150,248,340,'어디까지 퍼졌는지 알 수 없음','#d9a441','c-pop',3.9),s.visual.title,'c-svg');},
   'christmas-share-link:5':function(){return svgS(252,
-    grp('<rect class="dev" x="70" y="28" width="500" height="196" rx="6"/>'
-      +'<rect x="86" y="42" width="22" height="10" rx="5" fill="#e5736b"/><rect x="116" y="42" width="22" height="10" rx="5" fill="#d9a441"/><rect x="146" y="42" width="22" height="10" rx="5" fill="#6fbf73"/>'
-      +tx(554,54,'공유 링크','sub','end')+'<line class="link" x1="70" y1="68" x2="570" y2="68"/>','c-rise',0.2)
-    +'<g class="c-dim" style="--d:1.6s">'+grp(tx(92,112,'https://example.com/a/very-long-random-link','mono','start'),'c-rise',0.7)+'</g>'
-    +'<rect class="c-scan" style="--d:1.0s;--dy:64px" x="92" y="82" width="456" height="4" fill="#6ea8fe"/>'
-    +grp(tx(92,176,'권한 확인: 없음','mono red','start'),'c-rise',2.0)
-    +'<rect class="c-sweep" style="--d:2.5s" x="92" y="188" width="196" height="3" fill="#e5736b"/>',s.visual.title);},
+    cTerminal(48,34,544,184,'c-rise',0.15)
+    +cGrp(cTx(76,102,'$ share-link','mono','start','#8b93a1'),'c-rise',0.55)
+    +cGrp(cTx(76,140,'https://example.com/a/very-long-random-link','mono','start'),'c-rise end-dim c-dim',2.2)
+    +'<rect class="c-anim c-scan" style="--d:1.1s;--ty:64px" x="68" y="82" width="504" height="3" rx="2" fill="#6ea8fe" opacity="0"/>'
+    +cGrp(cTx(76,182,'권한 확인: 없음','mono','start','#e5736b','font-weight="700"'),'c-rise',1.7)
+    +'<rect class="c-anim c-sweep" style="--d:2.5s" x="76" y="194" width="172" height="4" rx="2" fill="#6ea8fe"/>',s.visual.title,'c-svg');},
   'christmas-share-link:6':function(){return svgS(272,
-    grp('<rect class="panel" x="36" y="34" width="252" height="188" rx="6"/>'+tx(162,76,'보기 권한','txt-s green'),'c-pop',0.3)
-    +album(112,96,100,82,'가족 사진','c-pop',0.7)
-    +'<g class="c-dim" style="--d:2.2s">'+grp('<rect class="panel" x="352" y="34" width="252" height="188" rx="6"/>'+tx(478,76,'편집 권한','txt-s red')+tx(478,140,'삭제까지 가능','txt-s red'),'c-pop',0.9)+'</g>'
-    +gate(372,156,48,'#e5736b','c-gate-close',2.4)
-    +chip(252,232,136,'최소 권한','chip-acc','c-pop',2.8),s.visual.title);},
+    cGrp('<rect x="48" y="44" width="208" height="176" rx="6" fill="#161a20" stroke="#6fbf73" stroke-width="1.5"/>','c-slideR',0.2)
+    +cAlbum(92,72,120,84,'c-pop',0.55)
+    +cChip(92,172,120,'보기만','#6fbf73','c-pop',0.9)
+    +cGrp('<rect x="384" y="44" width="208" height="176" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>','c-slideL',0.45)
+    +cAlbum(428,72,120,84,'c-pop end-dim c-dim',0.8)
+    +cChip(410,172,156,'삭제까지 가능','#e5736b','c-pop',1.15)
+    +cGate(408,96,60,'#e5736b','c-gate-close',2.2,86)
+    +cChip(246,112,148,'최소 권한','#6ea8fe','c-pop',1.7)
+    +cGrp(cTx(320,252,'볼 사람에게는 보기만','sub'),'c-rise',2.6),s.visual.title,'c-svg');},
   'christmas-share-link:7':function(){return svgS(272,
-    grp('<rect class="panel" x="44" y="54" width="252" height="150" rx="6"/>'+tx(170,94,'공유 설정','txt-s'),'c-rise',0.2)
-    +grp('<rect x="112" y="126" width="116" height="44" rx="22" fill="#161a20" stroke="#6fbf73" stroke-width="2"/>','c-pop',0.6)
-    +'<g class="c-knob" style="--d:1.2s"><rect x="178" y="132" width="28" height="32" rx="8" fill="#6fbf73"/></g>'
-    +grp(tx(170,196,'켜짐 → 꺼짐','sub'),'c-rise',1.8)
-    +gate(322,84,96,'#e5736b','c-gate-close',2.0)
-    +chip(306,214,112,'링크 차단','chip-red','c-pop',2.6)
-    +laptop(452,62,'내려받은 사람','c-slide',0.8)
-    +chip(470,176,116,'사진 파일','chip-amber','c-pop',1.4),s.visual.title);},
+    cGrp(cTx(70,72,'공유','txt-s','start'),'c-rise',0.2)
+    +cGrp('<rect x="140" y="44" width="84" height="40" rx="20" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>','c-pop',0.45)
+    +'<rect class="c-anim c-knob" style="--d:1.5s" x="192" y="52" width="24" height="24" rx="8" fill="#6ea8fe"/>'
+    +cGrp(cTx(248,70,'켜짐','chip-t','start','#6fbf73'),'c-fadeout end-hidden',1.5)
+    +cGrp(cTx(248,70,'꺼짐','chip-t','start','#8b93a1'),'c-fadein end-shown',1.85)
+    +cGate(120,128,86,'#e5736b','c-gate-close',2.1,86)
+    +cChip(70,228,168,'링크 차단','#e5736b','c-pop',2.7)
+    +cLaptop(392,78,190,'c-slideL',0.6)
+    +cChip(416,108,142,'사진 파일','#d9a441','c-pop',1.0)
+    +'<rect class="c-anim c-sweep" style="--d:3.1s" x="416" y="152" width="142" height="4" rx="2" fill="#d9a441"/>'
+    +cGrp(cTx(487,238,'내려받은 파일은 남음','sub'),'c-rise',3.3),s.visual.title,'c-svg');},
   'christmas-share-link:8':function(){return svgS(268,
-    terminalDev(92,24,456,196,'접근 로그',[
-      {t:'19:02 family-account 열람 ✓',cls:'green',d:0.7},
-      {t:'19:05 family-account 열람 ✓',cls:'green',d:1.5},
-      {t:'19:11 unknown 열람 ⚠',cls:'amber',d:2.3}],'c-rise',0.2)
-    +bellAt(574,92,26,'c-bell',2.8)
-    +chip(252,228,136,'접근 로그','chip-acc','c-pop',3.2),s.visual.title);},
+    cTerminal(48,30,544,190,'c-rise',0.15)
+    +cGrp(cTx(76,104,'19:02  family-account  열람','mono','start',null,'xml:space="preserve"'),'c-rise',0.6)
+    +cCheck(470,86,'#6fbf73','c-check',1.05)
+    +cGrp(cTx(76,146,'19:05  family-account  열람','mono','start',null,'xml:space="preserve"'),'c-rise',1.3)
+    +cCheck(470,128,'#6fbf73','c-check',1.75)
+    +cGrp(cTx(76,188,'19:11  unknown  열람','mono','start','#d9a441','xml:space="preserve"'),'c-rise',2.0)
+    +cGrp('<path d="M478 164 l16 26 h-32 Z" fill="none" stroke="#d9a441" stroke-width="3" stroke-linejoin="round"/><rect x="476" y="174" width="4" height="9" rx="2" fill="#d9a441"/>','c-bell',2.45)
+    +cChip(246,228,148,'접근 로그','#6ea8fe','c-pop',2.9),s.visual.title,'c-svg');},
   'christmas-share-link:9':function(){return svgS(296,
-    monitorDev(56,24,528,212,'관제 화면','c-rise',0.2)
-    +grp('<rect class="panel" x="88" y="76" width="204" height="128" rx="6"/>'+tx(190,112,'외부 공유 파일','txt-s')+tx(190,152,'앨범 링크','sub')+tx(190,182,'링크가 있는 누구나','sub amber'),'c-pop',0.7)
-    +grp('<rect class="panel" x="348" y="76" width="204" height="128" rx="6"/>'+tx(450,112,'접근 기록','txt-s')+tx(450,152,'19:02 열람','mono')+tx(450,182,'19:11 unknown','mono amber'),'c-pop',1.2)
-    +'<line class="link-acc c-draw" style="--d:2.2s" x1="292" y1="140" x2="348" y2="140"/>'
-    +chip(196,248,248,'보내기 전에 설정 확인','chip-acc','c-pop',3.0),s.visual.title);}
-
+    cGrp('<rect x="40" y="22" width="560" height="196" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'
+      +'<rect x="40" y="22" width="560" height="30" rx="6" fill="#1c2129"/>'
+      +'<rect x="56" y="33" width="18" height="9" rx="4" fill="#6ea8fe"/>'
+      +cTx(86,44,'관제 모니터','sub','start'),'c-rise',0.1)
+    +cGrp('<rect x="64" y="66" width="232" height="132" rx="6" fill="#0f1115" stroke="#d9a441" stroke-width="1.5"/>'+cTx(84,96,'외부 공유 파일','txt-s','start'),'c-slideR',0.5)
+    +cGrp('<rect x="344" y="66" width="232" height="132" rx="6" fill="#0f1115" stroke="#6ea8fe" stroke-width="1.5"/>'+cTx(364,96,'접근 기록','txt-s','start'),'c-slideL',0.8)
+    +cGrp('<rect x="84" y="112" width="14" height="14" rx="4" fill="#d9a441"/>'+cTx(108,125,'가족 사진 앨범','sub','start'),'c-rise',1.1)
+    +cGrp('<rect x="84" y="150" width="14" height="14" rx="4" fill="#d9a441"/>'+cTx(108,163,'공유 문서','sub','start'),'c-rise',1.5)
+    +cGrp(cTx(364,126,'19:02 열람','mono','start',null,'font-size="17"'),'c-rise',1.3)
+    +cCheck(520,108,'#6fbf73','c-check',1.7)
+    +cGrp(cTx(364,164,'19:11 열람','mono','start',null,'font-size="17"'),'c-rise',1.7)
+    +cCheck(520,146,'#d9a441','c-check',2.1)
+    +'<path class="c-anim c-draw" style="--d:2.2s;--len:60" d="M296 132 H344" fill="none" stroke="#6ea8fe" stroke-width="3" stroke-linecap="round"/>'
+    +cChip(196,234,248,'보내기 전에 설정 확인','#6ea8fe','c-pop',2.7),s.visual.title,'c-svg');}
   };
   return scenes[k]?scenes[k]():svgS(240,grp(tx(320,126,(s.visual||{}).title||t.title,'txt'),'a-rise',0),s.visual.title);
 }
 function visualHTML(t,s){
-  var titles={'christmas-share-link:0':'사진 공유 링크를 보냈을 뿐인데,\n왜 누구나 볼 수 있을까','open-door-is-quiet:0':'404 반복보다 200 성공 접근을 먼저 보자','open-door-is-quiet:9':'열린 문은 조용하다','detection-rule-prove-it-wrong:0':'탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙','detection-rule-prove-it-wrong:9':'탐지 룰은 만들었다고 끝이 아니다'};
+  var titles={'open-door-is-quiet:0':'404 반복보다 200 성공 접근을 먼저 보자','open-door-is-quiet:9':'열린 문은 조용하다','detection-rule-prove-it-wrong:0':'탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙','detection-rule-prove-it-wrong:9':'탐지 룰은 만들었다고 끝이 아니다'};
   var head='<h3>'+esc((s.visual||{}).title||'')+'</h3>';
   var tc=titles[t.id+':'+s.index];
   if(tc)head+='<div class="ab-titlecard">'+esc(tc).replace(/\n/g,'<br>')+'</div><div class="ab-titlecard-line"></div>';
   return head+deviceScene(t,s);
 }
-function restartScene(){if(!current||activeIndex<0)return;var v=document.getElementById('ab-visual');v.style.setProperty('--speed',speed);v.innerHTML=visualHTML(current,current.sentences[activeIndex]);}
+function setFinal(on){var v=document.getElementById('ab-visual');v.classList.toggle('c-final',!!on&&current&&current.id==='christmas-share-link');}
+function restartScene(){if(!current||activeIndex<0)return;var v=document.getElementById('ab-visual');v.style.setProperty('--speed',speed);v.innerHTML=visualHTML(current,current.sentences[activeIndex]);setFinal(audio.paused);}
 function renderSentences(){
   var box=document.getElementById('ab-sentences');box.innerHTML='';
   current.sentences.forEach(function(s,i){
@@ -602,7 +689,7 @@ function selectTrack(t,autoplay){
 }
 function seekSentence(i,play){
   i=Math.max(0,Math.min(current.sentences.length-1,i));
-  setActive(i);
+  setActive(i);setFinal(!play);
   if(audio.src){audio.currentTime=current.sentences[i].start+0.01;if(play)audio.play();}
   else if(play){selectTrack(current,false);loadAudio(current).then(function(){audio.currentTime=current.sentences[i].start+0.01;audio.play();});}
 }
@@ -610,6 +697,7 @@ function updateUI(){
   var play=document.getElementById('ab-play');
   if(!loading)play.textContent=audio.paused?'▶ 재생':'❚❚ 일시정지';
   document.getElementById('ab-player').classList.toggle('ab-paused',audio.paused);
+  if(!audio.paused)setFinal(false);else if(current&&audio.currentTime<0.05)setFinal(true);
   var dur=audio.duration||(current?current.duration_seconds:0);
   document.getElementById('ab-time-cur').textContent=fmt(audio.currentTime);
   document.getElementById('ab-time-dur').textContent=fmtDur(current?current.duration_seconds:0);
@@ -638,7 +726,7 @@ audio.addEventListener('timeupdate',function(){
 });
 audio.addEventListener('play',updateUI);
 audio.addEventListener('pause',updateUI);
-audio.addEventListener('ended',function(){audio.pause();updateUI();});
+audio.addEventListener('ended',function(){audio.pause();setFinal(true);updateUI();});
 function trackFromHash(){
   var id=decodeURIComponent((location.hash||'').replace(/^#/,''));
   return TRACKS.filter(function(t){return t.id===id;})[0]||null;
