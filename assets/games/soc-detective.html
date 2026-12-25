@@ -1,0 +1,2388 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>관제 탐정 게임 시험판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1219; --bg2:#131a26; --panel:#171f2e; --panel2:#1c2638;
+  --line:#2b3850; --line-soft:#22304a;
+  --text:#e8edf5; --muted:#9fb0c6; --faint:#71839e;
+  --blue:#4c8dff; --blue-deep:#2f6fe4; --blue-soft:rgba(76,141,255,.14);
+  --paper:#ece4d0; --paper2:#e2d7bd; --ink:#2b2620; --ink-mut:#6d6350;
+  --green:#3fb97c; --amber:#e0a63c; --red:#e5534b;
+  --radius:6px;
+  --serif:"Noto Serif KR",serif; --sans:"Noto Sans KR",-apple-system,"Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scrollbar-color:#33445f var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  word-break:keep-all;overflow-wrap:break-word;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  transition:background .8s}
+body.urgent{background:#1a1116}
+body.urgent .hud{border-bottom-color:rgba(229,83,75,.55)}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#app{max-width:920px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:40;display:none;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 2px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line-soft)}
+.hud.on{display:flex}
+.hud .case-name{font-family:var(--serif);font-weight:700;font-size:15px;margin-right:auto}
+.hud .stat{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:14px;
+  border:1px solid var(--line);border-radius:var(--radius);padding:5px 9px;background:var(--panel)}
+.hud .stat svg{width:15px;height:15px;flex:none}
+.hud .stat.timer.low{color:#ff9d97;border-color:rgba(229,83,75,.6);animation:pulse 1s infinite}
+@keyframes pulse{50%{background:rgba(229,83,75,.16)}}
+.hud .icon-btn{width:40px;height:40px;display:grid;place-items:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);color:var(--text);padding:0}
+.hud .icon-btn svg{width:19px;height:19px}
+.hearts{display:inline-flex;gap:2px}
+.hearts svg{width:16px;height:16px}
+.progress-track{height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden;margin:14px 0 0}
+.progress-fill{height:100%;background:var(--blue);transition:width .5s ease;width:0}
+
+/* ---------- Title ---------- */
+.title-hero{padding:34px 0 6px;text-align:center;position:relative}
+.title-hero .chapter{font-family:var(--mono);font-size:12px;letter-spacing:.28em;color:var(--faint)}
+.title-hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,8vw,56px);margin:10px 0 6px;line-height:1.15}
+.title-hero h1 .accent{color:var(--blue)}
+.title-hero p{color:var(--muted);margin:0 auto;max-width:560px;line-height:1.65;font-size:15px}
+.duo{display:grid;grid-template-columns:1fr 1fr;max-width:400px;margin:20px auto 4px}
+.duo figure{margin:0;text-align:center}
+.duo svg{width:86px;height:96px;display:block;margin:0 auto}
+.duo figcaption{font-size:12.5px;color:var(--muted);margin-top:2px}
+.duo figcaption b{color:var(--text);display:block;font-size:13.5px}
+/* 메뉴·난이도·설명·통계 위젯은 같은 폭(680px)과 같은 열로 정렬한다 */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  max-width:680px;margin:24px auto 16px}
+.tabs button{background:transparent;border:1px solid var(--line);color:var(--muted);min-width:0;
+  border-radius:var(--radius);padding:10px 4px;font-size:14px;font-weight:700;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.diff-row{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;
+  max-width:680px;margin:4px auto 8px}
+.diff-row .lbl{font-size:13px;color:var(--muted);font-weight:700;text-align:left}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.seg button{background:var(--panel);color:var(--muted);border:0;padding:10px 0;font-size:14.5px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.diff-desc{text-align:center;color:var(--faint);font-size:13px;line-height:1.6;
+  max-width:680px;margin:0 auto 20px;min-height:20px}
+.case-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}
+@media(max-width:480px){.tabs button{font-size:13px;letter-spacing:-.02em}}
+@media(min-width:680px){.case-grid{grid-template-columns:1fr 1fr}}
+.case-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:0;overflow:hidden;color:var(--text);display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.case-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.case-card .scene{height:104px;position:relative;overflow:hidden}
+.case-card .scene svg{width:100%;height:100%;display:block}
+.case-card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+.case-card .no{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--faint)}
+.case-card h3{font-family:var(--serif);font-size:20px;margin:0}
+.case-card .sub{color:var(--muted);font-size:13.5px;line-height:1.55;flex:1}
+.case-card .meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--faint);flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.case-card .badge-chip{color:var(--amber);border:1px solid rgba(224,166,60,.45);border-radius:999px;padding:2px 9px;font-weight:700}
+.case-card .start{color:var(--blue);font-weight:900;margin-left:auto;font-size:13.5px}
+.case-card.random{border-style:dashed}
+.rank-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  max-width:680px;margin:22px auto 0;color:var(--muted);font-size:12.5px}
+.rank-strip span{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+  padding:10px 6px;text-align:center}
+.rank-strip b{color:var(--text);display:block;margin-top:3px;font-size:15px}
+@media(max-width:560px){.rank-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.howto{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;line-height:1.75;font-size:14.5px;color:var(--muted);max-width:680px;margin:0 auto}
+.howto h3{color:var(--text);font-family:var(--serif);margin:0 0 8px;font-size:18px}
+.howto li{margin:4px 0}
+.howto b{color:var(--text)}
+.settings-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px;max-width:680px;margin:0 auto}
+.set-row{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line-soft)}
+.set-row:last-child{border-bottom:0}
+.set-row .txt{flex:1}.set-row .txt b{display:block;font-size:15px}
+.set-row .txt span{color:var(--muted);font-size:13px;line-height:1.5;display:block;margin-top:2px}
+.switch{width:56px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);
+  position:relative;flex:none;padding:0;min-height:32px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:var(--faint);transition:.2s}
+.switch[aria-checked="true"]{background:var(--blue);border-color:var(--blue)}
+.switch[aria-checked="true"]::after{left:27px;background:#fff}
+.vol-row input[type=range]{flex:1;width:auto;min-width:120px}
+.vol-val{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:42px;text-align:right}
+.collection-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .collection-grid .badge-card:last-child{grid-column:span 2}}
+.badge-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 14px;text-align:center}
+.badge-card svg{width:52px;height:52px}
+.badge-card.locked{opacity:.42}
+.badge-card b{display:block;margin-top:8px;font-size:14px}
+.badge-card span{color:var(--muted);font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;
+  border:1px solid var(--blue);border-radius:var(--radius);padding:12px 24px;font-size:15.5px;font-weight:900}
+.btn:hover{background:var(--blue-deep)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn.danger-ghost{background:transparent;color:#ff9d97;border-color:rgba(229,83,75,.5)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+
+/* ---------- Scene / dialogue ---------- */
+.scene-banner{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;position:relative}
+.scene-banner svg{width:100%;height:200px;display:block}
+@media(max-width:600px){
+  .scene-banner svg{height:172px}
+  .hud{flex-wrap:nowrap;gap:7px}
+  .hud .case-name{display:none}
+  .hud .stat{padding:5px 7px}
+  .hud .icon-btn{margin-left:auto}
+  .hud .icon-btn+.icon-btn{margin-left:0}
+}
+.scene-banner .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 12px;
+  background:linear-gradient(transparent,rgba(5,8,14,.88));display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.scene-banner .cap h2{font-family:var(--serif);margin:0;font-size:clamp(22px,5vw,32px)}
+.scene-banner .cap span{color:#c3d2e8;font-size:13px;font-family:var(--mono)}
+.zoom-in{animation:zoomIn 1.1s cubic-bezier(.2,.7,.25,1) both}
+@keyframes zoomIn{from{transform:scale(1.14);opacity:0}to{transform:scale(1);opacity:1}}
+.fade-up{animation:fadeUp .55s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.dialogue{margin-top:16px;background:var(--paper);color:var(--ink);border-radius:var(--radius);
+  padding:20px 20px 16px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dialogue .who{display:inline-block;background:var(--ink);color:var(--paper);font-weight:900;font-size:13px;
+  padding:4px 12px;border-radius:3px;margin-bottom:10px}
+.dialogue .who.assistant{background:var(--blue-deep);color:#fff}
+.dialogue .who.narrator{background:transparent;color:var(--ink-mut);border:1px solid var(--paper2)}
+.dialogue p{margin:0;font-size:17px;line-height:1.75;min-height:60px;font-family:var(--serif);font-weight:600}
+.dialogue .next-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.dialogue .dots{color:var(--ink-mut);font-family:var(--mono);font-size:12px;margin-right:auto}
+.dialogue .next-btn{background:var(--ink);color:var(--paper);border:0;border-radius:var(--radius);
+  padding:10px 22px;font-weight:900;font-size:14.5px;animation:nudge 1.6s infinite}
+@keyframes nudge{50%{transform:translateX(3px)}}
+.dialogue .skip{background:none;border:0;color:var(--ink-mut);font-size:13px;text-decoration:underline;min-height:40px}
+
+/* ---------- Intro talk stage: characters converse on stage ---------- */
+.scene-banner.intro-banner svg{height:148px}
+.talk-stage{margin-top:14px;position:relative;overflow:hidden;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 14px}
+.talk-backdrop{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.talk-bubble-wrap{position:relative;z-index:3;max-width:640px;margin:0 auto}
+.talk-bubble{position:relative;background:var(--paper);color:var(--ink);border-radius:10px;
+  padding:14px 18px 16px;box-shadow:0 10px 26px rgba(0,0,0,.35);cursor:pointer;
+  transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.talk-bubble::after{content:"";position:absolute;bottom:-9px;left:16%;width:18px;height:18px;
+  background:var(--paper);transform:rotate(45deg);border-radius:3px;
+  transition:left .45s cubic-bezier(.2,.8,.3,1),opacity .3s}
+.talk-stage.turn-detective .talk-bubble{transform:translateX(-10px)}
+.talk-stage.turn-assistant .talk-bubble{transform:translateX(10px)}
+.talk-stage.turn-assistant .talk-bubble::after{left:calc(84% - 18px)}
+.talk-stage.turn-narrator .talk-bubble{background:var(--panel2);color:var(--muted);
+  border:1px solid var(--line);box-shadow:none;text-align:center}
+.talk-stage.turn-narrator .talk-bubble::after{opacity:0}
+.talk-bubble.pop{animation:bubblePop .38s cubic-bezier(.2,1.35,.4,1)}
+@keyframes bubblePop{0%{scale:.96}55%{scale:1.015}100%{scale:1}}
+.talk-name{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);
+  font-weight:900;font-size:13px;padding:4px 12px;border-radius:3px;margin-bottom:9px}
+.talk-name.assistant{background:var(--blue-deep);color:#fff}
+.talk-name.narrator{background:transparent;color:var(--faint);border:1px solid var(--line)}
+.talk-dots{display:none;gap:3px;align-items:center}
+.talk-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;display:block;animation:talkDot .7s infinite}
+.talk-dots i:nth-child(2){animation-delay:.14s}.talk-dots i:nth-child(3){animation-delay:.28s}
+.talk-stage.typing .talk-dots{display:inline-flex}
+@keyframes talkDot{0%,100%{transform:translateY(0);opacity:.45}45%{transform:translateY(-3px);opacity:1}}
+.talk-text{margin:0;font-size:clamp(16.5px,4.4vw,19px);line-height:1.72;min-height:58px;
+  font-family:var(--serif);font-weight:600}
+.talk-stage.turn-narrator .talk-text{font-style:normal;color:var(--muted);font-size:16px}
+.talk-caret{display:none;width:8px;height:1em;background:var(--blue-deep);vertical-align:-2px;
+  margin-left:3px;animation:caretBlink .8s steps(1) infinite}
+.talk-stage.typing .talk-caret{display:inline-block}
+@keyframes caretBlink{50%{opacity:0}}
+.talk-actors{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;
+  max-width:600px;margin:6px auto 0;padding:0 8px}
+.talk-actors::before{content:"";position:absolute;left:2%;right:2%;bottom:34px;height:1px;background:var(--line)}
+.actor{margin:0;width:min(34vw,178px);text-align:center;position:relative;
+  transition:transform .5s cubic-bezier(.2,.8,.3,1),opacity .45s,filter .45s}
+.actor svg{width:100%;height:auto;display:block;overflow:visible}
+.actor figcaption{display:inline-block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:3px 13px;background:var(--bg2);
+  transition:color .3s,border-color .3s,background .3s}
+.actor.speaking{transform:scale(1.08) translateY(-5px);z-index:2}
+.actor.speaking figcaption{color:#fff;background:var(--blue-deep);border-color:var(--blue-deep)}
+.actor.listening{transform:scale(.95);opacity:.68;filter:saturate(.72)}
+.talk-stage.turn-narrator .actor{opacity:.78;filter:saturate(.8)}
+.talk-stage.enter .actor-detective{animation:enterLeft .75s cubic-bezier(.2,.9,.3,1) both}
+.talk-stage.enter .actor-assistant{animation:enterRight .75s cubic-bezier(.2,.9,.3,1) .14s both}
+@keyframes enterLeft{from{transform:translateX(-72px);opacity:0}to{transform:none;opacity:1}}
+@keyframes enterRight{from{transform:translateX(72px);opacity:0}to{transform:none;opacity:1}}
+.actor-inner{animation:breathe 3.2s ease-in-out infinite}
+.actor-assistant .actor-inner{animation-delay:1.1s}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.actor.speaking .actor-inner{animation:speakBounce .46s ease-in-out infinite alternate}
+@keyframes speakBounce{from{transform:translateY(0)}to{transform:translateY(-4.5px)}}
+.actor.excited.speaking .actor-inner{animation:excitedHop .34s ease-in-out infinite alternate}
+@keyframes excitedHop{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.015)}}
+.part-head{transform-box:fill-box;transform-origin:50% 88%}
+.actor.speaking .part-head{animation:headTalk .52s ease-in-out infinite alternate}
+.actor-assistant.speaking .part-head{animation-name:headTalkR}
+@keyframes headTalk{from{transform:rotate(-2.2deg)}to{transform:rotate(2.6deg) translateY(-1.5px)}}
+@keyframes headTalkR{from{transform:rotate(2.2deg)}to{transform:rotate(-2.6deg) translateY(-1.5px)}}
+.actor.question.speaking .part-head{animation:headQuestion .9s ease-in-out infinite alternate}
+@keyframes headQuestion{from{transform:rotate(-1deg)}to{transform:rotate(6deg)}}
+.actor-assistant.question.speaking .part-head{animation-name:headQuestionR}
+@keyframes headQuestionR{from{transform:rotate(1deg)}to{transform:rotate(-6deg)}}
+.actor.listening .part-head{animation:listenNod 2.3s ease-in-out infinite}
+.actor-assistant.listening{animation-delay:.7s}
+@keyframes listenNod{0%,72%,100%{transform:rotate(0)}82%{transform:rotate(2.4deg) translateY(1.5px)}92%{transform:rotate(0)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
+.actor-assistant .eyes{animation-delay:2.2s}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
+.pupils{transition:transform .45s}
+.actor-detective.speaking .pupils,.actor-detective.listening .pupils{transform:translateX(2.6px)}
+.actor-assistant.speaking .pupils,.actor-assistant.listening .pupils{transform:translateX(-2.6px)}
+.mouth{transform-box:fill-box;transform-origin:center;transform:scaleY(.28)}
+.actor.speaking .mouth{animation:mouthTalk .17s ease-in-out infinite alternate}
+@keyframes mouthTalk{from{transform:scaleY(.3)}to{transform:scaleY(1.18)}}
+.arm-gesture{transform-box:fill-box;transform-origin:12% 8%}
+.actor-assistant .arm-gesture{transform-origin:88% 8%}
+.actor.speaking .arm-gesture{animation:gesture .58s ease-in-out infinite alternate}
+.actor-assistant.speaking .arm-gesture{animation-name:gestureR}
+@keyframes gesture{from{transform:rotate(-4deg)}to{transform:rotate(9deg)}}
+@keyframes gestureR{from{transform:rotate(4deg)}to{transform:rotate(-9deg)}}
+.talk-controls{position:relative;z-index:3;display:flex;align-items:center;gap:10px;
+  max-width:640px;margin:14px auto 0}
+.talk-controls .dots{color:var(--faint);font-family:var(--mono);font-size:12px;margin-right:auto}
+.talk-controls .skip{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;min-height:40px}
+.talk-controls .next-btn{background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:var(--radius);
+  padding:11px 24px;font-weight:900;font-size:15px}
+.talk-controls .next-btn.ready{animation:nudge 1.6s 3}
+@media(max-width:600px){
+  .scene-banner.intro-banner svg{height:112px}
+  .talk-stage{padding:14px 12px 12px}
+  .talk-text{min-height:66px}
+  .actor{width:min(40vw,152px)}
+  .talk-actors{padding:0 2px}
+  .talk-stage.turn-detective .talk-bubble{transform:translateX(-4px)}
+  .talk-stage.turn-assistant .talk-bubble{transform:translateX(4px)}
+}
+
+/* ---------- Puzzle common ---------- */
+.puzzle-head{margin:20px 0 6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.puzzle-head .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--blue);font-weight:600}
+.puzzle-head h2{font-family:var(--serif);font-size:clamp(22px,5.4vw,30px);margin:0}
+.puzzle-prompt{color:var(--muted);line-height:1.7;font-size:15px;margin:6px 0 16px}
+.puzzle-prompt b{color:var(--text)}
+.assistant-line{display:flex;gap:10px;align-items:flex-start;background:var(--blue-soft);
+  border:1px solid rgba(76,141,255,.35);border-radius:var(--radius);padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.assistant-line svg{width:30px;height:34px;flex:none}
+.assistant-line b{color:#a9c8ff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.retry-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0;color:var(--muted);font-size:13.5px}
+.retry-pips{display:inline-flex;gap:4px}
+.retry-pips i{width:22px;height:8px;border-radius:2px;background:var(--blue);display:block}
+.retry-pips i.used{background:var(--line)}
+.retry-row .spacer{flex:1}
+.hint-btn{background:transparent;border:1px solid rgba(224,166,60,.55);color:var(--amber);
+  border-radius:var(--radius);padding:8px 16px;font-weight:800;font-size:13.5px}
+.feedback{margin-top:14px;border-radius:var(--radius);padding:13px 16px;font-size:14.5px;line-height:1.65;display:none}
+.feedback.show{display:block;animation:fadeUp .35s both}
+.feedback.good{background:rgba(63,185,124,.13);border:1px solid rgba(63,185,124,.5)}
+.feedback.bad{background:rgba(229,83,75,.12);border:1px solid rgba(229,83,75,.5)}
+.feedback b{display:block;margin-bottom:2px}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
+
+/* logs */
+.log-list{display:flex;flex-direction:column;gap:8px}
+.log-line{text-align:left;background:#0b1018;border:1px solid var(--line-soft);border-radius:var(--radius);
+  color:#c9d6ea;font-family:var(--mono);font-size:13px;line-height:1.55;padding:12px 14px;width:100%}
+.log-line:hover{border-color:var(--blue)}
+.log-line .t{color:var(--faint)}
+.log-line.wrong{border-color:rgba(229,83,75,.6);color:#8d7f83;text-decoration:line-through;opacity:.65}
+.log-line.right{border-color:var(--green);background:rgba(63,185,124,.12);color:#d8f3e4}
+.log-line:disabled{cursor:default}
+
+/* timing */
+.charge-wrap{padding:8px 2px 2px}
+.charge-track{position:relative;height:44px;background:#0b1018;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.charge-zone{position:absolute;top:0;bottom:0;background:rgba(63,185,124,.32);border-left:2px solid var(--green);border-right:2px solid var(--green)}
+.charge-fill{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--blue)}
+.charge-labels{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;font-family:var(--mono);margin-top:7px}
+.hold-btn{width:100%;margin-top:18px;padding:20px;font-size:18px;font-weight:900;border-radius:var(--radius);
+  background:var(--blue);color:#fff;border:1px solid var(--blue);touch-action:none;user-select:none;-webkit-user-select:none}
+.hold-btn.holding{background:var(--blue-deep);transform:scale(.99)}
+.packet-lane{position:relative;height:54px;margin-bottom:14px;border:1px dashed var(--line);border-radius:var(--radius);overflow:hidden;background:#0b1018}
+.packet-lane .packet{position:absolute;top:50%;width:34px;height:20px;margin-top:-10px;border-radius:3px;
+  background:var(--panel2);border:1px solid var(--blue);color:#a9c8ff;font-family:var(--mono);font-size:10px;
+  display:grid;place-items:center;animation:packetMove linear infinite}
+@keyframes packetMove{from{left:-40px}to{left:calc(100% + 6px)}}
+.packet-lane .shield{position:absolute;right:12%;top:6px;bottom:6px;width:3px;background:var(--green);border-radius:2px}
+
+/* order */
+.order-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.order-grid{grid-template-columns:1fr 1fr}}
+.order-card{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:var(--radius);padding:16px;font-size:15px;font-weight:700;line-height:1.5;display:flex;gap:12px;align-items:center}
+.order-card:hover{border-color:var(--blue)}
+.order-card .num{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--line);
+  display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:var(--faint)}
+.order-card.locked{border-color:var(--green);background:rgba(63,185,124,.1)}
+.order-card.locked .num{background:var(--green);border-color:var(--green);color:#fff;font-weight:900}
+
+/* password */
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.pw-grid{grid-template-columns:1fr}}
+.pw-chip{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:var(--radius);padding:14px 16px;font-size:14.5px;font-weight:700;line-height:1.45}
+.pw-chip small{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:3px}
+.pw-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.meter{height:14px;background:#0b1018;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:16px}
+.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .4s,background .4s}
+.meter-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:7px}
+.endure{margin-top:18px;display:none}
+.endure.show{display:block}
+.endure .bar{height:16px;background:#0b1018;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.endure .bar i{display:block;height:100%;width:0;background:var(--green)}
+
+/* rule */
+.rule-chart{background:#0b1018;border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px}
+.rule-chart svg{width:100%;height:auto;display:block}
+.rule-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.rule-legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:6px 0 0}
+.rule-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.rule-stats div{background:var(--panel2);border:1px solid var(--line-soft);border-radius:var(--radius);padding:12px;text-align:center}
+.rule-stats b{display:block;font-size:22px;font-family:var(--mono)}
+.rule-stats span{font-size:12px;color:var(--muted)}
+
+/* triage */
+.triage-stage{position:relative;min-height:230px}
+.triage-card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.triage-card .src{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.1em}
+.triage-card h3{margin:8px 0 6px;font-size:19px;line-height:1.45}
+.triage-card p{margin:0;color:var(--muted);line-height:1.65;font-size:14.5px}
+.triage-card .verdict{position:absolute;top:16px;font-weight:900;font-size:15px;border:2px solid;border-radius:4px;
+  padding:3px 12px;opacity:0;transform:rotate(-8deg)}
+.triage-card .verdict.ok{right:16px;color:var(--green);border-color:var(--green)}
+.triage-card .verdict.block{left:16px;color:var(--red);border-color:var(--red);transform:rotate(8deg)}
+.triage-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.triage-btns button{padding:18px;font-size:17px;font-weight:900;border-radius:var(--radius);background:transparent}
+.triage-btns .ok{border:1px solid rgba(63,185,124,.6);color:var(--green)}
+.triage-btns .block{border:1px solid rgba(229,83,75,.6);color:#ff9d97}
+.triage-count{text-align:center;color:var(--faint);font-family:var(--mono);font-size:13px;margin-top:12px}
+
+/* report */
+.report-paper{background:var(--paper);color:var(--ink);border-radius:var(--radius);padding:24px 22px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative}
+.report-paper h3{font-family:var(--serif);margin:0 0 4px;font-size:21px}
+.report-paper .sub{color:var(--ink-mut);font-size:13px;margin-bottom:16px}
+.report-text{font-family:var(--serif);font-size:clamp(17px,4.6vw,20px);line-height:2.15;font-weight:600}
+.slot{display:inline-grid;place-items:center;min-width:104px;min-height:40px;padding:2px 12px;margin:0 3px;
+  border:2px dashed #b3a67f;border-radius:var(--radius);background:rgba(255,255,255,.35);
+  font-family:var(--sans);font-size:15px;font-weight:900;color:var(--ink-mut);vertical-align:middle}
+.slot.filled{border-style:solid;border-color:var(--blue-deep);background:#dbe7ff;color:#173a75}
+.slot.correct{border-color:var(--green);background:#d9f0e2;color:#14532d}
+.slot.selected{outline:3px solid rgba(76,141,255,.45)}
+.block-bank{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;justify-content:center}
+.word-block{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);
+  padding:12px 18px;font-size:15px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.word-block:hover{border-color:var(--blue)}
+.word-block.used{opacity:.28;pointer-events:none}
+.word-block[draggable="true"]{cursor:grab}
+
+/* clue toast / overlay */
+.clue-pop{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(4,7,12,.72);padding:20px}
+.clue-pop.on{display:grid}
+.clue-card{background:var(--paper);color:var(--ink);border-radius:var(--radius);max-width:420px;width:100%;
+  padding:28px 26px;text-align:center;animation:clueIn .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes clueIn{from{transform:scale(.7) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.clue-card .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;color:var(--ink-mut)}
+.clue-card svg{width:64px;height:64px;margin:12px 0 4px}
+.clue-card h3{font-family:var(--serif);font-size:24px;margin:4px 0 8px}
+.clue-card p{color:#554c3c;line-height:1.7;margin:0 0 18px;font-size:14.5px}
+.overlay{position:fixed;inset:0;z-index:70;display:none;background:rgba(4,7,12,.78);padding:18px;overflow:auto}
+.overlay.on{display:block}
+.sheet{max-width:640px;margin:24px auto;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px;animation:fadeUp .35s both}
+.sheet h3{font-family:var(--serif);margin:0 0 4px;font-size:22px}
+.sheet .paused-note{color:var(--amber);font-size:13px;font-weight:700;margin-bottom:14px}
+.note-clue{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-soft);align-items:flex-start}
+.note-clue svg{width:34px;height:34px;flex:none}
+.note-clue b{display:block;font-size:15px}
+.note-clue span{color:var(--muted);font-size:13.5px;line-height:1.6}
+.note-clue.locked{opacity:.45}
+#transition{position:fixed;inset:0;background:#05080e;z-index:90;opacity:0;pointer-events:none;transition:opacity .45s}
+#transition.on{opacity:1;pointer-events:auto}
+#toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);background:var(--panel2);border:1px solid var(--blue);color:var(--text);
+  border-radius:var(--radius);padding:12px 20px;font-size:14px;font-weight:700;z-index:95;opacity:0;
+  pointer-events:none;transition:.3s;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* result */
+.result{text-align:center;padding-top:26px}
+.stamp{display:inline-grid;place-items:center;width:132px;height:132px;border:4px solid var(--red);
+  border-radius:50%;color:var(--red);font-family:var(--serif);font-weight:900;font-size:26px;
+  transform:rotate(-10deg);animation:stampIn .55s cubic-bezier(.2,1.6,.4,1) both .25s;line-height:1.25}
+.stamp.fail{border-color:var(--faint);color:var(--muted)}
+@keyframes stampIn{from{transform:scale(2.6) rotate(-24deg);opacity:0}to{transform:scale(1) rotate(-10deg);opacity:1}}
+.result h2{font-family:var(--serif);font-size:clamp(28px,7vw,40px);margin:18px 0 6px}
+.result .grade{font-family:var(--serif);font-size:64px;font-weight:900;color:var(--blue);line-height:1}
+.score-table{max-width:560px;margin:22px auto 0;text-align:left;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px}
+.score-table .row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:14.5px;color:var(--muted)}
+.score-table .row:last-child{border:0;color:var(--text);font-weight:900;font-size:17px}
+.score-table .row b{font-family:var(--mono);color:var(--text)}
+.lesson{max-width:560px;margin:20px auto 0;background:var(--blue-soft);border:1px solid rgba(76,141,255,.35);
+  border-radius:var(--radius);padding:16px 18px;line-height:1.7;font-size:14.5px;text-align:left}
+.lesson b{color:#a9c8ff}
+.result .btn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+  max-width:560px;margin-left:auto;margin-right:auto}
+.result .btn-row .btn{width:100%}
+.hud .stat{justify-content:center;min-height:40px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud" id="hud" aria-label="게임 상태"></header>
+  <div class="progress-track" id="progressTrack" style="display:none"><div class="progress-fill" id="progressFill"></div></div>
+  <main id="view"></main>
+</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+<div class="clue-pop" id="cluePop" role="dialog" aria-modal="true"></div>
+<div id="transition"></div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/* ================= helpers ================= */
+var $=function(s){return document.querySelector(s)};
+var rnd=function(a,b){return Math.floor(Math.random()*(b-a+1))+a};
+var pick=function(arr){return arr[Math.floor(Math.random()*arr.length)]};
+var shuffle=function(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")};
+var fmtTime=function(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")};
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},2600)}
+
+/* ================= storage (browser only) ================= */
+var store={
+  get:function(k,d){try{var v=localStorage.getItem("soc-detective:"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem("soc-detective:"+k,JSON.stringify(v))}catch(e){}},
+  clear:function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf("soc-detective:")===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
+};
+var settings=Object.assign({sound:true,bgm:true,bgmVolume:50,vibration:true},store.get("settings",{}));
+var records=store.get("records",{cleared:{},best:{},badges:{},totalScore:0,plays:0,clues:0});
+
+/* ================= sound, BGM & vibration ================= */
+var audioCtx=null;
+function ensureAudio(){
+  try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();buildBgmGraph()}
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  maybeStartBgm();return audioCtx}catch(e){return null}}
+function tone(freq,dur,delay,type,vol){if(!settings.sound)return;var ctx=ensureAudio();if(!ctx)return;
+  var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+(delay||0);
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.05)}
+var sfx={
+  click:function(){tone(660,.07,0,"triangle",.06)},
+  good:function(){tone(659,.14,0,"triangle",.12);tone(880,.16,.09,"triangle",.12);tone(1318,.22,.18,"triangle",.1)},
+  bad:function(){tone(196,.22,0,"sawtooth",.07);tone(147,.3,.1,"sawtooth",.07)},
+  clue:function(){tone(784,.16,0,"sine",.12);tone(1046,.24,.12,"sine",.12)},
+  stamp:function(){tone(110,.3,0,"sine",.22);tone(523,.3,.12,"triangle",.12);tone(784,.4,.22,"triangle",.12)},
+  tick:function(){tone(1175,.05,0,"square",.045)},
+  swipe:function(){tone(440,.09,0,"triangle",.07);tone(587,.09,.06,"triangle",.07)}
+};
+function vibrate(p){if(settings.vibration&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+
+/* ---- BGM: 코드로 연주하는 배경음악. 사건 분위기마다 곡이 바뀌고,
+        남은 시간이 1분 아래로 줄면 긴박한 곡으로 넘어간다 ---- */
+var BGM_MELODY={
+  sparse:[4,-1,-1,2,-1,-1,1,-1,0,-1,-1,-1,2,-1,-1,-1,5,-1,-1,4,-1,2,-1,-1,1,-1,-1,0,-1,-1,-1,-1],
+  bright:[4,5,-1,4,2,-1,4,-1,5,-1,4,2,1,-1,2,-1,4,-1,5,6,5,-1,4,-1,2,1,-1,2,0,-1,-1,-1],
+  warm:[2,-1,4,-1,5,-1,4,2,1,-1,2,-1,4,-1,-1,-1,5,-1,4,2,1,-1,2,-1,0,-1,1,-1,2,-1,-1,-1]
+};
+var BGM_MOODS={
+  title:{tempo:70,lead:"triangle",hat:true,amb:0,bass:[45,41,48,43],melody:BGM_MELODY.sparse,
+    chords:[[57,60,64,71],[53,57,60,64],[55,59,62,64],[55,59,62,67]]},
+  rain:{tempo:64,lead:"sine",amb:.55,bass:[45,41,38,40],melody:BGM_MELODY.sparse,
+    chords:[[57,60,64,67],[53,57,60,65],[50,53,57,62],[52,56,59,64]]},
+  dawn:{tempo:84,lead:"triangle",hat:true,amb:0,bass:[48,43,45,41],melody:BGM_MELODY.bright,
+    chords:[[60,64,67,71],[59,62,67,71],[57,60,64,67],[53,57,60,64]]},
+  server:{tempo:98,lead:"square",arp:true,hat:true,amb:.12,bass:[45,45,41,43],
+    chords:[[57,60,64,67],[57,60,64,69],[53,57,60,64],[55,59,62,67]]},
+  cafe:{tempo:92,lead:"triangle",hat:true,swing:true,amb:.18,bass:[41,40,38,36],melody:BGM_MELODY.warm,
+    chords:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]]},
+  storm:{tempo:106,lead:"triangle",arp:true,amb:.7,bass:[38,46,43,45],
+    chords:[[50,53,57,62],[46,50,53,58],[43,46,50,55],[45,49,52,57]]},
+  urgent:{tempo:134,lead:"square",arp:true,pulse:true,amb:0,bass:[45,45,44,45],
+    chords:[[57,60,64,67],[57,60,64,67],[56,59,62,65],[57,60,64,69]]},
+  result:{tempo:80,lead:"triangle",hat:true,amb:0,bass:[48,43,45,41],melody:BGM_MELODY.bright,
+    chords:[[60,64,67,71],[59,62,67,71],[57,60,64,67],[53,57,60,64]]},
+  fail:{tempo:58,lead:"sine",amb:.3,bass:[45,41,38,40],melody:BGM_MELODY.sparse,
+    chords:[[57,60,64,67],[53,57,60,65],[50,53,57,62],[52,56,59,64]]}
+};
+var bgm={playing:false,baseMood:"title",mood:"title",urgent:false,ducked:false,
+  step:0,nextTime:0,timer:null,master:null,delaySend:null,ambGain:null,noiseBuf:null};
+function buildBgmGraph(){
+  var ctx=audioCtx;
+  bgm.master=ctx.createGain();bgm.master.gain.value=0;bgm.master.connect(ctx.destination);
+  var delay=ctx.createDelay(1);delay.delayTime.value=0.27;
+  var feedback=ctx.createGain();feedback.gain.value=0.28;
+  var wet=ctx.createGain();wet.gain.value=0.5;
+  bgm.delaySend=ctx.createGain();bgm.delaySend.gain.value=0.3;
+  bgm.delaySend.connect(delay);delay.connect(feedback);feedback.connect(delay);
+  delay.connect(wet);wet.connect(bgm.master);
+  var len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);
+  for(var i=0;i<len;i++)data[i]=Math.random()*2-1;
+  bgm.noiseBuf=buf;
+  var noise=ctx.createBufferSource();noise.buffer=buf;noise.loop=true;
+  var lowpass=ctx.createBiquadFilter();lowpass.type="lowpass";lowpass.frequency.value=650;
+  bgm.ambGain=ctx.createGain();bgm.ambGain.gain.value=0;
+  noise.connect(lowpass);lowpass.connect(bgm.ambGain);bgm.ambGain.connect(bgm.master);
+  noise.start();
+}
+function bgmTargetGain(){
+  if(!settings.bgm)return 0;
+  return (settings.bgmVolume/100)*0.85*(bgm.ducked?0.35:1);
+}
+function applyBgmGain(){
+  if(!audioCtx||!bgm.master)return;
+  bgm.master.gain.setTargetAtTime(bgmTargetGain(),audioCtx.currentTime,0.18);
+}
+function applyBgmAmbience(){
+  if(!audioCtx||!bgm.ambGain)return;
+  var mood=BGM_MOODS[bgm.mood]||BGM_MOODS.title;
+  bgm.ambGain.gain.setTargetAtTime(mood.amb*0.045,audioCtx.currentTime,0.6);
+}
+function maybeStartBgm(){
+  if(bgm.playing||!settings.bgm||!audioCtx||document.hidden)return;
+  bgm.playing=true;bgm.step=0;bgm.nextTime=audioCtx.currentTime+0.06;
+  applyBgmGain();applyBgmAmbience();
+  bgm.timer=setInterval(bgmScheduler,90);bgmScheduler();
+}
+function stopBgm(){
+  bgm.playing=false;
+  if(bgm.timer){clearInterval(bgm.timer);bgm.timer=null}
+  if(audioCtx&&bgm.master)bgm.master.gain.setTargetAtTime(0,audioCtx.currentTime,0.12);
+}
+function updateBgmMood(){
+  var next=bgm.urgent?"urgent":bgm.baseMood;
+  if(next===bgm.mood)return;
+  bgm.mood=next;applyBgmAmbience();
+}
+function setBgmMood(name){
+  if(!BGM_MOODS[name])name="title";
+  bgm.baseMood=name;bgm.urgent=false;updateBgmMood();
+}
+function setBgmUrgent(on){
+  if(bgm.urgent===!!on)return;
+  bgm.urgent=!!on;updateBgmMood();
+}
+function duckBgm(on){
+  if(bgm.ducked===!!on)return;
+  bgm.ducked=!!on;applyBgmGain();
+}
+function bgmNote(midi,time,dur,type,vol,attack){
+  var ctx=audioCtx,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);
+  g.gain.setValueAtTime(0.0001,time);
+  g.gain.exponentialRampToValueAtTime(vol,time+(attack||0.02));
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  o.connect(g);g.connect(bgm.master);g.connect(bgm.delaySend);
+  o.start(time);o.stop(time+dur+0.05);
+}
+function bgmHat(time){
+  var ctx=audioCtx,src=ctx.createBufferSource();src.buffer=bgm.noiseBuf;
+  var hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=5500;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.014,time);
+  g.gain.exponentialRampToValueAtTime(0.0001,time+0.05);
+  src.connect(hp);hp.connect(g);g.connect(bgm.master);
+  src.start(time,Math.random());src.stop(time+0.07);
+}
+function bgmScheduleStep(step,time){
+  var mood=BGM_MOODS[bgm.mood]||BGM_MOODS.title;
+  var stepDur=60/mood.tempo/2;
+  var chordIdx=Math.floor(step/16)%4,chord=mood.chords[chordIdx],inBar=step%16;
+  var t=time+(mood.swing&&step%2===1?stepDur*0.18:0);
+  if(inBar===0)chord.forEach(function(n){bgmNote(n-12,t,stepDur*16+0.4,"sine",0.03,0.9)});
+  if(mood.pulse){
+    if(step%2===0)bgmNote(mood.bass[chordIdx],t,stepDur*1.4,"triangle",0.11,0.01);
+  }else if(inBar===0||inBar===6||inBar===8||inBar===14){
+    bgmNote(mood.bass[chordIdx]+(inBar===14?7:0),t,stepDur*2.4,"triangle",0.1,0.015);
+  }
+  if(mood.arp){
+    var arpIdx=[0,1,2,3,2,1,2,3][step%8];
+    bgmNote(chord[arpIdx]+12,t,stepDur*0.95,mood.lead,mood.lead==="square"?0.016:0.032,0.01);
+  }else if(mood.melody){
+    var v=mood.melody[step%32];
+    if(v>=0)bgmNote(chord[v%4]+12+Math.floor(v/4)*12,t,stepDur*2.6,mood.lead,0.058,0.03);
+  }
+  if(mood.hat&&step%4===2)bgmHat(t);
+}
+function bgmScheduler(){
+  if(!bgm.playing||!audioCtx)return;
+  var mood=BGM_MOODS[bgm.mood]||BGM_MOODS.title,stepDur=60/mood.tempo/2;
+  while(bgm.nextTime<audioCtx.currentTime+0.28){
+    bgmScheduleStep(bgm.step,bgm.nextTime);
+    bgm.nextTime+=stepDur;bgm.step=(bgm.step+1)%64;
+    mood=BGM_MOODS[bgm.mood]||BGM_MOODS.title;stepDur=60/mood.tempo/2;
+  }
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)stopBgm();
+  else if(audioCtx)maybeStartBgm();
+});
+
+/* ================= SVG art ================= */
+function detectiveSVG(){return '<svg viewBox="0 0 100 112" aria-hidden="true">'
+ +'<ellipse cx="50" cy="106" rx="30" ry="5" fill="rgba(0,0,0,.35)"/>'
+ +'<path d="M22 108c2-22 12-32 28-32s26 10 28 32z" fill="#33415c"/>'
+ +'<path d="M42 78l8 14 8-14-8-4z" fill="#ece4d0"/><path d="M47 80h6l-3 16z" fill="#4c8dff"/>'
+ +'<circle cx="50" cy="52" r="21" fill="#e8c39a"/>'
+ +'<path d="M18 44c10-5 54-5 64 0 2 1 1 5-2 5H20c-3 0-4-4-2-5z" fill="#22304a"/>'
+ +'<path d="M30 44c1-16 8-24 20-24s19 8 20 24z" fill="#2b3a57"/><rect x="30" y="38" width="40" height="6" fill="#4c8dff"/>'
+ +'<circle cx="42" cy="54" r="2.4" fill="#22304a"/><circle cx="58" cy="54" r="2.4" fill="#22304a"/>'
+ +'<path d="M43 65c4 3 10 3 14 0" stroke="#9a6b45" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="72" cy="88" r="11" fill="none" stroke="#e0a63c" stroke-width="4"/>'
+ +'<line x1="80" y1="96" x2="90" y2="106" stroke="#e0a63c" stroke-width="5" stroke-linecap="round"/></svg>'}
+function assistantSVG(){return '<svg viewBox="0 0 100 112" aria-hidden="true">'
+ +'<ellipse cx="50" cy="106" rx="28" ry="5" fill="rgba(0,0,0,.35)"/>'
+ +'<path d="M24 108c2-20 11-30 26-30s24 10 26 30z" fill="#7a4a3a"/>'
+ +'<path d="M41 80l9 12 9-12-9-4z" fill="#ece4d0"/>'
+ +'<circle cx="50" cy="54" r="20" fill="#f0cda6"/>'
+ +'<path d="M28 56c-3-24 8-38 22-38s25 14 22 38c-1 8-6 12-9 10 3-14 1-26-4-32-8 5-18 6-24 2-3 8-2 20 2 30-3 2-8-2-9-10z" fill="#3a2c26"/>'
+ +'<circle cx="42" cy="56" r="2.4" fill="#22304a"/><circle cx="58" cy="56" r="2.4" fill="#22304a"/>'
+ +'<circle cx="35" cy="64" r="4" fill="rgba(229,120,110,.4)"/><circle cx="65" cy="64" r="4" fill="rgba(229,120,110,.4)"/>'
+ +'<path d="M44 66c4 3 8 3 12 0" stroke="#9a6b45" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+ +'<rect x="64" y="80" width="24" height="30" rx="3" fill="#ece4d0" transform="rotate(8 76 95)"/>'
+ +'<line x1="69" y1="89" x2="84" y2="91" stroke="#b3a67f" stroke-width="2.4"/><line x1="69" y1="96" x2="84" y2="98" stroke="#b3a67f" stroke-width="2.4"/></svg>'}
+/* 대화 무대용 캐릭터: 머리·눈·입·팔이 따로 움직인다 */
+function detectiveTalkSVG(){return '<svg viewBox="0 0 160 196" aria-hidden="true">'
+ +'<ellipse cx="80" cy="188" rx="44" ry="6" fill="rgba(0,0,0,.4)"/>'
+ +'<rect x="60" y="146" width="15" height="36" rx="5" fill="#26324a"/><rect x="85" y="146" width="15" height="36" rx="5" fill="#26324a"/>'
+ +'<ellipse cx="65" cy="185" rx="13" ry="5" fill="#141c2c"/><ellipse cx="95" cy="185" rx="13" ry="5" fill="#141c2c"/>'
+ +'<path d="M54 104L38 138" stroke="#2b3a57" stroke-width="16" stroke-linecap="round"/>'
+ +'<circle cx="37" cy="141" r="7.5" fill="#e8c39a"/>'
+ +'<path d="M47 156L53 99Q80 87 107 99L113 156Q80 164 47 156Z" fill="#33415c"/>'
+ +'<path d="M68 93L80 112L92 93L80 88Z" fill="#ece4d0"/><path d="M76.5 96h7L80 122Z" fill="#4c8dff"/>'
+ +'<rect x="52" y="140" width="56" height="5" fill="#22304a"/><rect x="94" y="118" width="10" height="7" fill="#e0a63c"/>'
+ +'<g class="arm-gesture"><path d="M106 104L128 124" stroke="#2b3a57" stroke-width="16" stroke-linecap="round"/>'
+ +'<circle cx="130" cy="126" r="7.5" fill="#e8c39a"/>'
+ +'<line x1="131" y1="124" x2="136" y2="116" stroke="#e0a63c" stroke-width="6" stroke-linecap="round"/>'
+ +'<circle cx="141" cy="103" r="15" fill="rgba(76,141,255,.14)" stroke="#e0a63c" stroke-width="5"/>'
+ +'<path d="M133 96a10 10 0 016-6" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="3" stroke-linecap="round"/></g>'
+ +'<g class="part-head"><rect x="72" y="78" width="16" height="14" rx="5" fill="#dfae7e"/>'
+ +'<circle cx="52" cy="60" r="6" fill="#e8c39a"/><circle cx="108" cy="60" r="6" fill="#e8c39a"/>'
+ +'<circle cx="80" cy="58" r="28" fill="#e8c39a"/>'
+ +'<path d="M38 46Q80 36 122 46Q124 53 116 53H44Q36 53 38 46Z" fill="#22304a"/>'
+ +'<path d="M54 44C56 24 66 15 80 15s24 9 26 29Z" fill="#2b3a57"/><rect x="54" y="37" width="52" height="7" fill="#4c8dff"/>'
+ +'<path d="M62 55h13M85 55h13" stroke="#5d4630" stroke-width="3" stroke-linecap="round"/>'
+ +'<g class="eyes"><ellipse cx="68.5" cy="63" rx="5.6" ry="6.2" fill="#fff"/><ellipse cx="91.5" cy="63" rx="5.6" ry="6.2" fill="#fff"/>'
+ +'<g class="pupils"><circle cx="68.5" cy="63.5" r="2.7" fill="#22304a"/><circle cx="91.5" cy="63.5" r="2.7" fill="#22304a"/></g></g>'
+ +'<path d="M80 66l-2.5 6h5" fill="none" stroke="#c08b5c" stroke-width="2.2" stroke-linecap="round"/>'
+ +'<ellipse class="mouth" cx="80" cy="79" rx="6.2" ry="4.6" fill="#7c4436"/></g></svg>'}
+function assistantTalkSVG(){return '<svg viewBox="0 0 160 196" aria-hidden="true">'
+ +'<ellipse cx="80" cy="188" rx="42" ry="6" fill="rgba(0,0,0,.4)"/>'
+ +'<rect x="61" y="146" width="14" height="36" rx="5" fill="#3c465c"/><rect x="85" y="146" width="14" height="36" rx="5" fill="#3c465c"/>'
+ +'<ellipse cx="66" cy="185" rx="12" ry="5" fill="#241a12"/><ellipse cx="94" cy="185" rx="12" ry="5" fill="#241a12"/>'
+ +'<path d="M106 104L122 138" stroke="#6d4132" stroke-width="15" stroke-linecap="round"/>'
+ +'<circle cx="123" cy="141" r="7" fill="#f0cda6"/>'
+ +'<path d="M48 156L54 100Q80 89 106 100L112 156Q80 164 48 156Z" fill="#7a4a3a"/>'
+ +'<path d="M67 94L80 110L93 94L80 89Z" fill="#ece4d0"/><circle cx="80" cy="116" r="4" fill="#4c8dff"/>'
+ +'<rect x="53" y="141" width="54" height="5" fill="#5d382b"/>'
+ +'<g class="arm-gesture"><path d="M54 104L35 125" stroke="#6d4132" stroke-width="15" stroke-linecap="round"/>'
+ +'<g transform="rotate(-9 23 124)"><rect x="8" y="103" width="31" height="42" rx="3" fill="#ece4d0"/>'
+ +'<rect x="8" y="103" width="7" height="42" fill="#4c8dff"/>'
+ +'<path d="M20 114h14M20 122h14M20 130h10" stroke="#b3a67f" stroke-width="2.6" stroke-linecap="round"/></g>'
+ +'<circle cx="35" cy="127" r="7" fill="#f0cda6"/></g>'
+ +'<g class="part-head"><path d="M47 98C38 52 50 22 80 22s42 30 33 76l-13 3c6-26 4-48-6-60-11 8-29 9-38 1-6 13-4 35 4 59Z" fill="#3a2c26"/>'
+ +'<rect x="72" y="78" width="16" height="14" rx="5" fill="#e4b98d"/>'
+ +'<circle cx="80" cy="59" r="26" fill="#f0cda6"/>'
+ +'<path d="M54 56c-1-20 10-31 26-31s27 11 26 31c-7-13-15-19-26-19s-19 6-26 19Z" fill="#3a2c26"/>'
+ +'<circle cx="101" cy="40" r="4.5" fill="#4c8dff"/><circle cx="53" cy="70" r="3" fill="#e0a63c"/><circle cx="107" cy="70" r="3" fill="#e0a63c"/>'
+ +'<path d="M62 56h12M86 56h12" stroke="#5d4630" stroke-width="2.8" stroke-linecap="round"/>'
+ +'<g class="eyes"><ellipse cx="68.5" cy="63" rx="5.4" ry="6" fill="#fff"/><ellipse cx="91.5" cy="63" rx="5.4" ry="6" fill="#fff"/>'
+ +'<g class="pupils"><circle cx="68.5" cy="63.5" r="2.6" fill="#22304a"/><circle cx="91.5" cy="63.5" r="2.6" fill="#22304a"/></g></g>'
+ +'<circle cx="61" cy="72" r="4.6" fill="rgba(229,120,110,.38)"/><circle cx="99" cy="72" r="4.6" fill="rgba(229,120,110,.38)"/>'
+ +'<path d="M80 66l-2.2 5.5h4.4" fill="none" stroke="#c08b5c" stroke-width="2.1" stroke-linecap="round"/>'
+ +'<ellipse class="mouth" cx="80" cy="79" rx="5.8" ry="4.4" fill="#8a4a3a"/></g></svg>'}
+function talkBackdropSVG(){return '<svg class="talk-backdrop" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+ +'<rect width="800" height="420" fill="#131b29"/><rect y="332" width="800" height="88" fill="#0d1420"/>'
+ +'<g fill="#182439" stroke="#2b3850" stroke-width="2">'
+ +'<rect x="36" y="52" width="150" height="96" rx="6"/><rect x="614" y="52" width="150" height="96" rx="6"/>'
+ +'<rect x="322" y="34" width="156" height="66" rx="6"/></g>'
+ +'<polyline points="52,124 82,96 106,110 134,78 170,92" fill="none" stroke="#4c8dff" stroke-width="3" opacity=".65"/>'
+ +'<g fill="#31435f"><rect x="632" y="74" width="104" height="9"/><rect x="632" y="94" width="76" height="9"/><rect x="632" y="114" width="92" height="9"/>'
+ +'<rect x="340" y="52" width="120" height="8"/><rect x="340" y="70" width="84" height="8"/></g>'
+ +'<circle cx="111" cy="172" r="4" fill="#3fb97c"/><circle cx="689" cy="172" r="4" fill="#e0a63c"/>'
+ +'<path d="M0 332h800" stroke="#2b3850" stroke-width="2"/></svg>'}
+function iconSVG(name){
+  var p={
+    heart:'<path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1,0)"/>',
+    clock:'<circle cx="12" cy="12" r="9" fill="none" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke-width="2" stroke-linecap="round"/>',
+    star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>',
+    book:'<path d="M5 4h13a1 1 0 011 1v15H6a1 1 0 01-1-1z" fill="none" stroke-width="2"/><path d="M5 17a1 1 0 011-1h13" fill="none" stroke-width="2"/><path d="M9 8h6" stroke-width="2" stroke-linecap="round"/>',
+    gear:'<circle cx="12" cy="12" r="3.2" fill="none" stroke-width="2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" stroke-width="2" stroke-linecap="round"/>',
+    key:'<circle cx="8" cy="14" r="4.5" fill="none" stroke-width="2.2"/><path d="M11.5 10.5L20 2M16 6l3 3M13.5 8.5l2.5 2.5" stroke-width="2.2" stroke-linecap="round"/>',
+    mail:'<rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke-width="2"/>',
+    foot:'<ellipse cx="9" cy="8" rx="4" ry="6"/><ellipse cx="15" cy="17" rx="4.4" ry="3.4"/>',
+    wifi:'<path d="M3 10a13 13 0 0118 0M6.5 13.5a8 8 0 0111 0M9.8 17a3.6 3.6 0 014.4 0" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="20" r="1.6"/>',
+    bell:'<path d="M6 16v-5a6 6 0 0112 0v5l1.6 3.4H4.4z"/><circle cx="12" cy="21.4" r="1.7"/>',
+    doc:'<path d="M7 3h7l4 4v14H7z" fill="none" stroke-width="2"/><path d="M14 3v4h4M10 12h5M10 16h5" stroke-width="2" stroke-linecap="round"/>',
+    shield:'<path d="M12 3l7 2.6v6c0 4.6-3 7.8-7 9.4C8 19.4 5 16.2 5 11.6v-6z" fill="none" stroke-width="2"/><path d="M9 11.6l2.2 2.2L15.4 9.6" fill="none" stroke-width="2" stroke-linecap="round"/>',
+    lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2" fill="none" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke-width="2"/><circle cx="12" cy="15.2" r="1.7"/>',
+    eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="3"/>'
+  };
+  return '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" aria-hidden="true">'+(p[name]||p.doc)+'</svg>';
+}
+function badgeSVG(icon,unlocked){
+  var c=unlocked?"#e0a63c":"#71839e";
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="26" r="19" fill="none" stroke="'+c+'" stroke-width="3"/>'
+   +'<circle cx="32" cy="26" r="14.5" fill="none" stroke="'+c+'" stroke-width="1.2" stroke-dasharray="3 3"/>'
+   +'<g transform="translate(20,14)" color="'+c+'">'+iconSVG(icon).replace('<svg ','<svg width="24" height="24" ')+'</g>'
+   +'<path d="M23 42l-4 16 13-7 13 7-4-16" fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round"/></svg>';
+}
+function sceneSVG(kind,h){
+  h=h||210;
+  var sky={rain:"#16233a",dawn:"#2a2438",server:"#12261f",cafe:"#2b2118",storm:"#1d1830",random:"#182238"}[kind]||"#182238";
+  var s='<svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="사건 현장 그림">';
+  s+='<rect width="800" height="260" fill="'+sky+'"/>';
+  if(kind==="rain"){
+    s+='<circle cx="672" cy="52" r="30" fill="#e8e2d0" opacity=".9"/><circle cx="660" cy="46" r="26" fill="'+sky+'"/>';
+    for(var i=0;i<7;i++){var x=40+i*104;s+='<rect x="'+x+'" y="'+(70+(i%3)*22)+'" width="76" height="190" fill="#0d1626"/>';
+      for(var w=0;w<6;w++){if((i+w)%3!==0)s+='<rect x="'+(x+12+(w%2)*34)+'" y="'+(92+Math.floor(w/2)*38+(i%3)*22)+'" width="18" height="22" fill="'+((i+w)%4===0?"#e0a63c":"#31435f")+'" opacity=".9"/>'}}
+    s+='<rect x="352" y="150" width="96" height="110" fill="#0a1220"/><rect x="388" y="176" width="42" height="84" fill="#e0a63c" opacity=".92"/>';
+    s+='<g stroke="#7fa8e0" stroke-width="2" opacity=".55" stroke-linecap="round">';
+    for(var r=0;r<26;r++){var rx=(r*61)%800,ry=(r*37)%190;s+='<line x1="'+rx+'" y1="'+ry+'" x2="'+(rx-7)+'" y2="'+(ry+22)+'"><animate attributeName="y1" values="'+ry+';'+(ry+46)+'" dur="'+(0.7+(r%5)*0.13)+'s" repeatCount="indefinite"/><animate attributeName="y2" values="'+(ry+22)+';'+(ry+68)+'" dur="'+(0.7+(r%5)*0.13)+'s" repeatCount="indefinite"/></line>'}
+    s+='</g>';
+  }else if(kind==="dawn"){
+    s+='<circle cx="640" cy="196" r="58" fill="#e8a45c" opacity=".85"/><rect y="200" width="800" height="60" fill="#171126"/>';
+    for(var i2=0;i2<6;i2++){s+='<rect x="'+(30+i2*128)+'" y="'+(96+(i2%2)*30)+'" width="88" height="130" fill="#1d1830"/>'}
+    s+='<rect x="338" y="34" width="124" height="216" rx="18" fill="#0d1220" stroke="#4c5a75" stroke-width="3"/>';
+    s+='<rect x="352" y="58" width="96" height="150" rx="6" fill="#ece4d0"/>';
+    s+='<rect x="362" y="74" width="76" height="34" rx="8" fill="#fff"/><rect x="370" y="83" width="52" height="6" fill="#9aa7ba"/><rect x="370" y="94" width="64" height="6" fill="#c3ccd9"/>';
+    s+='<rect x="362" y="120" width="76" height="26" rx="6" fill="#4c8dff"/><rect x="378" y="130" width="44" height="6" fill="#fff"/>';
+    s+='<path d="M400 158l14 20h-28z" fill="#e5534b"/><rect x="398" y="164" width="4" height="7" fill="#fff"/>';
+    s+='<circle cx="400" cy="228" r="7" fill="none" stroke="#4c5a75" stroke-width="3"/>';
+  }else if(kind==="server"){
+    s+='<rect y="216" width="800" height="44" fill="#0a1712"/>';
+    for(var i3=0;i3<5;i3++){var sx=70+i3*138;s+='<rect x="'+sx+'" y="34" width="104" height="190" rx="6" fill="#0e2019" stroke="#274435" stroke-width="2"/>';
+      for(var u=0;u<6;u++){s+='<rect x="'+(sx+12)+'" y="'+(50+u*29)+'" width="80" height="20" rx="3" fill="#153024"/>';
+        s+='<circle cx="'+(sx+24)+'" cy="'+(60+u*29)+'" r="4" fill="'+((i3+u)%4===0?"#e0a63c":"#3fb97c")+'"><animate attributeName="opacity" values="1;.25;1" dur="'+(1.1+((i3+u)%4)*0.4)+'s" repeatCount="indefinite"/></circle>';
+        s+='<rect x="'+(sx+38)+'" y="'+(57+u*29)+'" width="42" height="5" fill="#274435"/>'}}
+    s+='<ellipse cx="400" cy="240" rx="70" ry="9" fill="rgba(63,185,124,.18)"/>';
+  }else if(kind==="cafe"){
+    s+='<rect y="204" width="800" height="56" fill="#1c130c"/>';
+    s+='<path d="M90 204V96l150-44 150 44v108z" fill="#241a12"/><path d="M66 100L240 48l174 52-18 16L240 72 84 116z" fill="#4a3421"/>';
+    s+='<rect x="140" y="126" width="88" height="78" fill="#e8b96a" opacity=".9"/><line x1="184" y1="126" x2="184" y2="204" stroke="#4a3421" stroke-width="6"/>';
+    s+='<rect x="262" y="140" width="54" height="64" fill="#17100a"/><circle cx="306" cy="174" r="4" fill="#e0a63c"/>';
+    s+='<g fill="none" stroke="#4c8dff" stroke-width="6" stroke-linecap="round" opacity=".9">'
+      +'<path d="M520 150a90 90 0 01150 0"><animate attributeName="opacity" values=".25;1;.25" dur="2.4s" repeatCount="indefinite"/></path>'
+      +'<path d="M552 176a56 56 0 0186 0"><animate attributeName="opacity" values=".25;1;.25" dur="2.4s" begin=".4s" repeatCount="indefinite"/></path>'
+      +'<path d="M580 198a28 28 0 0130 0"><animate attributeName="opacity" values=".25;1;.25" dur="2.4s" begin=".8s" repeatCount="indefinite"/></path></g>';
+    s+='<circle cx="595" cy="218" r="8" fill="#4c8dff"/>';
+    s+='<g fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M660 84a64 64 0 0192 0"/><path d="M684 106a36 36 0 0144 0"/></g><circle cx="706" cy="122" r="6" fill="#e5534b"/>';
+  }else{ /* storm / random */
+    s+='<g fill="#241d42"><ellipse cx="180" cy="66" rx="150" ry="44"/><ellipse cx="430" cy="46" rx="180" ry="52"/><ellipse cx="660" cy="72" rx="150" ry="42"/></g>';
+    s+='<path d="M408 78l-34 74h28l-20 62 62-84h-30l24-52z" fill="#e0a63c"><animate attributeName="opacity" values="1;.35;1;.6;1" dur="2.8s" repeatCount="indefinite"/></path>';
+    for(var i4=0;i4<8;i4++){var bx=26+i4*96;s+='<rect x="'+bx+'" y="'+(150+(i4%3)*18)+'" width="70" height="110" fill="#120e24"/>';
+      for(var w2=0;w2<4;w2++){s+='<rect x="'+(bx+12+(w2%2)*30)+'" y="'+(168+Math.floor(w2/2)*34+(i4%3)*18)+'" width="16" height="18" fill="'+((i4+w2)%3===0?"#e5534b":"#3a3160")+'"><animate attributeName="opacity" values="1;.3;1" dur="'+(0.9+(i4+w2)%4*0.35)+'s" repeatCount="indefinite"/></rect>'}}
+  }
+  return s+'</svg>';
+}
+
+/* ================= game data ================= */
+/* 난이도마다 문제 내용이 다르다. 쉬움에서 본 단서·경보·순서·보고서는
+   보통과 어려움에 다시 나오지 않고, 보통에서 본 것도 어려움에 나오지 않는다. */
+var DIFF={
+  easy:{label:"쉬움",time:480,mult:1,wrong:15,hint:10,logs:6,triage:5,zone:26,speed:55,distract:2,desc:"시간 8분 · 기초 단서로 풀어요. 차단 구간이 넓고 경보가 또렷해요. 처음이라면 여기서 시작해요."},
+  normal:{label:"보통",time:360,mult:1.3,wrong:25,hint:25,logs:7,triage:6,zone:18,speed:78,distract:3,desc:"시간 6분 · 쉬움과 다른 단서와 대응 순서로 풀어요. 맥락을 같이 봐야 하는 경보가 나와요."},
+  hard:{label:"어려움",time:270,mult:1.7,wrong:40,hint:50,logs:8,triage:8,zone:12,speed:88,distract:4,desc:"시간 4분 30초 · 앞 난이도와 겹치지 않는 심화 단서예요. 함정이 많고 차단 속도가 빨라지는 대신 점수가 1.7배예요."}
+};
+var PUZZLE_META={
+  logs:{name:"로그 속 침입자 찾기",clueIcon:"eye"},
+  triage:{name:"SOC 야간 근무",clueIcon:"bell"},
+  timing:{name:"패킷 차단 타이밍",clueIcon:"shield"},
+  order:{name:"인시던트 대응 순서",clueIcon:"doc"},
+  rule:{name:"탐지 룰 깨기",clueIcon:"eye"},
+  password:{name:"비밀번호 버티기",clueIcon:"lock"}
+};
+var SCENARIOS=[
+{
+ id:"open-door",no:"사건 파일 01",title:"열린 문은 조용하다",scene:"rain",
+ sub:"비 오는 밤, 아무도 없는 사무실에서 관리자 계정이 움직였다. 문은 잠겨 있었는데, 누가 들어온 걸까?",
+ place:"야간 사무실 · 관제실",timeLabel:"새벽 2시 13분",
+ badge:"비 오는 밤의 열쇠",badgeIcon:"key",
+ brief:"출입 기록은 깨끗한데 관리자 세션만 새벽에 살아 움직였다. 세션은 로그인한 상태를 이어 주는 출입증 같은 것이다.",
+ intro:[
+  {who:"narrator",text:"비 오는 새벽 2시. 사무실 문은 잠겨 있고, 출입 기록에도 아무도 없다."},
+  {who:"assistant",text:"탐정님, 그런데 관리자 계정이 지금도 일하고 있어요. 사람은 없는데 말이에요."},
+  {who:"detective",text:"문으로 들어온 게 아니야. 로그인한 상태를 이어 주는 출입증, 세션을 훔쳐 쓴 거지."},
+  {who:"assistant",text:"세션을 훔치면 비밀번호를 몰라도 본인인 척할 수 있겠네요. 단서를 모아 보고서까지 완성해요!"}
+ ],
+ logPrompt:"새벽 로그 중에서 <b>평소와 다른 한 줄</b>을 눌러요. 시간, 장소, 계정을 같이 봐요.",
+ logBad:"admin 세션이 평소와 다른 해외 IP에서 재사용됨 · 기기 정보 없음",
+ logGood:["백업 작업 완료 · 파일 {n}개 복사","직원 {user} 로그인 · 사내망 · 평소 기기","프린터 상태 확인 · 응답 정상","백신 업데이트 완료 · 버전 {n}","서버 시간 동기화 완료","직원 {user} 로그아웃 · 사내망","디스크 사용률 {n}% · 정상 범위","메일 서버 큐 확인 · 대기 {n}건","출입문 잠금 확인 · 이상 없음"],
+ logHint:"사람이 없는 시간에, 평소와 다른 장소에서, 강한 계정이 움직인 줄을 찾아봐요.",
+ timingLabel:"훔친 세션으로 들어오는 패킷이 몰려온다. 차단막을 정확한 힘으로 올려 막아요.",
+ orderTitle:"이상한 세션을 발견했어요. 어떤 순서로 대응할까요?",
+ orderSteps:["이상한 세션인지 기록으로 확인한다","해당 계정을 잠시 잠근다","살아 있는 세션을 모두 종료한다","비밀번호를 바꾸고 다시 로그인시킨다","기록을 보관하고 원인을 조사한다"],
+ orderHint:"먼저 확인하고, 더 못 들어오게 막고, 그다음 출입증을 회수하는 순서예요.",
+ account:"관리자 계정",ruleLabel:"새벽 접속 횟수",
+ reportParts:["범인은 훔친 ",null,"으로 들어와 ",null,"을 노렸다. 그래서 ",null,"와 ",null,"이 먼저다."],
+ reportAnswers:["세션","관리자 계정","세션 종료","비밀번호 변경"],
+ reportDistract:["택배 문자","공용 와이파이","백업 파일","프린터"],
+ clueNames:{logs:["해외에서 온 출입증","새벽에 재사용된 관리자 세션. 비밀번호가 아니라 세션이 도둑맞았다."],
+  triage:["야간 경보 분류표","정상 경보와 진짜 이상 신호를 가려낸 기록."],
+  timing:["차단막의 흔적","훔친 세션 패킷을 막아 세운 차단 지점."],
+  order:["대응 순서 메모","확인, 잠금, 종료, 변경, 보관. 순서가 피해를 줄인다."],
+  rule:["새벽 접속 기준선","평소와 다른 접속을 잡아내는 탐지 기준."],
+  password:["새 자물쇠","길고 다르게 만든 새 비밀번호."]},
+ outro:[
+  {who:"assistant",text:"문이 잠겨 있어도 세션이 열려 있으면 들어올 수 있네요."},
+  {who:"detective",text:"그래서 이상하면 비밀번호만 바꾸지 말고, 살아 있는 세션부터 끊어야 해."},
+  {who:"narrator",text:"빗소리가 잦아든다. 열린 문은, 이제 조용히 닫혔다."}
+ ],
+ lesson:"<b>오늘의 한 줄</b> · 계정이 이상하면 비밀번호 변경과 함께 살아 있는 세션을 모두 종료해요. 세션은 로그인 상태를 이어 주는 출입증이라, 훔치면 본인인 척할 수 있어요."
+},
+{
+ id:"parcel",no:"사건 파일 02",title:"택배 문자 한 통",scene:"dawn",
+ sub:"'배송이 지연되고 있습니다' 문자 한 통. 링크를 누른 뒤부터 휴대폰이 혼자 움직이기 시작했다.",
+ place:"출근길 지하철 · 휴대폰",timeLabel:"아침 8시 42분",
+ badge:"가짜 택배 송장",badgeIcon:"mail",
+ brief:"택배를 사칭한 문자로 링크를 누르게 만드는 수법을 스미싱이라고 한다. 진짜 택배사는 문자 링크로 앱 설치를 시키지 않는다.",
+ intro:[
+  {who:"narrator",text:"아침 8시 42분. 주문한 적 없는 택배 문자가 도착했다."},
+  {who:"assistant",text:"'배송 지연, 주소 확인'이라는데요? 링크를 눌렀더니 앱이 하나 깔렸어요."},
+  {who:"detective",text:"그게 스미싱이야. 택배인 척 문자를 보내 링크를 누르게 만드는 수법이지."},
+  {who:"assistant",text:"그럼 지금부터 그 앱이 뭘 하는지, 단서로 하나씩 밝혀요!"}
+ ],
+ logPrompt:"휴대폰 기록에서 <b>문자 링크를 누른 뒤 생긴 이상한 한 줄</b>을 눌러요.",
+ logBad:"문자 링크 접속 직후 알 수 없는 앱 설치 · 접근성 권한 요청",
+ logGood:["택배 앱 실행 · 배송 조회 {n}건","지도 앱 위치 확인 · 출근 경로","음악 앱 재생 · 이어폰 연결","사진 백업 완료 · {n}장","은행 앱 로그인 · 지문 인증","날씨 앱 새로고침 완료","메신저 알림 {n}건 수신","화면 밝기 자동 조절","앱 업데이트 확인 · 최신 상태"],
+ logHint:"링크를 누른 직후에, 출처를 모르는 앱이 깔린 줄이 수상해요.",
+ timingLabel:"악성 앱이 정보를 밖으로 보내려 한다. 전송 패킷을 차단막으로 막아요.",
+ orderTitle:"스미싱 링크를 눌렀어요. 어떤 순서로 대응할까요?",
+ orderSteps:["문자와 화면을 캡처해 둔다","링크와 앱의 통신을 끊는다","설치된 악성 앱을 삭제한다","주요 계정 비밀번호를 바꾼다","은행과 통신사에 피해 여부를 확인한다"],
+ orderHint:"증거를 남기고, 통신을 끊고, 앱을 지운 뒤 계정을 지키는 순서예요.",
+ account:"은행 앱 계정",ruleLabel:"휴대폰 외부 전송량",
+ reportParts:["가짜 ",null,"의 ",null,"를 누르면 ",null,"이 깔린다. 그래서 ",null,"와 비밀번호 변경이 먼저다."],
+ reportAnswers:["택배 문자","링크","악성 앱","앱 삭제"],
+ reportDistract:["세션","서버실","백업 파일","출입 기록"],
+ clueNames:{logs:["링크 뒤의 설치 기록","문자 링크 직후 출처 모를 앱이 설치됐다."],
+  triage:["아침 경보 분류표","정상 알림 속 진짜 위험 신호를 골라낸 기록."],
+  timing:["끊어 낸 전송선","정보가 빠져나가기 전에 막은 지점."],
+  order:["스미싱 대응 메모","캡처, 차단, 삭제, 변경, 확인의 순서."],
+  rule:["전송량 기준선","평소보다 많은 외부 전송을 잡는 기준."],
+  password:["새 자물쇠","은행 앱에 새로 건 길고 다른 비밀번호."]},
+ outro:[
+  {who:"assistant",text:"택배 문자는 공식 앱에서 직접 확인하는 게 안전하겠네요."},
+  {who:"detective",text:"맞아. 급하게 만들수록 일단 멈추는 게 첫 번째 대응이야."},
+  {who:"narrator",text:"지하철 문이 열린다. 가짜 택배는, 배송되지 않았다."}
+ ],
+ lesson:"<b>오늘의 한 줄</b> · 택배·은행 문자의 링크는 누르지 말고 공식 앱에서 직접 확인해요. 눌렀다면 캡처, 통신 차단, 앱 삭제, 비밀번호 변경 순서로 대응해요."
+},
+{
+ id:"server-room",no:"사건 파일 03",title:"서버실의 발자국",scene:"server",
+ sub:"퇴사한 지 석 달 된 계정이 새벽마다 데이터베이스를 들여다보고 있다. 발자국은 지워지지 않았다.",
+ place:"서버실 · 데이터베이스",timeLabel:"새벽 3시 7분",
+ badge:"지워지지 않은 발자국",badgeIcon:"foot",
+ brief:"사람이 떠나도 계정과 권한이 남아 있으면 그 문은 계속 열려 있다. 권한은 계정이 할 수 있는 일의 범위다.",
+ intro:[
+  {who:"narrator",text:"새벽 3시 7분. 서버실 불빛 사이로 조용한 조회 기록이 지나간다."},
+  {who:"assistant",text:"탐정님, 이 계정 석 달 전에 퇴사한 분 거예요. 아직 살아 있어요."},
+  {who:"detective",text:"사람은 떠났는데 권한이 남았군. 권한은 계정이 할 수 있는 일의 범위야."},
+  {who:"assistant",text:"남은 계정부터 확인하고, 어디까지 봤는지 단서로 따라가요!"}
+ ],
+ logPrompt:"서버 로그에서 <b>남아 있으면 안 되는 계정의 한 줄</b>을 눌러요.",
+ logBad:"퇴사자 계정으로 고객 DB {n}건 조회 · 새벽 시간대",
+ logGood:["백업 서버 동기화 완료","관리자 {user} 점검 로그인 · 승인됨","DB 인덱스 재구성 완료","온도 센서 {n}도 · 정상","정기 패치 적용 완료","모니터링 수집 정상 · {n}개 지표","스토리지 사용률 {n}%","배치 작업 완료 · 오류 없음","출입 카드 기록 · 경비 순찰"],
+ logHint:"이미 떠난 사람의 계정이, 사람이 없는 시간에 중요한 자료를 본 줄이에요.",
+ timingLabel:"조회 결과가 밖으로 나가려 한다. 전송 패킷을 차단막으로 막아요.",
+ orderTitle:"퇴사자 계정이 살아 있어요. 어떤 순서로 대응할까요?",
+ orderSteps:["계정을 즉시 비활성화한다","언제 무엇을 봤는지 기록을 확인한다","남은 권한을 모두 회수한다","영향 범위를 확인해 보고한다","퇴사 절차에 계정 정리를 넣는다"],
+ orderHint:"먼저 문을 닫고, 그다음 발자국을 확인하는 순서예요.",
+ account:"데이터베이스 계정",ruleLabel:"새벽 DB 조회 건수",
+ reportParts:["",null,"이 남아 있어 새벽마다 ",null,"를 볼 수 있었다. 그래서 ",null,"와 ",null,"이 먼저다."],
+ reportAnswers:["퇴사자 계정","고객 DB","계정 비활성화","권한 회수"],
+ reportDistract:["택배 문자","공용 와이파이","세션 종료","프린터"],
+ clueNames:{logs:["퇴사자의 발자국","석 달 전 떠난 계정이 새벽에 고객 DB를 조회했다."],
+  triage:["서버 경보 분류표","정상 점검과 이상 조회를 가려낸 기록."],
+  timing:["막아 낸 조회 결과","밖으로 나가기 전에 차단한 전송 지점."],
+  order:["권한 정리 메모","비활성화, 확인, 회수, 보고, 절차 개선."],
+  rule:["조회 건수 기준선","새벽 대량 조회를 잡아내는 기준."],
+  password:["새 자물쇠","DB 계정에 새로 건 길고 다른 비밀번호."]},
+ outro:[
+  {who:"assistant",text:"계정을 지우는 것도 보안의 일부네요."},
+  {who:"detective",text:"입사할 때 주는 것만큼, 떠날 때 거두는 것도 중요해."},
+  {who:"narrator",text:"서버실 불빛이 고르게 깜빡인다. 발자국은, 이제 기록으로만 남았다."}
+ ],
+ lesson:"<b>오늘의 한 줄</b> · 사람이 떠나면 계정과 권한을 바로 거둬요. 남은 계정은 주인이 없어도 문을 여는 열쇠가 돼요."
+},
+{
+ id:"cafe-wifi",no:"사건 파일 04",title:"카페 와이파이의 그림자",scene:"cafe",
+ sub:"같은 이름의 와이파이가 두 개 뜬다. 하나는 카페 것, 다른 하나는 누가 만든 걸까?",
+ place:"동네 카페 · 공용 와이파이",timeLabel:"오후 4시 18분",
+ badge:"두 개의 와이파이",badgeIcon:"wifi",
+ brief:"공용 와이파이는 같은 공간의 모두가 같은 길을 쓰는 것과 같다. 가짜 와이파이에 붙으면 오가는 내용을 엿볼 수 있다.",
+ intro:[
+  {who:"narrator",text:"오후 4시. 카페 와이파이 목록에 같은 이름이 두 개 떠 있다."},
+  {who:"assistant",text:"탐정님, 신호가 더 센 쪽에 붙었는데 인증서 경고가 떴어요. 그냥 눌렀고요."},
+  {who:"detective",text:"그 그림자가 진짜일 수 있어. 가짜 와이파이에 붙으면 오가는 내용을 엿볼 수 있거든."},
+  {who:"assistant",text:"어느 쪽이 가짜인지, 단서로 하나씩 확인해요!"}
+ ],
+ logPrompt:"접속 기록에서 <b>가짜 와이파이에 붙은 흔적 한 줄</b>을 눌러요.",
+ logBad:"같은 이름의 가짜 AP 접속 · 인증서 경고 무시됨",
+ logGood:["카페 정식 와이파이 접속 · 암호 확인","메일 동기화 완료 · {n}건","음악 스트리밍 재생 중","클라우드 문서 저장 완료","메신저 연결 유지 중","브라우저 탭 {n}개 열림","사진 업로드 완료","날씨 정보 갱신 완료","프린터 검색 · 없음"],
+ logHint:"이름은 같지만 정체가 다르고, 경고를 무시한 줄이 수상해요.",
+ timingLabel:"가짜 와이파이가 로그인 정보를 가로채려 한다. 패킷을 차단막으로 막아요.",
+ orderTitle:"가짜 와이파이에 붙은 것 같아요. 어떤 순서로 대응할까요?",
+ orderSteps:["와이파이 연결을 끊는다","모바일 데이터나 VPN으로 바꾼다","중요 계정 비밀번호를 바꾼다","로그인 기록에 이상이 없는지 본다","카페에 가짜 와이파이를 알린다"],
+ orderHint:"먼저 그 길에서 벗어나고, 그다음 계정을 지키는 순서예요.",
+ account:"메일 계정",ruleLabel:"와이파이 신호 세기 변화",
+ reportParts:["같은 이름의 ",null,"에 붙으면 ",null,"를 엿볼 수 있다. 그래서 ",null,"를 끊고 ",null,"이 먼저다."],
+ reportAnswers:["가짜 와이파이","로그인 정보","연결","비밀번호 변경"],
+ reportDistract:["퇴사자 계정","택배 문자","백업 파일","출입 기록"],
+ clueNames:{logs:["두 개의 이름","같은 이름의 가짜 AP와 무시된 인증서 경고."],
+  triage:["카페 경보 분류표","정상 접속과 가로채기 신호를 가려낸 기록."],
+  timing:["가로채기 차단 지점","로그인 정보가 넘어가기 전에 막은 곳."],
+  order:["와이파이 대응 메모","끊기, 바꾸기, 변경, 확인, 알리기."],
+  rule:["신호 변화 기준선","갑자기 세진 가짜 신호를 잡는 기준."],
+  password:["새 자물쇠","메일 계정에 새로 건 길고 다른 비밀번호."]},
+ outro:[
+  {who:"assistant",text:"신호가 세다고 진짜는 아니네요. 경고는 꼭 읽을게요."},
+  {who:"detective",text:"중요한 일은 데이터나 VPN으로. 그게 카페에서의 규칙이야."},
+  {who:"narrator",text:"커피가 식기 전에, 그림자는 목록에서 사라졌다."}
+ ],
+ lesson:"<b>오늘의 한 줄</b> · 공용 와이파이에서는 인증서 경고를 무시하지 말고, 중요한 일은 모바일 데이터나 VPN으로 해요. VPN은 오가는 내용을 감싸 주는 통로예요."
+},
+{
+ id:"alert-storm",no:"사건 파일 05",title:"새벽 3시의 경보 폭풍",scene:"storm",
+ sub:"경보가 300개 쏟아졌다. 대부분은 오탐, 그 안에 진짜 공격이 하나 숨어 있다. 찾을 수 있을까?",
+ place:"SOC 관제실 · 경보 화면",timeLabel:"새벽 3시 정각",
+ badge:"폭풍 속의 한 줄",badgeIcon:"bell",
+ brief:"오탐은 위험하지 않은데 경보가 울리는 것이다. 오탐이 많으면 진짜 경보를 놓치기 쉽다.",
+ intro:[
+  {who:"narrator",text:"새벽 3시 정각. 관제 화면에 경보가 폭풍처럼 쏟아진다."},
+  {who:"assistant",text:"300개예요, 탐정님. 대부분 오탐 같은데… 전부 무시해도 될까요?"},
+  {who:"detective",text:"오탐은 위험하지 않은데 울리는 경보야. 하지만 폭풍 속에 진짜가 섞여 있을 수 있어."},
+  {who:"assistant",text:"묶고, 나누고, 진짜 한 줄을 찾아내요!"}
+ ],
+ logPrompt:"경보 로그에서 <b>오탐이 아닌 진짜 공격 한 줄</b>을 눌러요.",
+ logBad:"짧은 시간에 비밀번호 {n}회 실패 후 성공 · 해외 IP",
+ logGood:["백업 서버 대량 전송 · 예정된 작업","직원 {user} 비밀번호 1회 오타 후 성공","프린터 상태 경보 · 용지 부족","서버 CPU 사용률 {n}% · 배치 작업 중","백신 검사 완료 · 이상 없음","메일 대량 발송 · 공지 메일","디스크 사용률 {n}% · 임계치 근접","새 기기 등록 · 승인 완료","시간 동기화 오차 경보 · 자동 복구"],
+ logHint:"많이 틀리다가 결국 성공한 줄, 그리고 장소가 평소와 다른 줄이에요.",
+ timingLabel:"진짜 공격 패킷이 오탐 사이에 섞여 온다. 차단막으로 정확히 막아요.",
+ orderTitle:"경보가 폭풍처럼 쏟아져요. 어떤 순서로 대응할까요?",
+ orderSteps:["같은 경보끼리 묶어 개수를 줄인다","진짜 공격으로 보이는 것을 분리한다","탐지 룰 조건을 조정한다","조정된 룰을 테스트한다","배포하고 한동안 지켜본다"],
+ orderHint:"먼저 묶어서 줄이고, 진짜를 분리한 뒤 룰을 고치는 순서예요.",
+ account:"관제 관리자 계정",ruleLabel:"1분당 로그인 실패 횟수",
+ reportParts:["경보 대부분은 ",null,"이었지만, 그 안에 ",null,"이 숨어 있었다. 그래서 ",null,"와 ",null,"이 먼저다."],
+ reportAnswers:["오탐","진짜 공격","경보 묶기","룰 조건 조정"],
+ reportDistract:["택배 문자","가짜 와이파이","퇴사자 계정","프린터"],
+ clueNames:{logs:["폭풍 속의 한 줄","수많은 오탐 사이에서 찾은 진짜 공격 기록."],
+  triage:["경보 분류표","오탐과 진짜를 가려낸 야간 근무 기록."],
+  timing:["정확한 차단 지점","오탐 사이 진짜 패킷만 막아 낸 곳."],
+  order:["폭풍 대응 메모","묶기, 분리, 조정, 테스트, 배포."],
+  rule:["새 탐지 기준선","오탐은 줄이고 진짜는 잡는 기준."],
+  password:["새 자물쇠","관제 계정에 새로 건 길고 다른 비밀번호."]},
+ outro:[
+  {who:"assistant",text:"경보가 많다고 다 위험한 건 아니고, 적다고 안전한 것도 아니네요."},
+  {who:"detective",text:"룰은 만들고 끝이 아니야. 계속 다듬어야 진짜를 놓치지 않아."},
+  {who:"narrator",text:"폭풍이 지나간 화면은 조용하다. 한 줄은, 보고서에 남았다."}
+ ],
+ lesson:"<b>오늘의 한 줄</b> · 탐지 룰은 만들고 끝이 아니라 오탐을 줄이며 계속 다듬어요. 경보를 묶어 보면 진짜 공격이 더 잘 보여요."
+}
+];
+/* 사건별 난이도 전용 내용. 쉬움은 위 SCENARIOS 원본을 쓰고,
+   보통·어려움은 아래 전용 도입·로그·순서·보고서로 통째로 바꾼다.
+   그래서 같은 사건을 다시 열어도 이전 난이도의 문제가 반복되지 않는다. */
+var CASE_TIER={
+"open-door":{
+ normal:{theme:"기기 지문",timeLabel:"새벽 2시 40분",
+  sub:"접속 IP는 사내망 그대로인데 기기 지문만 낯설다. 같은 장소, 다른 기기 — 누구의 세션일까?",
+  brief:"같은 IP라도 기기 지문이 바뀌면 다른 사람일 수 있다. 새 기기 알림과 재인증이 방어선이다.",
+  intro:[
+   {who:"narrator",text:"비 오는 새벽 2시. 접속 IP는 사내망 그대로인데, 기기 정보만 낯설다."},
+   {who:"assistant",text:"이번 기록은 해외 접속이 아니에요. 같은 사내 IP인데 기기 지문만 평소와 달라요."},
+   {who:"detective",text:"장소가 같다고 본인은 아니야. 쓰는 기기가 바뀌면 다시 확인해야 해."},
+   {who:"assistant",text:"기기 지문이 바뀐 지점부터 단서를 모아 봐요!"}],
+  logPrompt:"사내 IP라 겉보기엔 정상이에요. <b>기기 정보가 평소와 다른 한 줄</b>을 눌러요.",
+  logBad:"관리자 세션 유지 중 · 기기 지문이 갑자기 바뀜 · 재인증 없음",
+  logGood:["직원 {user} 로그인 · 평소 기기 · 지문 일치","새 기기 등록 승인 · 본인 확인 완료",
+   "관리자 페이지 열람 · 사내망 · 평소 기기","세션 만료 안내 발송 · 재로그인 필요",
+   "VPN 접속 종료 · 근무 시간 내","기기 보안 검사 통과 · {n}대"],
+  logHint:"장소는 같아도 쓰는 기기가 갑자기 바뀐 줄을 봐요.",
+  timingLabel:"기기 지문이 바뀐 세션이 권한 변경을 시도한다. 차단막으로 막아요.",
+  orderTitle:"기기 지문이 바뀐 세션을 발견했어요. 어떤 순서로 대응할까요?",
+  orderSteps:["기기 변경이 본인인지 확인한다","새 기기 등록을 승인 대기로 돌린다",
+   "의심 세션의 권한을 읽기 전용으로 낮춘다","본인 확인 뒤 다시 로그인시킨다","기기 변경 알림 규칙을 켠다"],
+  orderHint:"본인 확인 전에는 권한부터 낮추고, 확인 뒤에 다시 여는 순서예요.",
+  account:"관리자 페이지 계정",ruleLabel:"기기 지문 변경 횟수",
+  reportParts:["범인은 같은 IP에서 ",null,"만 바꿔 세션을 이어 썼다. 그래서 ",null,"와 ",null,"이 먼저고, ",null,"을 켜 둬야 한다."],
+  reportAnswers:["기기 지문","권한 낮추기","재인증","기기 변경 알림"],
+  lesson:"<b>한 단계 더</b> · IP가 같아도 기기 지문이 바뀌면 세션을 다시 확인해요. 새 기기 알림을 켜 두면 본인이 아닌 변경을 빨리 알아챌 수 있어요.",
+  outro:[{who:"assistant",text:"IP만 보면 놓칠 뻔했네요."},
+   {who:"detective",text:"장소와 기기를 같이 봐야 세션 도둑을 잡아."}]},
+ hard:{theme:"복제 토큰",timeLabel:"새벽 3시 5분",
+  sub:"로그인 기록은 깨끗한데 같은 토큰이 두 기기에서 번갈아 찍힌다. 복제된 출입증을 찾아라.",
+  brief:"세션 토큰이 복제되면 두 기기에서 번갈아 쓰인다. 짧은 만료와 재사용 탐지로 막는다.",
+  intro:[
+   {who:"narrator",text:"새벽 3시. 로그인 기록은 깨끗한데, 같은 토큰이 두 기기에서 번갈아 찍힌다."},
+   {who:"assistant",text:"로그인은 멀쩡해요. 토큰이 두 곳에서 1분 간격으로 쓰이고 있어요."},
+   {who:"detective",text:"출입증이 복제된 거야. 하나를 폐기하면 둘 다 멈추게 만들어야 해."},
+   {who:"assistant",text:"토큰이 번갈아 쓰인 흔적부터 따라가요!"}],
+  logPrompt:"로그인 기록은 멀쩡해요. <b>같은 토큰이 두 곳에서 번갈아 쓰인 한 줄</b>을 눌러요.",
+  logBad:"같은 세션 토큰이 두 기기에서 1분 간격으로 번갈아 사용됨",
+  logGood:["토큰 자동 갱신 완료 · 이전 토큰 폐기","직원 {user} 재인증 완료 · 지문 확인",
+   "세션 만료 시간 {n}분으로 단축 적용","동시 접속 {n}건 · 모두 본인 기기",
+   "토큰 서명 검증 통과","휴면 세션 {n}개 자동 종료","관리자 작업 승인 기록 · 2인 확인"],
+  logHint:"하나의 출입증이 두 곳에서 번갈아 찍힌 줄이에요.",
+  timingLabel:"복제된 토큰으로 권한 상승 패킷이 들어온다. 차단막으로 막아요.",
+  orderTitle:"같은 토큰이 두 기기에서 쓰이고 있어요. 어떤 순서로 대응할까요?",
+  orderSteps:["토큰 사용 기록을 시간순으로 모은다","복제 의심 토큰을 즉시 폐기한다",
+   "연결된 세션을 모두 끊는다","토큰 갱신 주기를 짧게 바꾼다",
+   "재사용 탐지 규칙을 추가한다","영향받은 작업을 전수 확인한다"],
+  orderHint:"복제된 출입증부터 폐기하고, 그다음 재발을 막는 규칙을 세워요.",
+  account:"토큰 관리 계정",ruleLabel:"토큰 재사용 감지 횟수",
+  reportParts:["같은 ",null,"이 두 기기에서 번갈아 쓰였다. 그래서 ",null,"와 ",null,"이 먼저고, ",null,"를 추가해야 한다."],
+  reportAnswers:["세션 토큰","토큰 폐기","세션 차단","재사용 탐지 규칙"],
+  lesson:"<b>심화 한 줄</b> · 토큰은 짧게 쓰고 자주 갈아 주며, 같은 토큰이 다시 쓰이면 바로 폐기하도록 탐지 규칙을 둬요.",
+  outro:[{who:"assistant",text:"토큰 하나가 두 사람을 만들 뻔했네요."},
+   {who:"detective",text:"짧게 쓰고, 다시 쓰이면 바로 폐기하는 게 답이야."}]}
+},
+"parcel":{
+ normal:{theme:"원격 앱",timeLabel:"오후 2시 10분",
+  sub:"택배 상담원을 사칭한 전화가 원격 앱 설치를 시켰다. 화면이 그대로 보이는 상황, 어떻게 끊을까?",
+  brief:"택배·은행은 전화로 원격 앱 설치를 시키지 않는다. 그런 전화는 끊고 공식 번호로 다시 건다.",
+  intro:[
+   {who:"narrator",text:"오후 2시. 택배 상담원을 사칭한 전화 한 통이 걸려 왔다."},
+   {who:"assistant",text:"링크는 안 눌렀대요. 대신 전화로 원격 앱을 깔라고 했대요."},
+   {who:"detective",text:"그건 목소리로 속이는 수법이야. 원격 앱이 깔리면 화면이 그대로 보여."},
+   {who:"assistant",text:"통화 뒤에 무슨 일이 있었는지 단서로 확인해요!"}],
+  logPrompt:"문자 링크는 안 눌렀어요. <b>전화 뒤에 깔린 원격 앱 기록 한 줄</b>을 눌러요.",
+  logBad:"모르는 번호와 통화 직후 원격 제어 앱 설치 · 화면 공유 켜짐",
+  logGood:["택배 공식 앱 배송 조회 · 송장 {n}건","통화 종료 · 가족 번호",
+   "원격 앱 없음 · 정기 검사 통과","화면 공유 꺼짐 확인",
+   "은행 앱 생체 인증 성공","스팸 차단 앱이 광고 문자 {n}건 차단"],
+  logHint:"통화가 끝난 직후 원격 제어 권한이 켜진 줄이에요.",
+  timingLabel:"원격 앱이 화면을 밖으로 보내려 한다. 전송 패킷을 막아요.",
+  orderTitle:"전화로 원격 앱을 깔게 했어요. 어떤 순서로 대응할까요?",
+  orderSteps:["통화를 끊고 상대 번호를 적어 둔다","비행기 모드로 통신을 끊는다",
+   "원격 제어 앱을 삭제한다","은행에 지급 정지를 요청한다","경찰과 통신사에 신고한다"],
+  orderHint:"통화와 통신부터 끊고, 돈이 나가지 않게 막는 순서예요.",
+  account:"모바일 뱅킹 계정",ruleLabel:"원격 접속 시도 횟수",
+  reportParts:["범인은 ",null,"인 척 전화해 ",null,"을 깔게 했다. 그래서 ",null,"와 ",null,"이 먼저다."],
+  reportAnswers:["택배 상담원","원격 제어 앱","통신 차단","지급 정지"],
+  lesson:"<b>한 단계 더</b> · 택배·은행은 전화로 원격 앱 설치를 시키지 않아요. 그런 전화를 받으면 끊고 공식 번호로 다시 걸어요.",
+  outro:[{who:"assistant",text:"전화로 앱을 깔라고 하면 일단 끊을게요."},
+   {who:"detective",text:"공식 번호로 다시 거는 습관이 제일 강해."}]},
+ hard:{theme:"가짜 푸시",timeLabel:"저녁 7시 22분",
+  sub:"택배 앱 알림처럼 생긴 가짜 푸시가 인증번호를 노린다. 주소가 조금 다른 로그인 화면의 정체는?",
+  brief:"가짜 푸시와 유사 도메인은 인증번호를 노린다. 주소 확인과 앱 인증이 방어선이다.",
+  intro:[
+   {who:"narrator",text:"저녁 7시. 택배 앱 알림처럼 생긴 푸시가 도착했다."},
+   {who:"assistant",text:"눌러 보니 로그인 화면이었어요. 주소가 공식과 조금 달라요."},
+   {who:"detective",text:"가짜 화면에 인증번호를 넣으면 그 순간 계정이 넘어가."},
+   {who:"assistant",text:"푸시가 어디로 이어졌는지부터 밝혀요!"}],
+  logPrompt:"앱 알림처럼 생긴 푸시가 왔어요. <b>가짜 로그인 화면으로 이어진 한 줄</b>을 눌러요.",
+  logBad:"푸시 알림 클릭 후 유사 도메인 로그인 페이지 접속 · 인증번호 입력됨",
+  logGood:["공식 앱 푸시 수신 · 배송 완료","인증번호 입력 없음 · 정기 확인",
+   "브라우저 주소창 자물쇠 확인","은행 앱 자동 로그인 유지",
+   "새 기기 로그인 알림 없음","비밀번호 관리자 자동 입력 · 공식 도메인 일치","2단계 인증 승인 · 본인 기기"],
+  logHint:"주소(도메인)가 공식과 다르고 인증번호까지 입력된 줄이에요.",
+  timingLabel:"가짜 화면에 입력한 인증번호가 전송되려 한다. 패킷을 막아요.",
+  orderTitle:"가짜 로그인 화면에 인증번호를 넣었어요. 어떤 순서로 대응할까요?",
+  orderSteps:["입력한 계정의 세션을 모두 끊는다","비밀번호를 즉시 바꾼다",
+   "인증번호 재발급을 막는다","최근 이체 내역을 확인한다",
+   "가짜 도메인을 신고한다","2단계 인증 방식을 앱 인증으로 바꾼다"],
+  orderHint:"계정부터 잠그고, 돈이 나갔는지 확인한 뒤 인증 방식을 바꿔요.",
+  account:"간편결제 계정",ruleLabel:"유사 도메인 접속 횟수",
+  reportParts:["가짜 ",null,"가 ",null,"를 빼내려 했다. 그래서 ",null,"와 ",null,"이 먼저다."],
+  reportAnswers:["푸시 알림","인증번호","세션 차단","비밀번호 교체"],
+  lesson:"<b>심화 한 줄</b> · 인증번호는 누구에게도 알려 주지 않고, 로그인 화면 주소가 공식 도메인과 같은지 확인해요. 가능하면 앱 인증 방식의 2단계 인증을 써요.",
+  outro:[{who:"assistant",text:"알림이라고 다 진짜는 아니네요."},
+   {who:"detective",text:"주소와 인증번호, 이 둘만 지켜도 크게 막아."}]}
+},
+"server-room":{
+ normal:{theme:"공용 계정",timeLabel:"점검 시간",
+  sub:"퇴사자 계정은 잠겼지만 공용 관리자 계정을 여러 명이 같이 쓴다. 누가 했는지 남지 않는 기록의 구멍은?",
+  brief:"공용 계정은 누가 했는지 남지 않는다. 개인 계정으로 나누고 기록에 이름을 남긴다.",
+  intro:[
+   {who:"narrator",text:"점검 시간. 공용 관리자 계정이 두 장소에서 동시에 접속해 있다."},
+   {who:"assistant",text:"퇴사자 계정은 잠겼어요. 대신 공용 계정을 여러 명이 같이 써요."},
+   {who:"detective",text:"같이 쓰는 계정은 누가 했는지 남지 않아. 그게 제일 큰 구멍이야."},
+   {who:"assistant",text:"누가 언제 썼는지, 기록부터 나눠 봐요!"}],
+  logPrompt:"퇴사자 계정은 잠겼어요. <b>공용 계정이 동시에 쓰인 한 줄</b>을 눌러요.",
+  logBad:"공용 관리자 계정이 서로 다른 두 장소에서 동시 접속됨",
+  logGood:["개인 계정 {user} 점검 로그인 · 승인됨","공용 계정 사용 신청 {n}건 · 승인 대기",
+   "DB 조회 기록 · 담당자 이름 남음","서버실 출입 기록 · 경비 순찰",
+   "권한 신청 만료 처리 완료","작업 로그 백업 완료 · {n}건"],
+  logHint:"한 계정을 두 사람이 동시에 쓰는 줄이에요. 누가 했는지 남지 않아요.",
+  timingLabel:"공용 계정으로 대량 조회 결과가 나가려 한다. 전송을 막아요.",
+  orderTitle:"공용 관리자 계정을 같이 쓰고 있어요. 어떤 순서로 정리할까요?",
+  orderSteps:["공용 계정 사용자를 전수 조사한다","사람마다 개인 계정을 만든다",
+   "공용 계정 비밀번호를 바꾼다","공용 계정을 읽기 전용으로 낮춘다","사용 기록에 담당자 이름을 남긴다"],
+  orderHint:"누가 쓰는지부터 파악하고, 개인 계정으로 나눈 뒤 공용 계정을 조여요.",
+  account:"공용 관리자 계정",ruleLabel:"공용 계정 동시 접속 수",
+  reportParts:["",null,"을 같이 쓰면 누가 했는지 ",null,"이 남지 않는다. 그래서 ",null,"와 ",null,"이 먼저다."],
+  reportAnswers:["공용 관리자 계정","책임 기록","개인 계정 분리","권한 축소"],
+  lesson:"<b>한 단계 더</b> · 공용 계정은 누가 했는지 남지 않아요. 사람마다 개인 계정을 주고 기록에 이름을 남겨요.",
+  outro:[{who:"assistant",text:"개인 계정이 있어야 책임도 남네요."},
+   {who:"detective",text:"기록에 이름이 남는 것, 그게 관제의 시작이야."}]},
+ hard:{theme:"예약 작업",timeLabel:"새벽 4시 12분",
+  sub:"사람 계정은 정리됐는데 예약 작업에 옛 토큰이 남아 새벽마다 돈다. 주인 없는 작업의 발자국은?",
+  brief:"예약 작업과 서비스 계정의 토큰도 관리 대상이다. 만료 기간과 정기 점검이 필요하다.",
+  intro:[
+   {who:"narrator",text:"새벽 4시. 사람 계정은 다 정리됐는데 예약 작업 하나가 혼자 돈다."},
+   {who:"assistant",text:"폐기된 계정의 토큰이 예약 작업에 남아 있어요."},
+   {who:"detective",text:"사람만 정리하고 작업 계정을 놓쳤군. 토큰에도 주인이 필요해."},
+   {who:"assistant",text:"작업이 무엇을 조회했는지 단서로 따라가요!"}],
+  logPrompt:"사람 계정은 정리됐어요. <b>예약 작업에 남은 옛 토큰 한 줄</b>을 눌러요.",
+  logBad:"폐기된 계정의 토큰으로 예약 작업이 새벽마다 DB를 조회함",
+  logGood:["예약 작업 목록 점검 · 담당자 확인","서비스 계정 토큰 갱신 완료",
+   "만료 토큰 {n}개 자동 폐기","배치 작업 실행 기록 · 승인된 일정",
+   "DB 접근 허용 목록 갱신 완료","작업 실패 알림 · 담당자 확인","백업 복원 테스트 성공"],
+  logHint:"주인 없는 토큰이 정해진 시간마다 혼자 도는 줄이에요.",
+  timingLabel:"예약 작업이 조회 결과를 외부로 보내려 한다. 전송을 막아요.",
+  orderTitle:"예약 작업에 옛 토큰이 남아 있어요. 어떤 순서로 대응할까요?",
+  orderSteps:["의심 예약 작업을 중지한다","남은 토큰을 폐기한다",
+   "작업이 조회한 범위를 확인한다","새 서비스 계정을 발급한다",
+   "토큰 만료 기간을 짧게 정한다","예약 작업 목록을 정기 점검한다"],
+  orderHint:"도는 작업부터 멈추고, 토큰을 거둔 뒤 새 계정으로 갈아타요.",
+  account:"서비스 계정",ruleLabel:"서비스 계정 조회량",
+  reportParts:["예약 작업에 남은 ",null,"이 새벽마다 ",null,"를 조회했다. 그래서 ",null,"와 ",null,"이 먼저다."],
+  reportAnswers:["옛 토큰","고객 정보","작업 중지","토큰 회수"],
+  lesson:"<b>심화 한 줄</b> · 사람 계정만 정리하면 부족해요. 예약 작업과 서비스 계정의 토큰도 만료 기간을 정해 정기적으로 점검해요.",
+  outro:[{who:"assistant",text:"예약 작업도 계정 관리 대상이네요."},
+   {who:"detective",text:"토큰 만료와 정기 점검이면 이런 발자국은 안 남아."}]}
+},
+"cafe-wifi":{
+ normal:{theme:"공유기 설정",timeLabel:"오후 5시 3분",
+  sub:"와이파이 이름은 하나뿐인데 공유기 관리자 비밀번호가 초기값이다. 바뀐 설정은 어디까지일까?",
+  brief:"공유기 관리자 비밀번호가 초기값이면 DNS 설정까지 바꿀 수 있다.",
+  intro:[
+   {who:"narrator",text:"오후 5시. 카페 공유기 설정이 누군가에 의해 바뀌어 있다."},
+   {who:"assistant",text:"와이파이 이름은 하나예요. 대신 공유기 관리자 비밀번호가 초기값 그대로예요."},
+   {who:"detective",text:"초기값을 안 바꾸면 누구나 설정을 만질 수 있어. DNS까지 바꿀 수 있지."},
+   {who:"assistant",text:"무엇이 바뀌었는지 설정 기록부터 봐요!"}],
+  logPrompt:"와이파이 이름은 하나예요. <b>공유기 설정이 바뀐 한 줄</b>을 눌러요.",
+  logBad:"공유기 관리자 페이지 접속 · 초기 비밀번호 그대로 · DNS 설정 변경됨",
+  logGood:["카페 와이파이 접속 · 암호 입력","공유기 펌웨어 최신 버전 확인",
+   "연결 기기 {n}대 · 손님 기기","DNS 응답 정상 · 공식 주소",
+   "메일 동기화 완료","공유기 재부팅 기록 · 영업 시작 전"],
+  logHint:"공유기 관리자 비밀번호가 초기값이라 설정까지 바뀐 줄이에요.",
+  timingLabel:"바뀐 DNS가 로그인 페이지를 가짜 주소로 보내려 한다. 패킷을 막아요.",
+  orderTitle:"공유기 설정이 바뀌었어요. 어떤 순서로 대응할까요?",
+  orderSteps:["공유기 관리자 비밀번호를 바꾼다","DNS 설정을 원래대로 되돌린다",
+   "연결된 낯선 기기를 끊는다","펌웨어를 최신으로 올린다","와이파이 암호를 새로 정한다"],
+  orderHint:"관리자 문부터 잠그고, 바뀐 설정을 되돌린 뒤 암호를 새로 정해요.",
+  account:"공유기 관리자 계정",ruleLabel:"공유기 설정 변경 횟수",
+  reportParts:["공유기 ",null,"가 초기값이면 ",null," 설정까지 바꿀 수 있다. 그래서 ",null,"와 ",null,"이 먼저다."],
+  reportAnswers:["관리자 비밀번호","DNS","관리자 암호 변경","설정 복원"],
+  lesson:"<b>한 단계 더</b> · 공유기 관리자 비밀번호는 초기값에서 꼭 바꿔요. 설정이 바뀌면 가짜 사이트로 보낼 수도 있어요.",
+  outro:[{who:"assistant",text:"공유기 비밀번호도 꼭 바꿔야겠네요."},
+   {who:"detective",text:"초기값은 열쇠를 문 앞에 둔 것과 같아."}]},
+ hard:{theme:"포트 스캔",timeLabel:"오후 6시 31분",
+  sub:"정식 와이파이인데 같은 망의 낯선 기기가 내 포트를 스캔한다. 옆자리의 그림자를 막아라.",
+  brief:"같은 와이파이 망에서는 다른 기기가 내 기기의 열린 포트를 스캔할 수 있다. 공유를 끄고 방화벽을 켠다.",
+  intro:[
+   {who:"narrator",text:"오후 6시. 정식 와이파이인데, 같은 망 기기가 내 기기를 두드린다."},
+   {who:"assistant",text:"낯선 기기가 제 기기 포트를 계속 스캔하고 있어요."},
+   {who:"detective",text:"같은 망이면 옆자리에서도 내 기기의 열린 문을 찾을 수 있어."},
+   {who:"assistant",text:"열린 문부터 닫고 단서를 모아 봐요!"}],
+  logPrompt:"정식 와이파이는 맞아요. <b>같은 망 기기가 내 기기를 찔러 본 한 줄</b>을 눌러요.",
+  logBad:"같은 와이파이의 낯선 기기가 내 기기 포트를 반복 스캔함",
+  logGood:["기기 격리 설정 켜짐 확인","내 기기 방화벽 차단 기록 {n}건",
+   "공유 폴더 꺼짐 확인","VPN 연결 유지 중",
+   "파일 공유 요청 없음","와이파이 암호 WPA3 적용","낯선 기기 연결 알림 · 카페 확인 완료"],
+  logHint:"같은 망에서 내 기기의 열린 문을 계속 두드리는 줄이에요.",
+  timingLabel:"낯선 기기가 공유 폴더로 접근하려 한다. 패킷을 막아요.",
+  orderTitle:"같은 망 기기가 내 기기를 스캔해요. 어떤 순서로 대응할까요?",
+  orderSteps:["파일 공유와 공유 폴더를 끈다","기기 방화벽을 켠다",
+   "VPN으로 연결을 감싼다","카페에 기기 격리 설정을 요청한다",
+   "공유 폴더 접근 기록을 확인한다","중요 계정 로그인 기록을 점검한다"],
+  orderHint:"내 기기의 열린 문부터 닫고, 연결을 감싼 뒤 기록을 확인해요.",
+  account:"클라우드 문서 계정",ruleLabel:"포트 스캔 감지 횟수",
+  reportParts:["같은 망의 ",null,"가 내 기기 ",null,"를 스캔했다. 그래서 ",null,"와 ",null,"이 먼저다."],
+  reportAnswers:["낯선 기기","포트","공유 끄기","방화벽 켜기"],
+  lesson:"<b>심화 한 줄</b> · 공용 와이파이에서는 파일 공유를 끄고 방화벽을 켜요. 기기 격리가 되는 망이면 다른 손님 기기와 섞이지 않아요.",
+  outro:[{who:"assistant",text:"공유 폴더부터 꺼 둘게요."},
+   {who:"detective",text:"공용 망에서는 내 기기부터 단단히 잠그는 거야."}]}
+},
+"alert-storm":{
+ normal:{theme:"허용 목록",timeLabel:"새벽 4시 정각",
+  sub:"경보는 조용한데 허용 목록에 공격 IP가 들어가 있다. 예외로 연 뒷문은 누가 만들었을까?",
+  brief:"허용 목록은 구멍이 될 수 있다. 항목마다 만료일과 승인 기록이 필요하다.",
+  intro:[
+   {who:"narrator",text:"새벽 4시. 경보는 조용한데, 허용 목록에 낯선 IP가 들어가 있다."},
+   {who:"assistant",text:"공격 IP가 허용 목록에 있어서 경보가 안 울렸어요."},
+   {who:"detective",text:"예외를 열어 둔 채 잊으면 그게 뒷문이 돼. 만료일이 필요해."},
+   {who:"assistant",text:"목록에 어떻게 들어갔는지부터 확인해요!"}],
+  logPrompt:"경보는 줄었는데 진짜가 묻혔어요. <b>허용 목록에 잘못 들어간 한 줄</b>을 눌러요.",
+  logBad:"공격 IP가 허용 목록에 들어가 경보 없이 로그인 성공",
+  logGood:["탐지 룰 테스트 통과 · 오탐 {n}건","허용 목록 점검 · 만료 항목 제거",
+   "경보 묶기 적용 · 중복 {n}건 감소","정상 로그인 {n}건 · 사내망",
+   "룰 변경 승인 기록 남음","주간 오탐 리뷰 완료"],
+  logHint:"예외로 빼 둔 목록에 공격 주소가 들어가 경보가 안 울린 줄이에요.",
+  timingLabel:"허용 목록을 통과한 공격 패킷이 들어온다. 차단막으로 막아요.",
+  orderTitle:"허용 목록 때문에 공격을 놓쳤어요. 어떤 순서로 대응할까요?",
+  orderSteps:["허용 목록에서 공격 IP를 뺀다","목록에 들어간 경위를 확인한다",
+   "허용 항목마다 만료일을 정한다","룰 변경에 승인 절차를 둔다","놓친 기간의 로그를 다시 본다"],
+  orderHint:"잘못 열린 예외부터 닫고, 만료일과 승인으로 재발을 막아요.",
+  account:"탐지 룰 관리자 계정",ruleLabel:"허용 목록 통과 횟수",
+  reportParts:["공격 IP가 ",null,"에 들어가 경보가 울리지 않았다. 그래서 ",null,"와 ",null,"이 먼저고, ",null,"를 정해야 한다."],
+  reportAnswers:["허용 목록","항목 제거","경위 확인","만료일"],
+  lesson:"<b>한 단계 더</b> · 허용 목록은 편하지만 구멍이 될 수 있어요. 항목마다 만료일과 승인 기록을 남겨요.",
+  outro:[{who:"assistant",text:"허용 목록에도 만료일이 필요하네요."},
+   {who:"detective",text:"예외는 짧게, 기록은 길게 남기는 거야."}]},
+ hard:{theme:"경보 소음",timeLabel:"새벽 5시 정각",
+  sub:"경보 소음이 쏟아지는 사이 조용한 계정 하나가 권한을 올렸다. 미끼 뒤의 진짜를 찾아라.",
+  brief:"공격자는 경보 소음으로 진짜를 숨길 수 있다. 희귀 이벤트를 따로 보는 것이 핵심이다.",
+  intro:[
+   {who:"narrator",text:"새벽 5시. 경보가 일부러 쏟아지는 사이, 조용한 계정 하나가 움직인다."},
+   {who:"assistant",text:"소음이 너무 많아요. 그런데 권한이 오른 계정은 따로 있어요."},
+   {who:"detective",text:"소음은 미끼야. 드문 이벤트에서 진짜를 찾아야 해."},
+   {who:"assistant",text:"반복 경보를 묶고 희귀한 한 줄을 뽑아 봐요!"}],
+  logPrompt:"공격자가 경보를 일부러 만들고 있어요. <b>소음과 다른 패턴의 한 줄</b>을 눌러요.",
+  logBad:"경보 폭풍 직전, 조용한 계정 하나가 권한을 조용히 상승시킴",
+  logGood:["반복 경보 자동 묶기 완료","오탐 패턴 분석 · 같은 원인 {n}건",
+   "희귀 이벤트 목록 검토 완료","권한 변경 승인 기록 확인",
+   "경보 우선순위 재조정 완료","야간 근무 인수인계 기록 남음","탐지 룰 회귀 테스트 통과"],
+  logHint:"시끄러운 경보가 아니라, 조용히 권한이 오른 줄이 진짜예요.",
+  timingLabel:"소음 사이에 숨은 권한 상승 패킷이 온다. 정확히 막아요.",
+  orderTitle:"소음으로 진짜 공격을 숨기고 있어요. 어떤 순서로 대응할까요?",
+  orderSteps:["반복 경보를 원인별로 묶는다","희귀한 이벤트만 따로 뽑는다",
+   "권한 상승 계정을 격리한다","소음을 만든 출처를 차단한다",
+   "상관 분석 규칙을 추가한다","사후 리뷰로 룰을 다듬는다"],
+  orderHint:"소음을 묶어 치우고, 드문 이벤트에서 진짜를 찾아 격리해요.",
+  account:"권한 관리 계정",ruleLabel:"희귀 이벤트 발생 횟수",
+  reportParts:["공격자는 ",null,"으로 진짜를 숨기고 조용히 ",null,"을 올렸다. 그래서 ",null,"와 ",null,"이 먼저다."],
+  reportAnswers:["경보 소음","권한","희귀 이벤트 분리","계정 격리"],
+  lesson:"<b>심화 한 줄</b> · 경보가 많을수록 드문 이벤트를 따로 봐요. 소음을 만드는 출처와 조용히 권한이 오르는 계정을 함께 추적해요.",
+  outro:[{who:"assistant",text:"시끄러운 쪽이 항상 진짜는 아니네요."},
+   {who:"detective",text:"조용한 변화가 제일 위험할 때가 있어."}]}
+}
+};
+/* 보고서 함정 블록도 난이도마다 다른 풀에서 뽑는다 (쉬움은 사건 원본 함정 사용) */
+var REPORT_DISTRACT_TIER={
+ normal:["기기 지문","허용 목록","원격 제어 앱","공용 계정","DNS 설정","인증번호","개인 계정","기기 격리"],
+ hard:["세션 토큰","옛 토큰","유사 도메인","포트 스캔","경보 소음","토큰 회수","방화벽","만료일"]
+};
+/* 선택한 난이도의 사건 내용을 만든다. 원본 SCENARIOS는 건드리지 않는다. */
+function effectiveScenario(idx,diff){
+  var base=SCENARIOS[idx];
+  var sc=Object.assign({},base);
+  if(diff==="easy"){
+    sc.orderSteps=base.orderSteps.slice(0,4);
+    return sc;
+  }
+  var v=CASE_TIER[base.id][diff];
+  Object.assign(sc,v);
+  sc.clueNames={
+    logs:[v.theme+" 기록",v.logBad],
+    triage:[v.theme+" 분류표",diff==="normal"
+      ?"맥락을 같이 봐서 정상 경보와 진짜 이상 신호를 가려낸 기록."
+      :"승인 기록과 만료일 같은 결정 단서로 가려낸 심화 분류 기록."],
+    timing:[v.theme+" 차단 지점",v.timingLabel],
+    order:[v.theme+" 대응 메모",v.orderHint],
+    rule:[v.ruleLabel+" 기준선",diff==="normal"
+      ?"공격은 모두 잡고 오탐은 줄인 탐지 기준."
+      :"좁은 간격에서도 공격만 골라 잡은 심화 탐지 기준."],
+    password:[v.account+"의 새 자물쇠",diff==="normal"
+      ?"길고 다르게 만들고 2단계 인증까지 켠 새 비밀번호."
+      :"패스키와 복구 코드까지 챙긴 심화 잠금 장치."]
+  };
+  return sc;
+}
+/* 경보 카드도 난이도 전용 풀에서만 뽑는다. 쉬움=또렷한 경보, 보통=맥락 판단,
+   어려움=승인 기록·만료일 같은 결정 단서를 봐야 하는 경보. 풀끼리 겹치지 않는다. */
+var TRIAGE_POOL=[
+ /* 쉬움 전용 */
+ {tier:"easy",src:"로그인 경보",title:"직원이 비밀번호를 1회 틀린 뒤 성공",desc:"사내망, 평소 쓰던 기기에서 접속했다.",bad:false,why:"한 번의 오타는 흔한 일이에요. 장소와 기기가 평소와 같아요."},
+ {tier:"easy",src:"로그인 경보",title:"해외 IP에서 비밀번호 40회 실패 후 성공",desc:"새벽 시간대, 처음 보는 기기 정보가 함께 왔다.",bad:true,why:"많이 틀리다 성공했고 장소도 평소와 달라요. 차단하고 확인해야 해요."},
+ {tier:"easy",src:"네트워크 경보",title:"백업 서버가 새벽에 대량 전송",desc:"매일 같은 시간에 도는 예정된 백업 작업이다.",bad:false,why:"예정된 작업이고 시간과 대상이 평소와 같아요."},
+ {tier:"easy",src:"메일 경보",title:"임원 사칭 메일이 전 직원에게 발송",desc:"'급히 상품권을 사서 번호를 보내라'는 내용이다.",bad:true,why:"급하게 만들며 돈과 번호를 요구해요. 전형적인 사칭 수법이에요."},
+ {tier:"easy",src:"파일 경보",title:"문서 수백 개가 한꺼번에 암호화됨",desc:"확장자가 바뀌고 몸값 요구 파일이 생겼다.",bad:true,why:"랜섬웨어 신호예요. 즉시 격리하고 차단해야 해요."},
+ {tier:"easy",src:"시스템 경보",title:"프린터 용지 부족 경보",desc:"사무실 프린터에 용지를 채워 달라는 알림이다.",bad:false,why:"장비 소모품 알림이에요. 보안 경보가 아니에요."},
+ {tier:"easy",src:"메일 경보",title:"광고 메일이 스팸 필터에 차단됨",desc:"필터가 걸러 내서 받은편지함에 오지 않았다.",bad:false,why:"필터가 제 일을 한 거예요. 정상 처리예요."},
+ {tier:"easy",src:"기기 경보",title:"알 수 없는 USB가 서버에 연결됨",desc:"승인 기록이 없고 자동 실행 파일이 들어 있다.",bad:true,why:"출처 모를 USB는 악성코드를 옮길 수 있어요."},
+ /* 보통 전용 */
+ {tier:"normal",src:"시스템 경보",title:"서버 CPU 사용률이 잠시 92%",desc:"정기 배치 작업이 도는 시간대와 겹친다.",bad:false,why:"작업 시간과 겹치고 곧 내려갔다면 지켜보면 돼요."},
+ {tier:"normal",src:"접근 경보",title:"신입 직원이 승인된 공유 폴더 열람",desc:"입사 절차에서 승인된 권한 범위 안이다.",bad:false,why:"승인된 권한 안의 정상 업무예요."},
+ {tier:"normal",src:"접근 경보",title:"퇴사자 계정으로 고객 DB 조회",desc:"석 달 전 퇴사한 계정이 새벽에 조회했다.",bad:true,why:"주인 없는 계정의 새벽 조회예요. 비활성화하고 확인해야 해요."},
+ {tier:"normal",src:"웹 경보",title:"홈페이지 방문자 수가 평소의 2배",desc:"방송에 소개된 직후라 유입 경로가 확인된다.",bad:false,why:"이유가 확인되는 증가예요. 지켜보면 돼요."},
+ {tier:"normal",src:"웹 경보",title:"같은 IP가 로그인 페이지를 초당 수십 번 호출",desc:"서로 다른 아이디로 계속 시도하고 있다.",bad:true,why:"계정을 바꿔 가며 시도하는 공격 패턴이에요."},
+ {tier:"normal",src:"기기 경보",title:"직원이 새 노트북을 등록하고 로그인",desc:"기기 교체 신청이 승인된 상태다.",bad:false,why:"승인된 교체라 정상이에요."},
+ {tier:"normal",src:"파일 경보",title:"퇴사 예정 직원이 새벽에 파일 대량 다운로드",desc:"평소 보지 않던 고객 자료까지 포함됐다.",bad:true,why:"떠나기 전 대량 반출은 내부 유출 신호예요. 차단하고 확인해요."},
+ {tier:"normal",src:"클라우드 경보",title:"공유 링크가 외부 공개로 바뀜",desc:"내부 문서 링크를 링크만 있으면 누구나 볼 수 있게 됐다.",bad:true,why:"권한이 갑자기 넓어졌어요. 되돌리고 경위를 확인해요."},
+ /* 어려움 전용 */
+ {tier:"hard",src:"로그인 경보",title:"관리자 계정이 새벽에 로그인",desc:"승인된 점검표의 시간·작업자와 정확히 일치한다.",bad:false,why:"새벽이어도 승인 기록과 일치하면 정상 점검이에요."},
+ {tier:"hard",src:"네트워크 경보",title:"백업 전송량이 평소의 3배",desc:"전송 대상이 사내 백업 서버에서 외부 저장소로 바뀌었다.",bad:true,why:"양보다 대상 변경이 결정 단서예요. 반출을 의심해야 해요."},
+ {tier:"hard",src:"로그인 경보",title:"해외에서 직원 계정 로그인",desc:"출장 사전 신고가 있고 평소 쓰던 기기다.",bad:false,why:"신고된 출장과 평소 기기라면 정상이에요."},
+ {tier:"hard",src:"네트워크 경보",title:"새 도메인으로 짧은 DNS 요청이 주기적으로 반복",desc:"일정한 간격으로 작은 데이터가 오간다.",bad:true,why:"주기적인 짧은 요청은 몰래 데이터를 빼내는 패턴일 수 있어요."},
+ {tier:"hard",src:"시스템 경보",title:"서비스 계정 토큰 갱신 실패 반복",desc:"만료 예정 공지가 있었고 담당자가 갱신 작업 중이다.",bad:false,why:"공지된 만료와 담당자 확인이 있으면 지켜보며 갱신하면 돼요."},
+ {tier:"hard",src:"로그인 경보",title:"허용 목록 IP에서 로그인 성공",desc:"그 허용 항목은 만료일이 지난 뒤에도 남아 있었다.",bad:true,why:"만료된 예외를 통과한 접속이에요. 목록부터 정리해야 해요."},
+ {tier:"hard",src:"메일 경보",title:"전 직원에게 대량 메일 발송",desc:"공지 메일 승인 기록이 있고 발신 주소가 공식 도메인이다.",bad:false,why:"승인 기록과 공식 발신이면 정상 공지예요."},
+ {tier:"hard",src:"접근 경보",title:"권한 상승 직후 로그 삭제 시도",desc:"관리자 권한을 얻은 계정이 자기 기록을 지우려 했다.",bad:true,why:"권한 상승과 기록 삭제가 겹치면 침입 은폐 신호예요."}
+];
+/* 비밀번호 재료도 난이도 전용 풀에서만 뽑는다. 풀끼리 겹치지 않는다. */
+var PW_POOL=[
+ /* 쉬움 전용: 또렷하게 좋은 재료와 또렷하게 나쁜 재료 */
+ {tier:"easy",label:"긴 문장으로 만들기",sub:"예: 비오는밤의커피한잔",pts:34},
+ {tier:"easy",label:"사이트마다 다르게",sub:"한 곳이 뚫려도 다른 곳은 안전",pts:30},
+ {tier:"easy",label:"무작위 단어 4개 조합",sub:"외우기 쉽고 길게 만들 수 있어요",pts:32},
+ {tier:"easy",label:"대문자·숫자·기호 섞기",sub:"종류를 섞으면 추측이 어려워져요",pts:22},
+ {tier:"easy",label:"비밀번호 관리자에 보관",sub:"길게 만들어도 외울 필요가 없어요",pts:26},
+ {tier:"easy",label:"생일 넣기",sub:"알기 쉬운 정보예요",pts:-26,fatal:true},
+ {tier:"easy",label:"1234 붙이기",sub:"가장 먼저 시도되는 패턴이에요",pts:-30,fatal:true},
+ {tier:"easy",label:"이름과 회사명 넣기",sub:"검색하면 알 수 있는 정보예요",pts:-20,fatal:true},
+ /* 보통 전용: 맥락을 봐야 하는 재료 */
+ {tier:"normal",label:"문장 첫 글자만 모아 길게",sub:"외우기 쉬운 문장을 줄여 길게 만들어요",pts:26},
+ {tier:"normal",label:"숫자를 중간에 끼워 넣기",sub:"끝에만 붙이지 않아요",pts:20},
+ {tier:"normal",label:"자주 바꾸기보다 길게 유지",sub:"억지 변경은 패턴을 만들어요",pts:22},
+ {tier:"normal",label:"복구 이메일도 강하게",sub:"복구 경로가 약하면 같이 뚫려요",pts:24},
+ {tier:"normal",label:"2단계 인증 함께 켜기",sub:"비밀번호가 새어도 한 번 더 막아요",pts:30},
+ {tier:"normal",label:"계절과 연도 넣기",sub:"예: 봄2026 — 추측하기 쉬워요",pts:-22,fatal:true},
+ {tier:"normal",label:"키보드 순서 쓰기",sub:"qwerty 같은 순서는 먼저 시도돼요",pts:-28,fatal:true},
+ {tier:"normal",label:"반려동물 이름 넣기",sub:"SNS에서 알 수 있는 정보예요",pts:-20,fatal:true},
+ /* 어려움 전용: 심화 재료와 은근히 나쁜 재료 */
+ {tier:"hard",label:"패스키 등록하기",sub:"비밀번호 대신 기기 인증으로 로그인해요",pts:34},
+ {tier:"hard",label:"하드웨어 보안 키 쓰기",sub:"물리 키가 있어야 로그인돼요",pts:32},
+ {tier:"hard",label:"복구 코드를 오프라인 보관",sub:"종이에 적어 안전한 곳에 둬요",pts:26},
+ {tier:"hard",label:"관리자 계정 분리하기",sub:"일상 계정과 권한 계정을 나눠요",pts:24},
+ {tier:"hard",label:"로그인 알림 켜기",sub:"낯선 로그인을 바로 알아채요",pts:20},
+ {tier:"hard",label:"다른 사이트와 한 글자만 다르게",sub:"하나가 새면 나머지도 추측돼요",pts:-26,fatal:true},
+ {tier:"hard",label:"예전 비밀번호 뒤 숫자만 올리기",sub:"바꾼 척하는 패턴이에요",pts:-24,fatal:true},
+ {tier:"hard",label:"공용 PC에 저장하기",sub:"다음 사용자가 그대로 쓸 수 있어요",pts:-22,fatal:true}
+];
+
+/* ================= state ================= */
+var G=null;
+var titleTab="cases", titleDiff="normal";
+function rankOf(){
+  var cleared=Object.keys(records.cleared).length;
+  if(cleared>=5&&records.totalScore>=6000)return"관제 탐정";
+  if(cleared>=3)return"수석 조수";
+  if(cleared>=1)return"조수 탐정";
+  return"견습 조수";
+}
+function transitionTo(fn){
+  var tr=$("#transition");tr.classList.add("on");
+  setTimeout(function(){fn();window.scrollTo(0,0);setTimeout(function(){tr.classList.remove("on")},60)},460);
+}
+
+/* ================= title screen ================= */
+function renderTitle(){
+  stopTimer();G=null;
+  $("#hud").className="hud";$("#progressTrack").style.display="none";
+  document.body.classList.remove("urgent");
+  setBgmMood("title");
+  var cleared=Object.keys(records.cleared).length;
+  var html='<div class="title-hero fade-up">'
+   +'<div class="chapter">SOC DETECTIVE · 시험판</div>'
+   +'<h1>관제 <span class="accent">탐정</span> 게임</h1>'
+   +'<p>사건 파일을 열고, 단서를 모아, 단어 블록으로 보고서를 완성해요.<br>한 사건은 약 2~10분. 목숨은 3개, 단서마다 재시도는 5번까지예요.</p>'
+   +'<div class="duo"><figure>'+detectiveSVG()+'<figcaption><b>탐정 한도윤</b>관제실의 탐정</figcaption></figure>'
+   +'<figure>'+assistantSVG()+'<figcaption><b>조수 미루</b>기록과 힌트 담당</figcaption></figure></div></div>'
+   +'<nav class="tabs" role="tablist" aria-label="메뉴">'
+   +tabBtn("cases","사건 파일")+tabBtn("collection","수집·성장")+tabBtn("settings","설정")+tabBtn("howto","게임 방법")
+   +'</nav><div id="titleBody"></div>'
+   +'<div class="rank-strip"><span>현재 등급 <b>'+rankOf()+'</b></span><span>해결한 사건 <b>'+cleared+' / 5</b></span>'
+   +'<span>모은 단서 <b>'+records.clues+'개</b></span><span>누적 점수 <b>'+records.totalScore.toLocaleString()+'</b></span></div>'
+   +'<p style="text-align:center;color:var(--faint);font-size:12.5px;margin-top:14px">기록은 이 브라우저에만 저장돼요. 서버에는 저장하지 않아요.</p>';
+  $("#view").innerHTML=html;
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.addEventListener("click",function(){titleTab=b.dataset.tab;sfx.click();renderTitle()});
+  });
+  renderTitleBody();
+}
+function tabBtn(id,label){
+  return '<button role="tab" data-tab="'+id+'" aria-selected="'+(titleTab===id)+'">'+label+'</button>';
+}
+function renderTitleBody(){
+  var el=$("#titleBody");if(!el)return;
+  if(titleTab==="settings"){el.innerHTML=settingsHTML();bindSettings(el);return}
+  if(titleTab==="collection"){el.innerHTML=collectionHTML();bindCollection(el);return}
+  if(titleTab==="howto"){el.innerHTML=howtoHTML();return}
+  var d=DIFF[titleDiff];
+  var html='<div class="diff-row"><span class="lbl">난이도</span><div class="seg" role="group" aria-label="난이도 선택">'
+   +Object.keys(DIFF).map(function(k){
+      return '<button data-diff="'+k+'" aria-pressed="'+(titleDiff===k)+'">'+DIFF[k].label+'</button>'}).join("")
+   +'</div></div><p class="diff-desc">'+d.desc+'</p><div class="case-grid">';
+  SCENARIOS.forEach(function(sc,i){
+    var done=records.cleared[sc.id],best=records.best[sc.id];
+    /* 난이도를 바꾸면 카드 설명부터 그 난이도 전용 사건 내용으로 바뀐다 */
+    var sub=titleDiff==="easy"?sc.sub:CASE_TIER[sc.id][titleDiff].sub;
+    html+='<button class="case-card" data-case="'+i+'" aria-label="'+esc(sc.title)+' 시작">'
+     +'<span class="scene">'+sceneSVG(sc.scene)+'</span><span class="body">'
+     +'<span class="no">'+sc.no+' · '+esc(sc.place)+' · '+d.label+' 전용 단서</span><h3>'+esc(sc.title)+'</h3>'
+     +'<span class="sub">'+esc(sub)+'</span><span class="meta">'
+     +(done?'<span class="badge-chip">해결 완료 · '+esc(sc.badge)+'</span>':'<span>미해결 사건</span>')
+     +(best?'<span>최고 '+best.toLocaleString()+'점</span>':'')
+     +'<span class="start">사건 열기 →</span></span></span></button>';
+  });
+  html+='<button class="case-card random" data-case="random" aria-label="랜덤 사건 시작">'
+   +'<span class="scene">'+sceneSVG("random")+'</span><span class="body">'
+   +'<span class="no">랜덤 사건 · 매번 다른 문제</span><h3>봉인된 사건 봉투</h3>'
+   +'<span class="sub">다섯 사건 중 하나가 무작위로 열리고, 로그·순서·수치가 매번 달라져요. 익숙해졌다면 이쪽으로요.</span>'
+   +'<span class="meta"><span>문제 순서도 무작위</span><span class="start">봉투 열기 →</span></span></span></button>';
+  html+='</div>';
+  el.innerHTML=html;
+  el.querySelectorAll("[data-diff]").forEach(function(b){
+    b.addEventListener("click",function(){titleDiff=b.dataset.diff;sfx.click();vibrate(12);renderTitleBody()});
+  });
+  el.querySelectorAll("[data-case]").forEach(function(b){
+    b.addEventListener("click",function(){
+      ensureAudio();sfx.click();vibrate(18);
+      if(b.dataset.case==="random")startCase(rnd(0,SCENARIOS.length-1),true);
+      else startCase(parseInt(b.dataset.case,10),false);
+    });
+  });
+}
+function settingsHTML(){
+  function row(key,title,desc){
+    return '<div class="set-row"><div class="txt"><b>'+title+'</b><span>'+desc+'</span></div>'
+     +'<button class="switch" role="switch" aria-checked="'+settings[key]+'" data-set="'+key+'" aria-label="'+title+'"></button></div>';
+  }
+  return '<div class="settings-box fade-up">'
+   +row("sound","효과음","클릭, 정답, 도장 소리 같은 효과음을 켜고 꺼요. 기본값은 켜짐이에요.")
+   +row("bgm","배경음악 (BGM)","사건 분위기마다 곡이 바뀌고, 남은 시간이 1분 아래로 줄면 긴박해져요. 기본값은 켜짐이에요.")
+   +'<div class="set-row vol-row"><div class="txt"><b>배경음악 볼륨</b><span>배경음악 크기만 따로 조절해요.</span></div>'
+   +'<input type="range" min="0" max="100" step="5" value="'+settings.bgmVolume+'" data-bgm-volume aria-label="배경음악 볼륨">'
+   +'<span class="vol-val" data-bgm-volume-val>'+settings.bgmVolume+'%</span></div>'
+   +row("vibration","진동","휴대폰에서 정답과 오답을 진동으로 알려요. 기본값은 켜짐이에요.")
+   +'<div class="set-row"><div class="txt"><b>기록 지우기</b><span>이 브라우저에 저장된 해결 기록, 배지, 점수를 지워요.</span></div>'
+   +'<button class="btn danger-ghost" id="resetRecords">기록 지우기</button></div></div>';
+}
+function bindSettings(root){
+  root.querySelectorAll("[data-set]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.dataset.set;settings[k]=!settings[k];
+      store.set("settings",settings);
+      b.setAttribute("aria-checked",settings[k]);
+      if(k==="sound"&&settings.sound)sfx.good();
+      if(k==="bgm"){if(settings.bgm)ensureAudio();else stopBgm()}
+      if(k==="vibration"&&settings.vibration)vibrate([30,40,30]);
+      toast({sound:"효과음",bgm:"배경음악",vibration:"진동"}[k]+(settings[k]?" 켜짐":" 꺼짐"));
+    });
+  });
+  var vol=root.querySelector("[data-bgm-volume]");
+  if(vol)vol.addEventListener("input",function(){
+    settings.bgmVolume=parseInt(vol.value,10);
+    store.set("settings",settings);
+    var label=root.querySelector("[data-bgm-volume-val]");
+    if(label)label.textContent=settings.bgmVolume+"%";
+    if(settings.bgm)ensureAudio();
+    applyBgmGain();
+  });
+  var r=root.querySelector("#resetRecords");
+  if(r)r.addEventListener("click",function(){
+    records={cleared:{},best:{},badges:{},totalScore:0,plays:0,clues:0};
+    store.set("records",records);sfx.bad();toast("기록을 지웠어요");
+    if($("#overlay").classList.contains("on"))closeOverlay();
+    renderTitle();
+  });
+}
+function collectionHTML(){
+  var html='<div class="fade-up"><p style="color:var(--muted);line-height:1.7;margin:0 0 16px">사건을 해결하면 배지가 모이고 등급이 올라가요. '
+   +'현재 등급은 <b style="color:var(--text)">'+rankOf()+'</b>, 누적 점수는 <b style="color:var(--text)">'+records.totalScore.toLocaleString()+'점</b>, '
+   +'플레이는 <b style="color:var(--text)">'+records.plays+'회</b>예요.</p><div class="collection-grid">';
+  SCENARIOS.forEach(function(sc){
+    var got=!!records.badges[sc.id];
+    html+='<div class="badge-card'+(got?"":" locked")+'">'+badgeSVG(sc.badgeIcon,got)
+     +'<b>'+(got?esc(sc.badge):"아직 봉인됨")+'</b><span>'+esc(sc.title)+'</span></div>';
+  });
+  return html+'</div></div>';
+}
+function bindCollection(){}
+function howtoHTML(){
+  return '<div class="howto fade-up"><h3>게임 방법</h3><ul>'
+   +'<li><b>사건 파일</b>을 고르고 난이도(쉬움·보통·어려움)를 정해요.</li>'
+   +'<li>난이도를 바꾸면 <b>단서 내용도 바뀌어요</b>. 쉬움에서 본 로그·경보·대응 순서·보고서는 보통과 어려움에 다시 나오지 않고, 보통에서 본 것도 어려움에 나오지 않아요.</li>'
+   +'<li>탐정과 조수의 대화를 읽고, <b>단서 퍼즐 6개</b>를 풀어요. 로그 찾기, 경보 분류(스와이프), 패킷 차단(길게 눌렀다 놓기), 대응 순서, 탐지 룰 조정(슬라이더), 비밀번호 만들기가 한 사건에 섞여 나와요.</li>'
+   +'<li>단서마다 <b>재시도 5번</b>이 있고, 다 쓰면 <b>목숨 1개</b>를 잃어요. 목숨은 3개예요.</li>'
+   +'<li>막히면 조수 미루의 <b>힌트</b>를 쓸 수 있어요. 대신 추리 점수가 조금 줄어요.</li>'
+   +'<li>단서를 다 모으면 <b>단어 블록</b>을 배치해 보고서를 완성하고 점수를 받아요.</li>'
+   +'<li>오른쪽 위 <b>수첩</b>을 열면 모은 단서를 볼 수 있고, 보는 동안 타이머는 멈춰요.</li>'
+   +'<li>배경음악은 사건 분위기마다 바뀌고, 시간이 1분 아래로 줄면 긴박해져요. <b>설정</b>에서 효과음·배경음악·진동을 따로 켜고 끌 수 있어요.</li>'
+   +'<li>결과는 텍스트로 복사하거나 공유할 수 있어요. 기록은 이 브라우저에만 남아요.</li>'
+   +'</ul></div>';
+}
+
+/* ================= game flow ================= */
+function startCase(idx,isRandom){
+  var sc=effectiveScenario(idx,titleDiff),d=DIFF[titleDiff];
+  var types=["logs","triage","timing","order","rule","password"];
+  if(isRandom)types=shuffle(types);
+  else types=types.slice(idx%types.length).concat(types.slice(0,idx%types.length));
+  G={sc:sc,idx:idx,isRandom:isRandom,seed:isRandom?rnd(1000,9999):null,
+     diff:titleDiff,d:d,types:types,step:0,lives:3,retries:5,score:0,
+     clues:[],timeLeft:d.time,paused:false,playing:false,lastTick:0,
+     wrongCount:0,hintCount:0,solvedCount:0,reportCorrect:0,dialogue:null,raf:null};
+  records.plays++;store.set("records",records);
+  setBgmMood(sc.scene);
+  transitionTo(function(){renderIntro()});
+}
+function heartsHTML(){
+  var h='<span class="hearts" aria-label="목숨 '+G.lives+'개">';
+  for(var i=0;i<3;i++)h+='<span style="color:'+(i<G.lives?"var(--red)":"var(--line)")+'">'+iconSVG("heart")+'</span>';
+  return h+'</span>';
+}
+function renderHUD(){
+  if(!G)return;
+  var hud=$("#hud");hud.className="hud on";
+  hud.innerHTML='<span class="case-name">'+esc(G.sc.title)+(G.isRandom?' <span style="color:var(--faint);font-family:var(--mono);font-size:12px">No.'+G.seed+'</span>':'')+'</span>'
+   +'<span class="stat" title="목숨">'+heartsHTML()+'</span>'
+   +'<span class="stat timer'+(G.timeLeft<=60&&G.playing?" low":"")+'" id="hudTimer">'+iconSVG("clock")+'<span>'+fmtTime(G.timeLeft)+'</span></span>'
+   +'<span class="stat" title="추리 점수">'+iconSVG("star")+'<span>'+G.score+'</span></span>'
+   +'<button class="icon-btn" id="hudBook" aria-label="단서 수첩 열기 (타이머 일시정지)">'+iconSVG("book")+'</button>'
+   +'<button class="icon-btn" id="hudGear" aria-label="설정 열기 (타이머 일시정지)">'+iconSVG("gear")+'</button>';
+  $("#hudBook").addEventListener("click",function(){sfx.click();openNotebook()});
+  $("#hudGear").addEventListener("click",function(){sfx.click();openSettings()});
+  var total=G.types.length+1;
+  $("#progressTrack").style.display="block";
+  $("#progressFill").style.width=Math.round((G.step/total)*100)+"%";
+}
+function startTimer(){
+  stopTimer();G.lastTick=Date.now();
+  G.timerId=setInterval(function(){
+    if(!G||!G.playing||G.paused){if(G)G.lastTick=Date.now();return}
+    var now=Date.now(),dt=(now-G.lastTick)/1000;G.lastTick=now;
+    var before=Math.ceil(G.timeLeft);
+    G.timeLeft-=dt;
+    var after=Math.ceil(G.timeLeft);
+    if(after!==before){
+      var t=$("#hudTimer");
+      if(t){t.querySelector("span").textContent=fmtTime(G.timeLeft);
+        t.classList.toggle("low",G.timeLeft<=60)}
+      document.body.classList.toggle("urgent",G.timeLeft<=60&&G.timeLeft>0);
+      setBgmUrgent(G.timeLeft<=60&&G.timeLeft>0);
+      if(G.timeLeft<=10&&G.timeLeft>0){sfx.tick();vibrate(15)}
+    }
+    if(G.timeLeft<=0){G.timeLeft=0;gameOver("시간이 다 됐어요. 범인의 흔적이 식기 전에 다시 도전해 봐요.")}
+  },200);
+}
+function stopTimer(){if(G&&G.timerId){clearInterval(G.timerId);G.timerId=null}}
+function renderIntro(){
+  renderHUD();
+  var sc=G.sc;
+  $("#view").innerHTML='<div class="scene-banner intro-banner zoom-in">'+sceneSVG(sc.scene)
+   +'<div class="cap"><h2>'+esc(sc.title)+'</h2><span>'+esc(sc.place)+' · '+esc(sc.timeLabel)+' · '+G.d.label+'</span></div></div>'
+   +'<div id="dialogueBox"></div>';
+  runDialogue(sc.intro,function(){
+    G.playing=true;startTimer();renderPuzzle();
+  });
+}
+/* 탐정과 미루가 무대에 서서 직접 대화한다.
+   말하는 쪽은 앞으로 나와 입·고개·손짓이 움직이고, 듣는 쪽은 고개를 끄덕이며 바라본다.
+   대사는 한 글자씩 나오고, 말풍선이나 캐릭터를 눌러도 다음으로 넘어간다. */
+function runDialogue(lines,done){
+  var box=$("#dialogueBox");if(!box){done();return}
+  var i=0,typing=false,timer=null,fullText="",finished=false;
+  var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.innerHTML='<div class="talk-stage turn-narrator enter" id="talkStage">'+talkBackdropSVG()
+   +'<div class="talk-bubble-wrap"><div class="talk-bubble" id="talkBubble" title="눌러서 다음 대사 보기">'
+   +'<span class="talk-name narrator" id="talkName">사건 기록</span>'
+   +'<p class="talk-text" id="talkText"><span id="talkTextSpan" aria-hidden="true"></span><span class="talk-caret" aria-hidden="true"></span></p>'
+   +'</div></div>'
+   +'<div class="talk-actors" id="talkActors" title="눌러서 다음 대사 보기">'
+   +'<figure class="actor actor-detective" id="actorDetective"><div class="actor-inner">'+detectiveTalkSVG()+'</div>'
+   +'<figcaption>탐정 한도윤</figcaption></figure>'
+   +'<figure class="actor actor-assistant" id="actorAssistant"><div class="actor-inner">'+assistantTalkSVG()+'</div>'
+   +'<figcaption>조수 미루</figcaption></figure></div>'
+   +'<div class="talk-controls"><span class="dots" id="talkCount"></span>'
+   +'<button class="skip" id="dlgSkip">건너뛰기</button>'
+   +'<button class="next-btn" id="dlgNext">다음 →</button></div></div>';
+  var stage=$("#talkStage"),bubble=$("#talkBubble"),nameEl=$("#talkName"),
+      textEl=$("#talkText"),span=$("#talkTextSpan"),countEl=$("#talkCount"),
+      nextBtn=$("#dlgNext"),skipBtn=$("#dlgSkip");
+  var actors={detective:$("#actorDetective"),assistant:$("#actorAssistant")};
+  setTimeout(function(){stage.classList.remove("enter")},1000);
+  function stopTyping(){
+    if(timer)clearInterval(timer);timer=null;typing=false;
+    stage.classList.remove("typing");nextBtn.classList.add("ready");
+    nextBtn.textContent=(i===lines.length-1?"수사 시작":"다음")+" →";
+  }
+  function completeLine(){span.textContent=fullText;stopTyping()}
+  function finish(){
+    if(finished)return;finished=true;
+    if(timer)clearInterval(timer);timer=null;
+    done();
+  }
+  function advance(){
+    if(finished)return;
+    sfx.click();vibrate(10);
+    if(typing){completeLine();return}
+    i++;
+    if(i>=lines.length)finish();else show();
+  }
+  function show(){
+    var line=lines[i];fullText=line.text;
+    var who=line.who==="detective"?["탐정 한도윤",""]:line.who==="assistant"?["조수 미루","assistant"]:["사건 기록","narrator"];
+    stage.className="talk-stage turn-"+line.who+(i===0?" enter":"");
+    var mood=line.text.indexOf("!")>=0?" excited":line.text.indexOf("?")>=0?" question":"";
+    ["detective","assistant"].forEach(function(key){
+      actors[key].className="actor actor-"+key
+       +(line.who===key?" speaking"+mood:line.who==="narrator"?"":" listening");
+    });
+    nameEl.className="talk-name "+who[1];
+    nameEl.innerHTML=who[0]+'<span class="talk-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    textEl.setAttribute("aria-label",who[0]+": "+fullText);
+    countEl.textContent=(i+1)+" / "+lines.length;
+    bubble.classList.remove("pop");void bubble.offsetWidth;bubble.classList.add("pop");
+    span.textContent="";
+    if(reduceMotion){completeLine();return}
+    typing=true;stage.classList.add("typing");
+    nextBtn.classList.remove("ready");nextBtn.textContent="한 번에 보기";
+    var pitch=line.who==="detective"?195:line.who==="assistant"?545:0,pos=0;
+    timer=setInterval(function(){
+      pos++;span.textContent=fullText.slice(0,pos);
+      if(pitch&&pos%4===0)tone(pitch+(pos%8===0?36:0),.035,0,"triangle",.011);
+      if(pos>=fullText.length)completeLine();
+    },30);
+  }
+  nextBtn.addEventListener("click",advance);
+  bubble.addEventListener("click",advance);
+  $("#talkActors").addEventListener("click",advance);
+  skipBtn.addEventListener("click",function(){sfx.click();finish()});
+  show();
+}
+function openOverlay(html){
+  G.paused=true;duckBgm(true);
+  var ov=$("#overlay");ov.innerHTML='<div class="sheet">'+html+'</div>';ov.classList.add("on");
+  ov.onclick=function(e){if(e.target===ov)closeOverlay()};
+}
+function closeOverlay(){
+  duckBgm(false);
+  $("#overlay").classList.remove("on");$("#overlay").innerHTML="";
+  if(G){G.paused=false;G.lastTick=Date.now()}
+}
+function openNotebook(){
+  var html='<h3>단서 수첩</h3><div class="paused-note">수첩을 보는 동안 타이머는 멈춰 있어요.</div>'
+   +'<p style="color:var(--muted);line-height:1.7;margin:0 0 8px">'+esc(G.sc.brief)+'</p>';
+  G.types.forEach(function(type,i){
+    var clue=G.clues[i],meta=G.sc.clueNames[type];
+    if(clue)html+='<div class="note-clue"><span style="color:var(--amber)">'+iconSVG(PUZZLE_META[type].clueIcon)+'</span><div><b>'+esc(meta[0])+'</b><span>'+esc(meta[1])+'</span></div></div>';
+    else html+='<div class="note-clue locked"><span style="color:var(--faint)">'+iconSVG("lock")+'</span><div><b>아직 찾지 못한 단서</b><span>'+PUZZLE_META[type].name+'에서 얻을 수 있어요.</span></div></div>';
+  });
+  html+='<div class="btn-row"><button class="btn" id="closeSheet">수사로 돌아가기</button></div>';
+  openOverlay(html);
+  $("#closeSheet").addEventListener("click",function(){sfx.click();closeOverlay()});
+}
+function openSettings(){
+  var html='<h3>설정</h3><div class="paused-note">설정을 보는 동안 타이머는 멈춰 있어요.</div>'
+   +'<div class="settings-box" style="border:0;padding:0">'+settingsHTML().replace(/<\/?div class="settings-box[^>]*>/g,"")+'</div>'
+   +'<div class="btn-row"><button class="btn ghost" id="quitCase">사건 포기하고 나가기</button>'
+   +'<button class="btn" id="closeSheet">계속 수사하기</button></div>';
+  openOverlay(html);
+  bindSettings($("#overlay"));
+  $("#closeSheet").addEventListener("click",function(){sfx.click();closeOverlay()});
+  $("#quitCase").addEventListener("click",function(){
+    closeOverlay();sfx.click();transitionTo(renderTitle);
+  });
+}
+
+/* ================= puzzle engine ================= */
+function puzzleShell(type,title,prompt,inner){
+  return '<div class="fade-up"><div class="puzzle-head"><span class="kicker">단서 '+(G.step+1)+' / '+(G.types.length+1)
+   +' · '+PUZZLE_META[type].name+' · '+G.d.label+' 전용</span><h2>'+title+'</h2></div>'
+   +'<p class="puzzle-prompt">'+prompt+'</p><div id="assistantLine"></div>'
+   +'<div class="panel" id="puzzlePanel">'+inner+'</div>'
+   +'<div class="feedback" id="feedback" role="status"></div>'
+   +'<div class="retry-row"><span>이 단서 재시도</span><span class="retry-pips" id="retryPips"></span>'
+   +'<span id="retryText"></span><span class="spacer"></span>'
+   +'<button class="hint-btn" id="hintBtn">미루의 힌트 (-'+G.d.hint+'점)</button></div></div>';
+}
+function renderRetry(){
+  var pips=$("#retryPips");if(!pips)return;
+  var h="";for(var i=0;i<5;i++)h+='<i class="'+(i<G.retries?"":"used")+'"></i>';
+  pips.innerHTML=h;
+  $("#retryText").textContent=G.retries+"번 남음 · 목숨 "+G.lives+"개";
+}
+function bindHint(hintText){
+  var b=$("#hintBtn");if(!b)return;
+  b.addEventListener("click",function(){
+    if(b.disabled)return;b.disabled=true;b.style.opacity=.45;
+    G.score=Math.max(0,G.score-G.d.hint);G.hintCount++;
+    sfx.click();vibrate(15);renderHUD();renderRetry();
+    $("#assistantLine").innerHTML='<div class="assistant-line">'+assistantSVG()
+     +'<div><b>미루의 힌트</b><br>'+esc(hintText)+'</div></div>';
+  });
+}
+function feedback(good,title,msg){
+  var f=$("#feedback");if(!f)return;
+  f.className="feedback show "+(good?"good":"bad");
+  f.innerHTML="<b>"+esc(title)+"</b>"+esc(msg||"");
+}
+function addScore(n){G.score=Math.max(0,G.score+n);renderHUD();renderRetry()}
+/* returns true if puzzle should be force-finished (retries exhausted) */
+function failAttempt(msg){
+  G.retries--;G.wrongCount++;
+  addScore(-G.d.wrong);
+  sfx.bad();vibrate([70,40,70]);
+  var panel=$("#puzzlePanel");
+  if(panel){panel.classList.remove("shake");void panel.offsetWidth;panel.classList.add("shake")}
+  if(G.retries>0){
+    feedback(false,"아직 아니에요",msg+" 재시도가 "+G.retries+"번 남았어요.");
+    renderRetry();return false;
+  }
+  G.lives--;renderHUD();
+  if(G.lives<=0){
+    feedback(false,"목숨을 모두 잃었어요",msg);
+    setTimeout(function(){gameOver("목숨 3개를 모두 잃었어요. 단서를 다시 읽고 천천히 도전해 봐요.")},1100);
+    return true;
+  }
+  feedback(false,"재시도를 다 썼어요","목숨이 1개 줄었어요. 미루가 단서를 대신 정리해 줄게요.");
+  renderRetry();
+  return true;
+}
+function solvePuzzle(explain,points){
+  if(G._solved)return;G._solved=true;
+  if(G.raf)cancelAnimationFrame(G.raf);
+  addScore(points==null?120:points);
+  G.solvedCount++;
+  sfx.good();vibrate([25,40,25]);
+  feedback(true,"단서를 찾았어요!",explain);
+  var type=G.types[G.step];
+  G.clues[G.step]=true;records.clues++;store.set("records",records);
+  setTimeout(function(){showCluePop(type)},950);
+}
+function forceFinish(explain){
+  if(G._solved)return;G._solved=true;
+  if(G.raf)cancelAnimationFrame(G.raf);
+  var type=G.types[G.step];
+  G.clues[G.step]=true;
+  setTimeout(function(){showCluePop(type,explain)},1300);
+}
+function showCluePop(type,note){
+  if(!G||G.lives<=0)return;
+  var meta=G.sc.clueNames[type];
+  var pop=$("#cluePop");
+  pop.innerHTML='<div class="clue-card"><div class="tag">CLUE '+(G.step+1)+' · 단서 수집</div>'
+   +'<div style="color:#b07d2b">'+iconSVG(PUZZLE_META[type].clueIcon)+'</div>'
+   +'<h3>'+esc(meta[0])+'</h3><p>'+esc(note||meta[1])+'</p>'
+   +'<button class="btn" id="clueNext">'+(G.step>=G.types.length-1?"보고서 작성하러 가기":"다음 단서로")+' →</button></div>';
+  pop.classList.add("on");sfx.clue();vibrate(30);
+  $("#clueNext").addEventListener("click",function(){
+    pop.classList.remove("on");pop.innerHTML="";sfx.click();
+    G.step++;G.retries=5;G._solved=false;
+    renderHUD();
+    if(G.step>=G.types.length)renderReport();else renderPuzzle();
+    window.scrollTo(0,0);
+  });
+}
+function renderPuzzle(){
+  G._solved=false;G.retries=5;
+  renderHUD();
+  var type=G.types[G.step];
+  ({logs:renderLogs,triage:renderTriage,timing:renderTiming,
+    order:renderOrder,rule:renderRule,password:renderPassword}[type])();
+  renderRetry();
+}
+function fillTemplate(t){
+  return t.replace("{n}",rnd(3,940)).replace("{user}",pick(["minji","junho","sora","taewoo","hana"]));
+}
+function randomTime(){
+  return String(rnd(0,5)).padStart(2,"0")+":"+String(rnd(0,59)).padStart(2,"0")+":"+String(rnd(0,59)).padStart(2,"0");
+}
+function randomIP(){return pick(["203.0.113.","198.51.100.","192.0.2."])+rnd(4,250)}
+
+/* ---- 1. logs ---- */
+function renderLogs(){
+  var sc=G.sc,count=G.d.logs;
+  var goods=shuffle(sc.logGood).slice(0,count-1).map(function(t){
+    return{text:fillTemplate(t),bad:false}});
+  var bad={text:fillTemplate(sc.logBad),bad:true};
+  var lines=shuffle(goods.concat([bad]));
+  var html=puzzleShell("logs","이상한 한 줄을 찾아요",sc.logPrompt,
+    '<div class="log-list">'+lines.map(function(l,i){
+      return '<button class="log-line" data-i="'+i+'"><span class="t">'+randomTime()+'</span>  '
+       +esc(l.text)+' <span class="t">· '+randomIP()+'</span></button>'}).join("")+'</div>');
+  $("#view").innerHTML=html;bindHint(sc.logHint);
+  document.querySelectorAll(".log-line").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(G._solved||btn.disabled)return;
+      var line=lines[parseInt(btn.dataset.i,10)];
+      if(line.bad){
+        btn.classList.add("right");btn.disabled=true;
+        solvePuzzle("맞아요. 평소와 다른 시간·장소·계정이 한 줄에 겹쳐 있어요.");
+      }else{
+        btn.classList.add("wrong");btn.disabled=true;
+        if(failAttempt("이 줄은 평소 기록과 비슷해요. 시간과 장소를 같이 봐요."))
+          forceFinish("미루가 대신 찾았어요: "+fillTemplate(sc.logBad));
+      }
+    });
+  });
+}
+
+/* ---- 2. triage (swipe) ---- */
+function renderTriage(){
+  /* 이 난이도 전용 경보 풀에서만 뽑는다 */
+  var tierPool=TRIAGE_POOL.filter(function(a){return a.tier===G.diff});
+  var queue=shuffle(tierPool).slice(0,G.d.triage);
+  var idx=0,correct=0;
+  var prompt=G.diff==="easy"
+    ?"야간 근무 중 경보가 하나씩 와요. <b>정상</b>이면 왼쪽, <b>차단</b>이면 오른쪽으로 밀거나 버튼을 눌러요."
+    :G.diff==="normal"
+    ?"맥락을 같이 봐야 하는 경보예요. 승인 기록과 평소 패턴을 보고 <b>정상</b>은 왼쪽, <b>차단</b>은 오른쪽으로 밀어요."
+    :"결정 단서가 숨어 있는 경보예요. 승인 기록·만료일·대상 변경을 확인하고 <b>정상</b>은 왼쪽, <b>차단</b>은 오른쪽으로 밀어요.";
+  $("#view").innerHTML=puzzleShell("triage","경보를 분류해요",prompt,
+    '<div class="triage-stage" id="triageStage"></div>'
+    +'<div class="triage-btns"><button class="ok" id="triOk">← 정상</button>'
+    +'<button class="block" id="triBlock">차단 →</button></div>'
+    +'<div class="triage-count" id="triCount"></div>');
+  bindHint(G.diff==="easy"
+    ?"한 번의 실수와 예정된 작업은 정상일 때가 많아요. 반복, 새벽, 평소와 다른 장소가 겹치면 차단이에요."
+    :G.diff==="normal"
+    ?"승인 기록이 있고 평소 패턴과 같으면 정상이에요. 권한이 갑자기 넓어지거나 대량으로 나가면 차단이에요."
+    :"겉모습이 아니라 결정 단서를 봐요. 승인·신고·만료일이 맞으면 정상, 대상이 바뀌거나 기록을 지우려 하면 차단이에요.");
+  function showCard(){
+    var stage=$("#triageStage");if(!stage)return;
+    if(idx>=queue.length){
+      var pts=Math.round(120*correct/queue.length);
+      if(correct>=Math.ceil(queue.length/2))solvePuzzle(queue.length+"개 중 "+correct+"개를 맞혔어요. 야간 근무, 통과예요.",pts);
+      else if(failAttempt("분류가 많이 어긋났어요."))forceFinish("미루가 경보를 대신 분류했어요. 반복과 평소와 다른 장소를 같이 보는 게 핵심이에요.");
+      else{idx=0;correct=0;queue=shuffle(tierPool).slice(0,G.d.triage);showCard()}
+      return;
+    }
+    var a=queue[idx];
+    stage.innerHTML='<div class="triage-card" id="triCard"><span class="verdict ok">정상</span><span class="verdict block">차단</span>'
+     +'<div class="src">'+esc(a.src)+' · '+esc(G.sc.place)+'</div><h3>'+esc(a.title)+'</h3><p>'+esc(a.desc)+'</p></div>';
+    $("#triCount").textContent=(idx+1)+" / "+queue.length+" · 맞힌 경보 "+correct+"개";
+    var card=$("#triCard"),startX=null,dx=0;
+    card.addEventListener("pointerdown",function(e){startX=e.clientX;dx=0;card.setPointerCapture(e.pointerId)});
+    card.addEventListener("pointermove",function(e){
+      if(startX===null)return;dx=e.clientX-startX;
+      card.style.transform="translateX("+dx+"px) rotate("+(dx/28)+"deg)";
+      card.querySelector(".verdict.ok").style.opacity=dx<-24?1:0;
+      card.querySelector(".verdict.block").style.opacity=dx>24?1:0;
+    });
+    card.addEventListener("pointerup",function(){
+      if(startX===null)return;startX=null;
+      if(Math.abs(dx)>72)judge(dx>0);
+      else{card.style.transform="";card.querySelectorAll(".verdict").forEach(function(v){v.style.opacity=0})}
+    });
+    card.addEventListener("pointercancel",function(){startX=null;card.style.transform=""});
+  }
+  function judge(block){
+    if(G._solved||idx>=queue.length)return;
+    var a=queue[idx];sfx.swipe();vibrate(18);
+    if(block===a.bad){correct++;addScore(12);feedback(true,"맞게 분류했어요",a.why)}
+    else{
+      if(failAttempt(a.why)){idx=queue.length;forceFinish("미루가 남은 경보를 대신 분류했어요.");return}
+    }
+    idx++;setTimeout(showCard,block===a.bad?650:1050);
+  }
+  $("#triOk").addEventListener("click",function(){judge(false)});
+  $("#triBlock").addEventListener("click",function(){judge(true)});
+  showCard();
+}
+
+/* ---- 3. timing (hold & release) ---- */
+function renderTiming(){
+  var zoneW=G.d.zone;
+  var zoneStart=G.diff==="easy"?rnd(38,62):G.diff==="normal"?rnd(44,70):rnd(52,78);
+  var packetCount=G.diff==="easy"?3:G.diff==="normal"?4:5;
+  var packetBase=G.diff==="easy"?2.8:G.diff==="normal"?2.1:1.6;
+  var tierNote=G.diff==="easy"?" 구간이 넓고 힘이 천천히 차요."
+    :G.diff==="normal"?" 구간이 좁아지고 패킷이 빨라졌어요."
+    :" 구간이 가장 좁고, 누를수록 힘이 차는 속도가 빨라져요.";
+  $("#view").innerHTML=puzzleShell("timing","차단막을 정확한 힘으로",
+    esc(G.sc.timingLabel)+" <b>버튼을 길게 눌러</b> 힘을 모으고, 초록 구간에서 <b>놓아요</b>."+tierNote,
+    '<div class="packet-lane" aria-hidden="true"><div class="shield"></div>'
+    +Array.from({length:packetCount},function(_,i){
+      return '<span class="packet" style="animation-duration:'+(packetBase-i*0.22)+'s;animation-delay:'+(i*0.55)+'s">PKT</span>'}).join("")
+    +'</div><div class="charge-wrap"><div class="charge-track">'
+    +'<div class="charge-zone" style="left:'+zoneStart+'%;width:'+zoneW+'%"></div>'
+    +'<div class="charge-fill" id="chargeFill"></div></div>'
+    +'<div class="charge-labels"><span>약함</span><span>차단 구간</span><span>과충전</span></div></div>'
+    +'<button class="hold-btn" id="holdBtn">길게 눌러 힘 모으기</button>');
+  bindHint(G.diff==="hard"
+    ?"어려움에서는 누를수록 속도가 빨라져요. 구간에 닿기 전에 미리 손을 뗄 준비를 해요."
+    :"초록 구간에 닿기 조금 전에 손을 떼면 돼요. 너무 오래 누르면 과충전으로 실패해요.");
+  var btn=$("#holdBtn"),fill=$("#chargeFill"),power=0,holding=false,last=0;
+  function loop(ts){
+    if(!holding)return;
+    if(last)power+=(ts-last)/1000*G.d.speed*(G.diff==="hard"?1+power/160:1);
+    last=ts;
+    fill.style.width=Math.min(100,power)+"%";
+    if(power>=100){release(true);return}
+    G.raf=requestAnimationFrame(loop);
+  }
+  function press(e){if(G._solved||holding)return;e.preventDefault();
+    holding=true;power=0;last=0;fill.style.width="0";
+    btn.classList.add("holding");btn.textContent="놓으면 차단!";vibrate(12);
+    G.raf=requestAnimationFrame(loop)}
+  function release(over){
+    if(!holding)return;holding=false;
+    btn.classList.remove("holding");btn.textContent="길게 눌러 힘 모으기";
+    if(G.raf)cancelAnimationFrame(G.raf);
+    var p=Math.round(power);
+    if(!over&&p>=zoneStart&&p<=zoneStart+zoneW){
+      fill.style.background="var(--green)";
+      var center=zoneStart+zoneW/2,bonus=Math.abs(p-center)<=zoneW/6?40:0;
+      solvePuzzle("차단 성공! 힘 "+p+"에서 정확히 막았어요."+(bonus?" 한가운데라 보너스 점수예요.":""),120+bonus);
+    }else{
+      fill.style.background="var(--red)";
+      var msg=over?"과충전됐어요. 조금 일찍 놓아 봐요.":(p<zoneStart?"힘이 부족했어요. 조금 더 눌러 봐요.":"너무 세게 눌렀어요. 조금 일찍 놓아 봐요.");
+      if(failAttempt(msg+" (내 힘 "+p+", 구간 "+zoneStart+"~"+(zoneStart+zoneW)+")"))
+        forceFinish("미루가 차단막을 대신 올렸어요. 길게 눌렀다 초록 구간에서 놓는 게 핵심이에요.");
+      setTimeout(function(){fill.style.width="0";fill.style.background="var(--blue)"},700);
+    }
+  }
+  btn.addEventListener("pointerdown",press);
+  btn.addEventListener("pointerup",function(){release(false)});
+  btn.addEventListener("pointerleave",function(){if(holding)release(false)});
+  btn.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&!e.repeat)press(e)});
+  btn.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter")release(false)});
+}
+
+/* ---- 4. order ---- */
+function renderOrder(){
+  var steps=G.sc.orderSteps,display=shuffle(steps.map(function(s,i){return{text:s,idx:i}}));
+  var next=0;
+  $("#view").innerHTML=puzzleShell("order","대응 순서를 맞춰요",
+    esc(G.sc.orderTitle)+" <b>먼저 할 일부터</b> 차례로 눌러요.",
+    '<div class="order-grid">'+display.map(function(s){
+      return '<button class="order-card" data-idx="'+s.idx+'"><span class="num">?</span><span>'+esc(s.text)+'</span></button>'}).join("")+'</div>');
+  bindHint(G.sc.orderHint);
+  document.querySelectorAll(".order-card").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(G._solved||btn.disabled)return;
+      var idx=parseInt(btn.dataset.idx,10);
+      if(idx===next){
+        btn.disabled=true;btn.classList.add("locked");
+        btn.querySelector(".num").textContent=next+1;
+        next++;sfx.click();vibrate(15);addScore(10);
+        if(next>=steps.length)solvePuzzle("순서가 맞아요. "+G.sc.orderHint,90);
+        else feedback(true,"좋아요","다음 순서를 골라 봐요. ("+next+" / "+steps.length+")");
+      }else{
+        if(failAttempt("그 일은 아직 순서가 아니에요. 피해를 먼저 멈추는 쪽을 생각해 봐요."))
+          forceFinish("미루가 순서를 정리했어요: "+steps.join(" → "));
+      }
+    });
+  });
+}
+
+/* ---- 5. rule threshold ---- */
+function renderRule(){
+  /* 난이도마다 막대 수와 정상·공격 간격이 다르다.
+     쉬움은 간격이 넓고, 어려움은 간격이 좁아 오탐 0개가 목표다.
+     어느 난이도든 정답 기준선이 존재하도록 간격을 보장한다. */
+  var cfg=G.diff==="easy"?{n:7,a:3,nMax:35,aMin:70,fp:1}
+    :G.diff==="normal"?{n:9,a:4,nMax:48,aMin:56,fp:1}
+    :{n:11,a:5,nMax:rnd(46,54),fp:0};
+  if(G.diff==="hard")cfg.aMin=cfg.nMax+4;
+  var normals=[],attacks=[],i;
+  for(i=0;i<cfg.n;i++)normals.push(rnd(6,cfg.nMax));
+  for(i=0;i<cfg.a;i++)attacks.push(rnd(cfg.aMin,96));
+  normals[0]=cfg.nMax;attacks[0]=cfg.aMin;
+  var all=shuffle(normals.map(function(v){return{v:v,bad:false}}).concat(attacks.map(function(v){return{v:v,bad:true}})));
+  var maxV=100,threshold=50;
+  function stats(t){
+    var caught=attacks.filter(function(v){return v>=t}).length;
+    var fp=normals.filter(function(v){return v>=t}).length;
+    return{caught:caught,fp:fp};
+  }
+  function chart(t){
+    var w=640,h=190,bw=w/all.length;
+    var s='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="탐지 룰 그래프">';
+    all.forEach(function(d,i){
+      var bh=d.v/maxV*(h-34),x=i*bw+bw*0.18,y=h-24-bh;
+      var hit=d.v>=t;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+(bw*0.64)+'" height="'+bh+'" rx="3" fill="'
+       +(d.bad?"#e5534b":"#4c8dff")+'" opacity="'+(hit?1:0.32)+'"/>';
+    });
+    var ty=h-24-t/maxV*(h-34);
+    s+='<line x1="0" y1="'+ty+'" x2="'+w+'" y2="'+ty+'" stroke="#e0a63c" stroke-width="3" stroke-dasharray="8 5"/>';
+    s+='<text x="8" y="'+(ty-8)+'" fill="#e0a63c" font-size="15" font-weight="700">기준선 '+t+'</text>';
+    s+='<line x1="0" y1="'+(h-24)+'" x2="'+w+'" y2="'+(h-24)+'" stroke="#2b3850" stroke-width="2"/></svg>';
+    return s;
+  }
+  var fpGoal=cfg.fp;
+  $("#view").innerHTML=puzzleShell("rule","탐지 룰의 기준선을 정해요",
+    "<b>"+esc(G.sc.ruleLabel)+"</b> 그래프예요. 슬라이더로 기준선을 움직여 <b>공격 "+cfg.a+"개를 모두 잡고</b>, "
+    +"정상인데 울리는 오탐은 <b>"+fpGoal+"개 이하</b>로 만들어요."
+    +(G.diff==="hard"?" 정상과 공격의 간격이 좁으니 한 칸씩 움직여 봐요.":""),
+    '<div class="rule-chart" id="ruleChart"></div>'
+    +'<div class="rule-legend"><span><i style="background:#4c8dff"></i>정상</span>'
+    +'<span><i style="background:#e5534b"></i>공격</span><span>흐린 막대는 기준선 아래라 탐지되지 않아요</span></div>'
+    +'<input type="range" id="ruleRange" min="5" max="98" value="50" aria-label="탐지 기준선">'
+    +'<div class="rule-stats"><div><b id="rsCaught">-</b><span>잡은 공격 / '+cfg.a+'</span></div>'
+    +'<div><b id="rsFp">-</b><span>오탐 개수</span></div>'
+    +'<div><b id="rsTh">50</b><span>현재 기준선</span></div></div>'
+    +'<div class="btn-row"><button class="btn" id="ruleSubmit">이 기준선으로 확정</button></div>');
+  bindHint(G.diff==="hard"
+    ?"가장 높은 파란 막대와 가장 낮은 빨간 막대 사이, 좁은 틈에 기준선을 넣어요."
+    :"기준선이 낮으면 오탐이 늘고, 높으면 공격을 놓쳐요. 빨간 막대 중 가장 낮은 것 바로 아래가 좋아요.");
+  function update(){
+    threshold=parseInt($("#ruleRange").value,10);
+    $("#ruleChart").innerHTML=chart(threshold);
+    var st=stats(threshold);
+    $("#rsCaught").textContent=st.caught;$("#rsFp").textContent=st.fp;$("#rsTh").textContent=threshold;
+    $("#rsCaught").style.color=st.caught===cfg.a?"var(--green)":"var(--red)";
+    $("#rsFp").style.color=st.fp<=fpGoal?"var(--green)":"var(--amber)";
+  }
+  $("#ruleRange").addEventListener("input",update);update();
+  $("#ruleSubmit").addEventListener("click",function(){
+    if(G._solved)return;
+    var st=stats(threshold);
+    if(st.caught===cfg.a&&st.fp<=fpGoal)
+      solvePuzzle("기준선 "+threshold+"에서 공격을 모두 잡고 오탐은 "+st.fp+"개예요. 좋은 룰이에요.");
+    else{
+      var msg=st.caught<cfg.a?"공격 "+(cfg.a-st.caught)+"개를 놓쳤어요. 기준선을 낮춰 봐요."
+        :"오탐이 "+st.fp+"개예요. 기준선을 조금 높여 봐요.";
+      if(failAttempt(msg))forceFinish("미루가 기준선을 조정했어요. 공격은 다 잡고 오탐은 줄이는 지점이 핵심이에요.");
+    }
+  });
+}
+
+/* ---- 6. password ---- */
+function renderPassword(){
+  var need=G.diff==="easy"?3:4;
+  /* 이 난이도 전용 재료 풀에서만 뽑는다 */
+  var tierPool=PW_POOL.filter(function(p){return p.tier===G.diff});
+  var pool=shuffle(tierPool).slice(0,G.diff==="easy"?6:8);
+  /* guarantee a solvable set */
+  if(pool.filter(function(p){return p.pts>0}).length<need)
+    pool=shuffle(tierPool.filter(function(p){return p.pts>0}).slice(0,need)
+      .concat(shuffle(tierPool.filter(function(p){return p.pts<=0})).slice(0,pool.length-need)));
+  var selected={},goal=need*24;
+  $("#view").innerHTML=puzzleShell("password","비밀번호를 버티게 만들어요",
+    "<b>"+esc(G.sc.account)+"</b>의 새 비밀번호 재료 <b>"+need+"개</b>를 골라요. 강도 "+goal+" 이상이면 공격을 버틸 수 있어요.",
+    '<div class="pw-grid">'+pool.map(function(p,i){
+      return '<button class="pw-chip" data-i="'+i+'" aria-pressed="false">'+esc(p.label)
+       +'<small>'+esc(p.sub)+'</small></button>'}).join("")+'</div>'
+    +'<div class="meter"><i id="pwMeter"></i></div>'
+    +'<div class="meter-label"><span id="pwLabel">재료를 골라 봐요</span><span id="pwCount">0 / '+need+'</span></div>'
+    +'<div class="btn-row"><button class="btn" id="pwSubmit">이 조합으로 잠그기</button></div>'
+    +'<div class="endure" id="endureBox"><p style="color:var(--muted);line-height:1.65;margin:0 0 10px">'
+    +'공격이 몰려와요. <b style="color:var(--text)">버튼을 길게 눌러</b> 비밀번호가 버티는 동안 막아 봐요.</p>'
+    +'<div class="bar"><i id="endureBar"></i></div>'
+    +'<button class="hold-btn" id="endureBtn">길게 눌러 버티기</button></div>');
+  bindHint(G.diff==="easy"
+    ?"길게, 다르게, 외우기 쉽게가 핵심이에요. 생일이나 1234 같은 재료는 강도를 깎아요."
+    :G.diff==="normal"
+    ?"복구 경로와 2단계 인증까지 챙기면 강해져요. 계절·연도·키보드 순서 같은 재료는 피하세요."
+    :"패스키와 보안 키 같은 심화 재료가 강해요. 한 글자만 바꾸는 재료는 은근히 약해요.");
+  function strength(){
+    return Object.keys(selected).reduce(function(sum,k){return sum+pool[k].pts},0);
+  }
+  function update(){
+    var s=Math.max(0,strength()),n=Object.keys(selected).length;
+    var m=$("#pwMeter");m.style.width=Math.min(100,s)+"%";
+    m.style.background=s>=goal?"var(--green)":s>=goal*0.6?"var(--amber)":"var(--red)";
+    $("#pwCount").textContent=n+" / "+need;
+    $("#pwLabel").textContent=n===0?"재료를 골라 봐요":"현재 강도 "+s+" / 목표 "+goal;
+  }
+  document.querySelectorAll(".pw-chip").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(G._solved)return;
+      var i=btn.dataset.i;
+      if(selected[i]){delete selected[i];btn.setAttribute("aria-pressed","false")}
+      else{
+        if(Object.keys(selected).length>=need){toast("재료는 "+need+"개까지예요. 하나를 빼고 골라 봐요");return}
+        selected[i]=true;btn.setAttribute("aria-pressed","true");
+      }
+      sfx.click();vibrate(10);update();
+    });
+  });
+  update();
+  $("#pwSubmit").addEventListener("click",function(){
+    if(G._solved)return;
+    var keys=Object.keys(selected);
+    if(keys.length<need){toast("재료를 "+need+"개 골라야 해요");return}
+    var fatal=keys.some(function(k){return pool[k].fatal});
+    var s=strength();
+    if(!fatal&&s>=goal){
+      feedback(true,"강한 조합이에요","이제 공격을 버티는 단계예요. 아래 버튼을 길게 눌러 봐요.");
+      sfx.good();vibrate(25);
+      $("#pwSubmit").disabled=true;
+      document.querySelectorAll(".pw-chip").forEach(function(b){b.disabled=true});
+      startEndure();
+    }else{
+      var msg=fatal?"약한 재료가 섞여 있어요. 추측하기 쉬운 재료는 빼 봐요."
+        :"강도가 "+s+"라 목표 "+goal+"에 못 미쳐요. 더 긴 재료를 골라 봐요.";
+      if(failAttempt(msg))forceFinish("미루가 새 비밀번호를 만들었어요. 길게, 다르게, 외우기 쉽게가 핵심이에요.");
+    }
+  });
+  function startEndure(){
+    var box=$("#endureBox");box.classList.add("show");
+    box.scrollIntoView({behavior:"smooth",block:"center"});
+    var btn=$("#endureBtn"),bar=$("#endureBar"),prog=0,holding=false,last=0,wave=0;
+    function loop(ts){
+      if(!holding)return;
+      if(last){prog+=(ts-last)/(G.diff==="easy"?2000:G.diff==="normal"?2800:3600)*100;
+        if(Math.floor(prog/25)>wave){wave=Math.floor(prog/25);tone(330+wave*110,.12,0,"triangle",.09);vibrate(20)}}
+      last=ts;bar.style.width=Math.min(100,prog)+"%";
+      if(prog>=100){holding=false;btn.disabled=true;btn.textContent="버텨 냈어요!";
+        solvePuzzle("공격이 비밀번호를 뚫지 못했어요. 길고 다른 비밀번호의 힘이에요.");return}
+      G.raf=requestAnimationFrame(loop);
+    }
+    btn.addEventListener("pointerdown",function(e){e.preventDefault();holding=true;last=0;
+      btn.classList.add("holding");G.raf=requestAnimationFrame(loop)});
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+      btn.addEventListener(ev,function(){holding=false;btn.classList.remove("holding")});
+    });
+  }
+}
+
+/* ================= report (word blocks) ================= */
+function renderReport(){
+  G._solved=false;G.retries=5;
+  renderHUD();
+  var sc=G.sc,answers=sc.reportAnswers;
+  /* 함정 블록도 난이도 전용 풀에서 뽑고, 정답과 겹치는 블록은 제외한다 */
+  var distractPool=G.diff==="easy"?sc.reportDistract
+    :REPORT_DISTRACT_TIER[G.diff].filter(function(b){return answers.indexOf(b)<0});
+  var blocks=shuffle(answers.concat(shuffle(distractPool).slice(0,G.d.distract)));
+  var placed=answers.map(function(){return null});
+  var locked=answers.map(function(){return false});
+  var selectedSlot=null;
+  var textHTML=sc.reportParts.map(function(part){
+    if(part===null){
+      var i=renderReport._slot=(renderReport._slot||0);
+      renderReport._slot++;
+      return '<button class="slot" data-slot="'+i+'" aria-label="빈칸 '+(i+1)+'">빈칸</button>';
+    }
+    return esc(part);
+  }).join("");
+  renderReport._slot=0;
+  $("#view").innerHTML='<div class="fade-up"><div class="puzzle-head"><span class="kicker">마지막 단계 · 보고서 작성</span>'
+   +'<h2>단어 블록으로 보고서를 완성해요</h2></div>'
+   +'<p class="puzzle-prompt">모은 단서를 근거로 빈칸을 채워요. 블록을 <b>눌러서</b> 넣거나, <b>끌어다</b> 놓을 수 있어요. '
+   +'채운 칸을 누르면 블록이 돌아와요. 함정 블록도 섞여 있어요.</p><div id="assistantLine"></div>'
+   +'<div class="report-paper" id="puzzlePanel"><h3>'+esc(sc.title)+' — 수사 보고서</h3>'
+   +'<div class="sub">관제 탐정 한도윤 · 조수 미루 · '+esc(sc.place)+'</div>'
+   +'<div class="report-text">'+textHTML+'</div></div>'
+   +'<div class="block-bank" id="blockBank">'
+   +blocks.map(function(b){return '<button class="word-block" draggable="true" data-block="'+esc(b)+'">'+esc(b)+'</button>'}).join("")
+   +'</div><div class="feedback" id="feedback" role="status"></div>'
+   +'<div class="retry-row"><span>보고서 재시도</span><span class="retry-pips" id="retryPips"></span>'
+   +'<span id="retryText"></span><span class="spacer"></span>'
+   +'<button class="hint-btn" id="hintBtn">미루의 힌트 (-'+G.d.hint+'점)</button></div>'
+   +'<div class="btn-row"><button class="btn" id="reportSubmit">보고서 제출하고 채점받기</button></div></div>';
+  bindHint("수첩의 단서를 떠올려 봐요. 첫 빈칸은 사건의 시작, 마지막 빈칸은 먼저 해야 할 대응이에요.");
+  renderRetry();
+  function refresh(){
+    document.querySelectorAll(".slot").forEach(function(slot){
+      var i=parseInt(slot.dataset.slot,10);
+      slot.textContent=placed[i]||"빈칸";
+      slot.classList.toggle("filled",!!placed[i]);
+      slot.classList.toggle("correct",locked[i]);
+      slot.classList.toggle("selected",selectedSlot===i);
+      slot.disabled=locked[i];
+    });
+    document.querySelectorAll(".word-block").forEach(function(b){
+      b.classList.toggle("used",placed.indexOf(b.dataset.block)>=0);
+    });
+  }
+  function place(block,slotIdx){
+    if(G._solved)return;
+    var target=slotIdx;
+    if(target===null||target===undefined||locked[target])
+      target=placed.findIndex(function(p,i){return !p&&!locked[i]});
+    if(target<0){toast("빈칸이 없어요. 채운 칸을 눌러 블록을 빼 봐요");return}
+    var existing=placed.indexOf(block);
+    if(existing>=0&&!locked[existing])placed[existing]=null;
+    placed[target]=block;selectedSlot=null;
+    sfx.click();vibrate(14);refresh();
+  }
+  document.querySelectorAll(".word-block").forEach(function(b){
+    b.addEventListener("click",function(){place(b.dataset.block,selectedSlot)});
+    b.addEventListener("dragstart",function(e){
+      e.dataTransfer.setData("text/plain",b.dataset.block);
+      e.dataTransfer.effectAllowed="move";
+    });
+  });
+  document.querySelectorAll(".slot").forEach(function(slot){
+    var i=parseInt(slot.dataset.slot,10);
+    slot.addEventListener("click",function(){
+      if(G._solved||locked[i])return;
+      if(placed[i]){placed[i]=null;sfx.click();refresh()}
+      else{selectedSlot=(selectedSlot===i?null:i);sfx.click();refresh();
+        if(selectedSlot!==null)toast("이제 넣을 단어 블록을 눌러요")}
+    });
+    slot.addEventListener("dragover",function(e){e.preventDefault()});
+    slot.addEventListener("drop",function(e){
+      e.preventDefault();
+      var block=e.dataTransfer.getData("text/plain");
+      if(block)place(block,i);
+    });
+  });
+  refresh();
+  $("#reportSubmit").addEventListener("click",function(){
+    if(G._solved)return;
+    if(placed.some(function(p){return !p})){toast("빈칸을 모두 채워야 제출할 수 있어요");return}
+    var correct=0;
+    placed.forEach(function(p,i){if(p===answers[i]){correct++;locked[i]=true}});
+    G.reportCorrect=Math.max(G.reportCorrect,correct);
+    if(correct===answers.length){
+      G._solved=true;refresh();
+      addScore(280);sfx.stamp();vibrate([40,60,40]);
+      feedback(true,"보고서 완성!","빈칸 "+answers.length+"개를 모두 맞혔어요.");
+      setTimeout(function(){finishCase(true)},1300);
+    }else{
+      placed=placed.map(function(p,i){return locked[i]?p:null});
+      refresh();
+      var msg=answers.length+"개 중 "+correct+"개가 맞아요. 맞은 칸은 고정했으니 나머지를 다시 생각해 봐요.";
+      if(failAttempt(msg)){
+        if(G.lives>0){
+          placed=answers.slice();locked=answers.map(function(){return true});refresh();
+          G._solved=true;
+          setTimeout(function(){finishCase(true)},1500);
+        }
+      }
+    }
+  });
+}
+
+/* ================= ending / result / share ================= */
+function gradeOf(total){
+  if(total>=1250)return"S";if(total>=1000)return"A";
+  if(total>=750)return"B";if(total>=480)return"C";return"D";
+}
+function finishCase(success){
+  G.playing=false;stopTimer();
+  document.body.classList.remove("urgent");
+  var timeBonus=success?Math.min(240,Math.round(G.timeLeft*(G.diff==="easy"?0.5:G.diff==="normal"?0.8:1.2))):0;
+  var livesBonus=success?G.lives*60:0;
+  var subtotal=G.score+timeBonus+livesBonus;
+  var total=Math.round(subtotal*G.d.mult);
+  var grade=success?gradeOf(total):"-";
+  var isNewBest=false,newBadge=false;
+  if(success){
+    if(!records.badges[G.sc.id]){records.badges[G.sc.id]=true;newBadge=true}
+    records.cleared[G.sc.id]=true;
+    if(!records.best[G.sc.id]||total>records.best[G.sc.id]){records.best[G.sc.id]=total;isNewBest=true}
+    records.totalScore+=total;
+    store.set("records",records);
+  }
+  var result={success:success,total:total,grade:grade,timeBonus:timeBonus,
+    livesBonus:livesBonus,isNewBest:isNewBest,newBadge:newBadge};
+  transitionTo(function(){renderResult(result)});
+}
+function gameOver(reason){
+  if(!G||G._over)return;G._over=true;
+  G.playing=false;stopTimer();
+  document.body.classList.remove("urgent");
+  if(G.raf)cancelAnimationFrame(G.raf);
+  $("#cluePop").classList.remove("on");
+  sfx.bad();vibrate([90,60,90]);
+  var total=Math.round(G.score*G.d.mult*0.5);
+  transitionTo(function(){
+    renderResult({success:false,total:total,grade:"-",reason:reason,
+      timeBonus:0,livesBonus:0,isNewBest:false,newBadge:false});
+  });
+}
+function shareText(r){
+  var lines=["관제 탐정 게임 — "+G.sc.title+" ("+G.d.label+(G.isRandom?", 랜덤 No."+G.seed:"")+")"];
+  if(r.success){
+    lines.push("사건 해결! 등급 "+r.grade+" · "+r.total.toLocaleString()+"점");
+    lines.push("단서 "+G.solvedCount+"/6 · 보고서 "+G.reportCorrect+"/"+G.sc.reportAnswers.length
+      +" · 남은 목숨 "+G.lives+" · 남은 시간 "+fmtTime(G.timeLeft));
+    lines.push("배지: "+G.sc.badge+" / 현재 등급: "+rankOf());
+  }else{
+    lines.push("사건 미해결 · "+r.total.toLocaleString()+"점 · 단서 "+G.solvedCount+"/6");
+  }
+  lines.push("탐정 한도윤과 조수 미루의 관제 수사 기록");
+  return lines.join("\n");
+}
+function renderResult(r){
+  setBgmMood(r.success?"result":"fail");
+  renderHUD();
+  $("#progressFill").style.width="100%";
+  var sc=G.sc;
+  var html='<div class="result fade-up"><div class="scene-banner zoom-in" style="text-align:left">'+sceneSVG(sc.scene)
+   +'<div class="cap"><h2>'+esc(sc.title)+'</h2><span>'+esc(sc.place)+' · '+G.d.label+' 난이도</span></div></div>'
+   +'<div style="margin-top:26px"><span class="stamp'+(r.success?"":" fail")+'">'+(r.success?"사건<br>해결":"수사<br>중단")+'</span></div>';
+  if(r.success){
+    html+='<h2>보고서가 접수됐어요</h2><div class="grade" aria-label="등급 '+r.grade+'">'+r.grade+'</div>'
+     +(r.newBadge?'<p style="color:var(--amber);font-weight:900">새 배지 획득 · '+esc(sc.badge)+'</p>':'')
+     +(r.isNewBest?'<p style="color:var(--blue);font-weight:900">이 사건의 최고 기록을 새로 썼어요</p>':'');
+  }else{
+    html+='<h2>사건은 아직 봉인 중이에요</h2><p style="color:var(--muted);line-height:1.7">'
+     +esc(r.reason||"")+'</p>';
+  }
+  html+='<div class="score-table">'
+   +'<div class="row"><span>단서·보고서 점수</span><b>'+G.score.toLocaleString()+'</b></div>'
+   +'<div class="row"><span>시간 보너스</span><b>+'+r.timeBonus.toLocaleString()+'</b></div>'
+   +'<div class="row"><span>목숨 보너스</span><b>+'+r.livesBonus.toLocaleString()+'</b></div>'
+   +'<div class="row"><span>난이도 배율</span><b>×'+G.d.mult+'</b></div>'
+   +'<div class="row"><span>틀린 횟수 / 힌트</span><b>'+G.wrongCount+'회 / '+G.hintCount+'회</b></div>'
+   +'<div class="row"><span>최종 추리 점수</span><b>'+r.total.toLocaleString()+'점</b></div></div>'
+   +'<div class="lesson">'+sc.lesson+'</div>'
+   +'<div id="outroBox" style="text-align:left;max-width:640px;margin:0 auto"></div>'
+   +'<div class="btn-row">'
+   +'<button class="btn" id="shareBtn">결과 공유하기</button>'
+   +'<button class="btn ghost" id="copyBtn">결과 복사</button>'
+   +'<button class="btn ghost" id="retryBtn">같은 사건 다시</button>'
+   +(G.idx<SCENARIOS.length-1&&!G.isRandom?'<button class="btn ghost" id="nextBtn">다음 사건 →</button>':'')
+   +'<button class="btn ghost" id="homeBtn">사건 파일로</button></div>'
+   +'<p style="color:var(--faint);font-size:12.5px;margin-top:16px">기록은 이 브라우저에만 저장돼요. 공유는 결과 텍스트만 보내요.</p></div>';
+  $("#view").innerHTML=html;
+  sfx.stamp();vibrate([40,60,40]);
+  if(r.success){
+    var box=$("#outroBox");
+    box.innerHTML=sc.outro.map(function(line){
+      var who=line.who==="detective"?"탐정 한도윤":line.who==="assistant"?"조수 미루":"—";
+      return '<p style="color:var(--muted);line-height:1.7;margin:14px 0 0"><b style="color:var(--text)">'
+       +who+'</b> · '+esc(line.text)+'</p>';
+    }).join("");
+  }
+  $("#copyBtn").addEventListener("click",function(){
+    var text=shareText(r);
+    function done(){toast("결과를 복사했어요");sfx.good()}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()});
+    else{fallbackCopy(text);done()}
+  });
+  $("#shareBtn").addEventListener("click",function(){
+    var text=shareText(r);
+    if(navigator.share){
+      navigator.share({title:"관제 탐정 게임 결과",text:text}).catch(function(){});
+    }else{
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(function(){toast("공유 대신 결과를 복사했어요")});
+      else{fallbackCopy(text);toast("공유 대신 결과를 복사했어요")}
+    }
+  });
+  $("#retryBtn").addEventListener("click",function(){
+    var idx=G.idx,rand=G.isRandom;sfx.click();
+    transitionTo(function(){startCase(idx,rand)});
+  });
+  var next=$("#nextBtn");
+  if(next)next.addEventListener("click",function(){
+    var idx=G.idx+1;sfx.click();
+    transitionTo(function(){startCase(idx,false)});
+  });
+  $("#homeBtn").addEventListener("click",function(){sfx.click();transitionTo(renderTitle)});
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy")}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ================= init ================= */
+document.addEventListener("pointerdown",function(){ensureAudio()},{once:true});
+document.addEventListener("keydown",function(){ensureAudio()},{once:true});
+renderTitle();
+</script>
+</body>
+</html>
