@@ -117,6 +117,40 @@ order: 1
 @keyframes abBell{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}55%{transform:rotate(-9deg)}80%{transform:rotate(5deg)}}
 @keyframes abAlarm{0%,100%{transform:translateX(0)}25%{transform:translateX(4px)}55%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 @keyframes abCheck{0%{opacity:0;transform:scale(.82)}18%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+
+.ab-svg .big-t-c{font-size:40px;font-weight:700}
+.ab-svg .c-rise{opacity:0;animation:cRise calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-slide{opacity:0;animation:cSlide calc(.55s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:cPop calc(.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-packet{opacity:0;animation:cPacket calc(1.5s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-bounce{opacity:0;animation:cBounce calc(2.2s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-stop{opacity:0;animation:cStop calc(1.6s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-led{animation:cLed calc(1.1s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) infinite}
+.ab-svg .c-scan{opacity:0;animation:cScan calc(1.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-dim{animation:cDim calc(.7s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-sweep{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:cSweep calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-draw{stroke-dasharray:700;stroke-dashoffset:700;animation:cDraw calc(1s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-gate{transform-box:fill-box;transform-origin:left bottom;animation:cGate calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-gate-close{transform-box:fill-box;transform-origin:left bottom;transform:rotate(-72deg);animation:cGateClose calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-bell{transform-box:fill-box;transform-origin:top center;animation:cBell calc(.8s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) 2}
+.ab-svg .c-check{opacity:0;transform-box:fill-box;transform-origin:center;animation:cCheck calc(.45s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+.ab-svg .c-knob{animation:cKnob calc(.6s/var(--speed,1)) ease calc(var(--d,0s)/var(--speed,1)) forwards}
+@keyframes cRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cSlide{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes cPop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@keyframes cPacket{0%{opacity:0;transform:translateX(var(--tx,0px))}18%{opacity:1}100%{opacity:1;transform:translateX(0)}}
+@keyframes cBounce{0%{opacity:0;transform:translateX(0)}18%{opacity:1}55%{opacity:1;transform:translateX(var(--tx,96px))}100%{opacity:1;transform:translateX(18px)}}
+@keyframes cStop{0%{opacity:0;transform:translateX(var(--tx,-118px))}18%{opacity:1}100%{opacity:1;transform:translateX(0)}}
+@keyframes cLed{0%,100%{fill:#8b93a1}50%{fill:#6fbf73}}
+@keyframes cScan{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(var(--dy,64px))}}
+@keyframes cDim{to{opacity:.42}}
+@keyframes cSweep{to{transform:scaleX(1)}}
+@keyframes cDraw{to{stroke-dashoffset:0}}
+@keyframes cGate{from{transform:rotate(0)}to{transform:rotate(-72deg)}}
+@keyframes cGateClose{from{transform:rotate(-72deg)}to{transform:rotate(0)}}
+@keyframes cBell{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}55%{transform:rotate(-9deg)}80%{transform:rotate(5deg)}}
+@keyframes cCheck{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes cKnob{from{transform:translateX(0)}to{transform:translateX(-44px)}}
 .ab-related{margin-top:28px;padding-top:16px;border-top:1px solid var(--main-border-color,#2a303a)}
 .ab-paused .ab-visual *{animation-play-state:paused!important}
 .ab-card-main{flex:1;min-width:0}.ab-listen{flex:0 0 140px;box-sizing:border-box;padding:14px 12px;border-radius:6px;background:#6ea8fe;color:#0f1115;font-weight:600;text-align:center;line-height:1.4}
@@ -173,7 +207,7 @@ order: 1
 
 <script>
 (function(){
-var TRACKS=[{"id": "open-door-is-quiet", "title": "열린 문은 조용하다", "summary": "관리자 경로 로그에서 404 반복보다 200 성공 접근을 먼저 봐야 하는 이유와 NAC 격리, 셀프호스팅 탐지 도구", "date": "2026-12-24", "topic": "탐지와 대응", "audio": "/assets/audio/open-door-is-quiet.mp3.b64", "duration_seconds": 85.73, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 웹 서버 로그를 볼 때, 시끄러운 기록보다 조용한 기록이 더 위험할 수 있다는 이야기를 할게요.", "start": 0.0, "end": 7.32, "duration": 7.32, "visual": {"type": "title_card", "title": "열린 문은 조용하다", "description": "제목 카드와 함께 오늘 주제를 한 줄로 보여준다.", "content": "404 반복보다 200 성공 접근을 먼저 보자"}}, {"index": 1, "text": "공격자는 관리자 페이지를 찾으려고 여러 주소를 두드려요. 없는 주소는 404, 즉 찾을 수 없다는 기록이 남아요.", "start": 7.67, "end": 15.95, "duration": 8.28, "visual": {"type": "log_screen", "title": "관리자 경로 탐색 로그", "description": "실제 웹 로그처럼 관리자 경로 요청과 404 응답이 반복되는 화면을 보여준다.", "content": "GET /admin/ 404\nGET /phpmyadmin/ 404\nGET /wp-admin/ 404\nGET /manager.html 404"}}, {"index": 2, "text": "그런데 그 사이에 200, 즉 성공했다는 기록이 섞여 있으면 이야기가 달라져요. 두드린 문은 울리고, 열린 문은 조용하거든요.", "start": 16.3, "end": 25.18, "duration": 8.88, "visual": {"type": "log_screen", "title": "404 사이에 섞인 200", "description": "404 목록 중간에 200 응답 한 줄을 강조해서 보여준다.", "content": "GET /admin/ 404\nGET /setup.php 200  ← 성공\nGET /wp-admin/ 404\nGET /setup.php 200  ← 또 성공"}}, {"index": 3, "text": "404가 반복되는 것만으로 경보를 만들면, 정작 성공한 접근을 놓칠 수 있어요. 경로와 상태 코드를 같이 봐야 해요.", "start": 25.53, "end": 34.01, "duration": 8.48, "visual": {"type": "table", "title": "경로와 상태 코드를 같이 보기", "description": "상태 코드만 볼 때와 경로까지 같이 볼 때의 차이를 표로 비교한다.", "content": "보는 방식 | 놓치는 것\n404 반복만 | 성공한 200 접근\n경로 + 상태 코드 | 없음"}}, {"index": 4, "text": "비슷한 생각은 회사 네트워크 입구에서도 써요. 랜 포트에 아무 기기나 꽂으면, 그 기기가 누구인지부터 확인하는 거예요.", "start": 34.36, "end": 42.36, "duration": 8.0, "visual": {"type": "diagram", "title": "랜 포트에 기기를 꽂는 순간", "description": "노트북이 랜 포트에 연결되고 확인 절차로 이어지는 그림을 보여준다.", "content": "기기 연결 → 신원 확인 → 허용 또는 격리"}}, {"index": 5, "text": "이 확인을 맡는 게 NAC예요. 직원, 협력사, 방문객을 나눠서, 기준에 못 미치면 격리된 네트워크로 보내요.", "start": 42.71, "end": 50.63, "duration": 7.92, "visual": {"type": "diagram", "title": "NAC가 기기를 나누는 방식", "description": "직원, 협력사, 방문객, 기준 미달 기기를 서로 다른 네트워크로 나누는 도식을 보여준다.", "content": "직원 → 업무 네트워크\n협력사 → 제한 네트워크\n방문객 → 인터넷만\n기준 미달 → 격리"}}, {"index": 6, "text": "미인가 기기가 붙은 것 자체가 탐지의 시작이고, 격리하는 게 곧 대응이에요. 탐지와 대응이 한 자리에서 이어지는 거죠.", "start": 50.98, "end": 59.06, "duration": 8.08, "visual": {"type": "diagram", "title": "탐지에서 대응까지 한 번에", "description": "미인가 기기 발견, 경보, 격리로 이어지는 흐름을 보여준다.", "content": "미인가 기기 발견 → 경보 → 자동 격리"}}, {"index": 7, "text": "이런 탐지 도구를 직접 운영하는 방법도 있어요. Wazuh는 로그를 모아 경보를 만들고, CrowdSec은 침입 시도를 찾아 차단해요.", "start": 59.41, "end": 68.89, "duration": 9.48, "visual": {"type": "table", "title": "Wazuh와 CrowdSec 역할 나누기", "description": "두 도구의 역할을 표로 나눠 보여준다.", "content": "도구 | 역할\nWazuh | 로그 수집, 탐지, 경보\nCrowdSec | 침입 탐지, 차단"}}, {"index": 8, "text": "다만 직접 운영하면 업데이트와 장애 대응까지 내 몫이에요. 테스트할 땐 빌리고, 돈이 되면 소유하라는 말이 그래서 나와요.", "start": 69.24, "end": 77.48, "duration": 8.24, "visual": {"type": "table", "title": "빌리기와 소유하기", "description": "유료 서비스를 빌릴 때와 직접 운영할 때의 부담 차이를 표로 보여준다.", "content": "방식 | 장점 | 부담\n빌리기 | 바로 시작 | 구독 비용\n소유하기 | 비용 절감 | 운영 책임"}}, {"index": 9, "text": "오늘 핵심은 하나예요. 시끄러운 404보다, 조용히 성공한 200을 먼저 보세요. 열린 문은 조용하니까요.", "start": 77.83, "end": 85.51, "duration": 7.68, "visual": {"type": "title_card", "title": "조용히 성공한 200을 먼저 보자", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "열린 문은 조용하다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}, {"id": "detection-rule-prove-it-wrong", "title": "탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기", "summary": "탐지 룰을 오탐, 미탐, 우회라는 반례 세 가지로 일부러 깨보며 검증하는 방법", "date": "2026-12-24", "topic": "탐지 룰", "audio": "/assets/audio/detection-rule-prove-it-wrong.mp3.b64", "duration_seconds": 80.13, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 보안 관제에서 쓰는 탐지 룰을, 만들었다고 끝내지 않고 틀렸다고 증명해보는 방법을 짧게 이야기할게요.", "start": 0.0, "end": 9.32, "duration": 9.32, "visual": {"type": "title_card", "title": "탐지 룰, 틀렸다고 증명해보기", "description": "제목 카드와 함께 탐지 룰이 무엇인지 한 줄로 보여준다.", "content": "탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙"}}, {"index": 1, "text": "탐지 룰은 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙이에요. 예를 들어 로그인 실패가 짧은 시간에 여러 번 반복되면 경보를 울리는 식이죠.", "start": 9.67, "end": 20.47, "duration": 10.8, "visual": {"type": "log_screen", "title": "로그인 실패 로그 예시", "description": "실제 로그 화면처럼 시간, 계정, 실패 기록이 줄줄이 쌓이는 모습을 보여준다.", "content": "09:01:12 login failed user=admin\n09:01:15 login failed user=admin\n09:01:18 login failed user=admin\n→ 경보: 로그인 실패 반복"}}, {"index": 2, "text": "그런데 룰을 만들었다고 바로 믿으면 안 돼요. 먼저 정상적인 행동에도 경보가 울리는지, 오탐부터 확인해야 해요.", "start": 20.82, "end": 29.14, "duration": 8.32, "visual": {"type": "diagram", "title": "오탐이 생기는 흐름", "description": "정상 행동이 룰에 걸려 경보가 울리는 흐름을 화살표 도식으로 보여준다.", "content": "정상 로그인 → 룰 조건 일치 → 경보 (오탐)"}}, {"index": 3, "text": "오탐이 많으면 진짜 경보가 와도 무시하게 돼요. 그래서 정상 로그를 넣어보고, 경보가 울리면 조건을 좁혀야 해요.", "start": 29.49, "end": 36.85, "duration": 7.36, "visual": {"type": "table", "title": "오탐 줄이기 전후", "description": "조건을 좁히기 전과 후의 경보 개수를 표로 비교한다.", "content": "조건 | 하루 경보 수\n실패 3회 이상 | 120건\n실패 10회 이상 + 외부 IP | 4건"}}, {"index": 4, "text": "다음은 반대쪽이에요. 공격이 있었는데 경보가 안 울리는 미탐을 찾아야 해요.", "start": 37.2, "end": 42.6, "duration": 5.4, "visual": {"type": "diagram", "title": "미탐이 생기는 흐름", "description": "공격 로그가 룰을 지나쳐 경보 없이 통과하는 흐름을 보여준다.", "content": "공격 시도 → 룰 조건 불일치 → 경보 없음 (미탐)"}}, {"index": 5, "text": "미탐은 로그가 아예 안 남을 때도 생겨요. 룰이 조용하다고 안전한 게 아니라, 볼 로그 자체가 없을 수도 있어요.", "start": 42.95, "end": 50.31, "duration": 7.36, "visual": {"type": "log_screen", "title": "로그가 비어 있는 구간", "description": "시간 순서 로그에서 중간 구간이 비어 있는 화면을 보여주며 수집 누락을 짚는다.", "content": "09:00 정상 로그\n09:05 (기록 없음)\n09:10 (기록 없음)\n09:15 정상 로그"}}, {"index": 6, "text": "세 번째는 우회예요. 공격자가 모양만 살짝 바꿔서 룰을 피하는 경우죠.", "start": 50.66, "end": 55.98, "duration": 5.32, "visual": {"type": "table", "title": "같은 공격, 다른 모양", "description": "원래 공격 문자열과 대소문자, 인코딩으로 바꾼 변형을 나란히 보여준다.", "content": "원래 | UNION SELECT\n변형 1 | union select\n변형 2 | %55NION %53ELECT"}}, {"index": 7, "text": "대문자만 찾는 룰은 소문자로 바꾸면 그냥 지나가요. 그래서 같은 뜻인데 모양이 다른 입력도 넣어봐야 해요.", "start": 56.33, "end": 63.65, "duration": 7.32, "visual": {"type": "log_screen", "title": "룰을 지나간 변형 입력", "description": "소문자 변형 입력이 경보 없이 통과한 로그 화면을 보여준다.", "content": "GET /search?q=union select ... 200\n경보: 없음"}}, {"index": 8, "text": "정리하면 순서는 세 가지예요. 정상 로그로 오탐을 보고, 공격 로그로 미탐을 보고, 변형 입력으로 우회를 보는 거예요.", "start": 64.0, "end": 72.6, "duration": 8.6, "visual": {"type": "diagram", "title": "검증 순서 세 가지", "description": "오탐, 미탐, 우회 세 단계를 순서 도식으로 한눈에 보여준다.", "content": "1. 정상 로그 → 오탐 확인\n2. 공격 로그 → 미탐 확인\n3. 변형 입력 → 우회 확인"}}, {"index": 9, "text": "이렇게 일부러 깨보면서 고친 룰이, 그냥 만든 룰보다 훨씬 믿을 만해요. 오늘 이야기는 여기까지예요.", "start": 72.95, "end": 79.91, "duration": 6.96, "visual": {"type": "title_card", "title": "깨보면서 고친 룰이 믿을 만하다", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "탐지 룰은 만들었다고 끝이 아니다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}];
+var TRACKS=[{"id": "christmas-share-link", "title": "크리스마스 특집: 사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까", "summary": "가족 사진 앨범 링크를 보낼 때 나만 보기, 정한 사람만, 링크가 있는 누구나 설정이 어떻게 다른지 짧게 정리한다.", "date": "2026-12-25", "topic": "탐지와 대응", "audio": "/assets/audio/christmas-share-link.mp3.b64", "duration_seconds": 81.97, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 크리스마스에 가족 사진을 찍고 앨범 링크를 단톡방에 보내는 일, 많죠. 오늘은 그 링크 하나에 숨어 있는 공유 설정을 이야기할게요.", "keywords": ["가족 사진", "앨범 링크", "공유 설정"], "start": 0.0, "end": 9.76, "duration": 9.76, "visual": {"type": "title_card", "title": "크리스마스 가족 사진 링크", "description": "제목 카드 아래 스마트폰 채팅 화면이 뜨고, 가족 사진 앨범 카드와 링크 칩이 순서대로 나타난 뒤 단톡방 말풍선 쪽으로 slideR 이동한다. 작은 원형 점은 쓰지 않고 칩과 말풍선만 움직인다.", "content": "사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까"}}, {"index": 1, "text": "링크를 보냈다는 것과 볼 수 있는 사람을 정했다는 건 다른 일이에요. 공유 권한은 보통 나만 보기, 정한 사람만, 링크가 있는 누구나로 나뉘어요.", "keywords": ["볼 수 있는 사람", "나만 보기", "정한 사람만", "링크가 있는 누구나"], "start": 10.11, "end": 20.31, "duration": 10.2, "visual": {"type": "diagram", "title": "공유 권한 세 가지", "description": "관제 모니터 안에 세 패널이 왼쪽부터 pop으로 등장한다. 나만 보기에는 자물쇠 방패, 정한 사람만에는 초대 계정 칩 두 개, 링크가 있는 누구나에는 링크 칩과 열린 게이트가 그려진다.", "content": "나만 보기 / 정한 사람만 / 링크가 있는 누구나"}}, {"index": 2, "text": "나만 보기는 내 계정으로 로그인해야 열려요. 링크를 다른 사람에게 보내도 그 사람은 막히죠.", "keywords": ["나만 보기", "로그인", "막히죠"], "start": 20.66, "end": 27.42, "duration": 6.76, "visual": {"type": "diagram", "title": "나만 보기에서 막히는 링크", "description": "왼쪽 노트북에서 링크 칩이 packet으로 앨범 서버 쪽으로 이동하다가 빨간 게이트 앞에서 bounce로 튕겨 돌아온다. 서버 화면에는 내 계정만 허용 칩이 뜬다.", "content": "링크 전달 → 로그인 확인 → 차단"}}, {"index": 3, "text": "정한 사람만은 초대받은 계정만 열 수 있어요. 링크가 전달돼도 초대받지 않은 사람은 들어오지 못해요.", "keywords": ["정한 사람만", "초대받은 계정", "들어오지 못해요"], "start": 27.77, "end": 34.89, "duration": 7.12, "visual": {"type": "diagram", "title": "초대 계정만 통과", "description": "앨범 서버 앞에 계정 칩 세 개가 차례로 packet 이동한다. 초대받은 두 칩은 초록 체크와 함께 통과하고, 초대받지 않은 칩은 빨간 게이트에서 멈춘다.", "content": "초대 계정 ✓ / 초대받지 않은 계정 ✕"}}, {"index": 4, "text": "문제는 링크가 있는 누구나예요. 로그인하지 않아도 링크만 있으면 열리고, 전달받은 사람도 그대로 볼 수 있어요.", "keywords": ["링크가 있는 누구나", "로그인하지 않아도", "전달받은 사람"], "start": 35.24, "end": 42.6, "duration": 7.36, "visual": {"type": "diagram", "title": "링크만 있으면 열리는 앨범", "description": "링크 칩이 단톡방 노트북에서 다른 노트북, 또 다른 스마트폰으로 packet 이동하며 각 화면에 같은 가족 사진 앨범이 열린다. 마지막 화면 아래 어디까지 퍼졌는지 알 수 없음 칩이 amber로 뜬다.", "content": "링크 전달 → 로그인 없이 열림 → 또 전달"}}, {"index": 5, "text": "링크 주소가 길고 복잡해도 마찬가지예요. 맞히기 어렵다는 뜻이지, 권한을 확인한다는 뜻은 아니거든요.", "keywords": ["길고 복잡", "권한을 확인"], "start": 42.95, "end": 50.35, "duration": 7.4, "visual": {"type": "log_screen", "title": "긴 링크와 권한 확인은 다르다", "description": "터미널 화면에 긴 공유 주소 줄이 mono로 나타나고, 아래 권한 확인 없음 줄이 빨갛게 강조된다. 주소 줄은 흐려지고 권한 확인 줄 아래 파란 밑줄이 sweep으로 그어진다.", "content": "https://example.com/a/very-long-random-link\n권한 확인: 없음"}}, {"index": 6, "text": "보기 권한과 편집 권한도 나눠야 해요. 필요한 만큼만 여는 최소 권한이 핵심이에요. 볼 사람에게는 보기만 주세요.", "keywords": ["보기 권한", "편집 권한", "최소 권한"], "start": 50.7, "end": 59.1, "duration": 8.4, "visual": {"type": "diagram", "title": "보기와 편집 나누기", "description": "왼쪽 패널에는 눈 모양 대신 보기 칩과 사진 앨범, 오른쪽 패널에는 편집 칩과 삭제 경고가 나뉘어 등장한다. 가운데 최소 권한 칩이 pop으로 뜨고 편집 쪽 게이트가 닫힌다.", "content": "보기만 / 편집은 고칠 사람에게만 / 최소 권한"}}, {"index": 7, "text": "다 쓴 공유는 끄는 게 좋아요. 다만 이미 내려받은 파일은 공유를 꺼도 회수할 수 없어요.", "keywords": ["공유는 끄는", "내려받은 파일", "회수할 수 없어요"], "start": 59.45, "end": 65.45, "duration": 6.0, "visual": {"type": "diagram", "title": "공유를 꺼도 남은 파일", "description": "공유 스위치 칩이 켜짐에서 꺼짐으로 바뀌고 링크 게이트가 gate 애니메이션으로 닫힌다. 오른쪽 노트북 안 내려받은 사진 파일 칩은 그대로 남아 amber 밑줄이 그어진다.", "content": "공유 끄기 → 링크 차단 / 내려받은 파일은 남음"}}, {"index": 8, "text": "누가 언제 열었는지 볼 수 있는 기록을 접근 로그라고 해요. 정한 사람만으로 열면 이 기록을 확인하기 쉬워요.", "keywords": ["접근 로그", "누가 언제"], "start": 65.8, "end": 73.24, "duration": 7.44, "visual": {"type": "log_screen", "title": "접근 로그 확인", "description": "터미널 로그 화면에 계정과 시간 줄이 차례로 쌓인다. 초대 계정 줄은 초록 체크, 알 수 없는 접근 줄은 amber로 강조되고 아래 접근 로그 칩이 뜬다.", "content": "19:02 family-account 열람 ✓\n19:05 family-account 열람 ✓\n19:11 unknown 열람 ⚠"}}, {"index": 9, "text": "관제에서는 외부 공유가 켜진 파일과 접근 기록을 함께 봐요. 크리스마스 사진도 보내기 전에 설정 한 번만 확인해 보세요.", "keywords": ["외부 공유", "접근 기록", "설정 한 번만 확인"], "start": 73.59, "end": 81.75, "duration": 8.16, "visual": {"type": "title_card", "title": "보내기 전에 설정 확인", "description": "관제 모니터 왼쪽에는 외부 공유 파일 목록, 오른쪽에는 접근 로그가 나란히 뜨고 두 패널 사이 연결선이 draw로 그어진다. 마지막에 보내기 전에 설정 확인 칩이 pop으로 등장한다.", "content": "외부 공유 + 접근 기록을 함께 보기"}}], "related": "/security/share-link-permission/", "related_title": "관련 글: 사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까"},{"id": "open-door-is-quiet", "title": "열린 문은 조용하다", "summary": "관리자 경로 로그에서 404 반복보다 200 성공 접근을 먼저 봐야 하는 이유와 NAC 격리, 셀프호스팅 탐지 도구", "date": "2026-12-24", "topic": "탐지와 대응", "audio": "/assets/audio/open-door-is-quiet.mp3.b64", "duration_seconds": 85.73, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 웹 서버 로그를 볼 때, 시끄러운 기록보다 조용한 기록이 더 위험할 수 있다는 이야기를 할게요.", "start": 0.0, "end": 7.32, "duration": 7.32, "visual": {"type": "title_card", "title": "열린 문은 조용하다", "description": "제목 카드와 함께 오늘 주제를 한 줄로 보여준다.", "content": "404 반복보다 200 성공 접근을 먼저 보자"}}, {"index": 1, "text": "공격자는 관리자 페이지를 찾으려고 여러 주소를 두드려요. 없는 주소는 404, 즉 찾을 수 없다는 기록이 남아요.", "start": 7.67, "end": 15.95, "duration": 8.28, "visual": {"type": "log_screen", "title": "관리자 경로 탐색 로그", "description": "실제 웹 로그처럼 관리자 경로 요청과 404 응답이 반복되는 화면을 보여준다.", "content": "GET /admin/ 404\nGET /phpmyadmin/ 404\nGET /wp-admin/ 404\nGET /manager.html 404"}}, {"index": 2, "text": "그런데 그 사이에 200, 즉 성공했다는 기록이 섞여 있으면 이야기가 달라져요. 두드린 문은 울리고, 열린 문은 조용하거든요.", "start": 16.3, "end": 25.18, "duration": 8.88, "visual": {"type": "log_screen", "title": "404 사이에 섞인 200", "description": "404 목록 중간에 200 응답 한 줄을 강조해서 보여준다.", "content": "GET /admin/ 404\nGET /setup.php 200  ← 성공\nGET /wp-admin/ 404\nGET /setup.php 200  ← 또 성공"}}, {"index": 3, "text": "404가 반복되는 것만으로 경보를 만들면, 정작 성공한 접근을 놓칠 수 있어요. 경로와 상태 코드를 같이 봐야 해요.", "start": 25.53, "end": 34.01, "duration": 8.48, "visual": {"type": "table", "title": "경로와 상태 코드를 같이 보기", "description": "상태 코드만 볼 때와 경로까지 같이 볼 때의 차이를 표로 비교한다.", "content": "보는 방식 | 놓치는 것\n404 반복만 | 성공한 200 접근\n경로 + 상태 코드 | 없음"}}, {"index": 4, "text": "비슷한 생각은 회사 네트워크 입구에서도 써요. 랜 포트에 아무 기기나 꽂으면, 그 기기가 누구인지부터 확인하는 거예요.", "start": 34.36, "end": 42.36, "duration": 8.0, "visual": {"type": "diagram", "title": "랜 포트에 기기를 꽂는 순간", "description": "노트북이 랜 포트에 연결되고 확인 절차로 이어지는 그림을 보여준다.", "content": "기기 연결 → 신원 확인 → 허용 또는 격리"}}, {"index": 5, "text": "이 확인을 맡는 게 NAC예요. 직원, 협력사, 방문객을 나눠서, 기준에 못 미치면 격리된 네트워크로 보내요.", "start": 42.71, "end": 50.63, "duration": 7.92, "visual": {"type": "diagram", "title": "NAC가 기기를 나누는 방식", "description": "직원, 협력사, 방문객, 기준 미달 기기를 서로 다른 네트워크로 나누는 도식을 보여준다.", "content": "직원 → 업무 네트워크\n협력사 → 제한 네트워크\n방문객 → 인터넷만\n기준 미달 → 격리"}}, {"index": 6, "text": "미인가 기기가 붙은 것 자체가 탐지의 시작이고, 격리하는 게 곧 대응이에요. 탐지와 대응이 한 자리에서 이어지는 거죠.", "start": 50.98, "end": 59.06, "duration": 8.08, "visual": {"type": "diagram", "title": "탐지에서 대응까지 한 번에", "description": "미인가 기기 발견, 경보, 격리로 이어지는 흐름을 보여준다.", "content": "미인가 기기 발견 → 경보 → 자동 격리"}}, {"index": 7, "text": "이런 탐지 도구를 직접 운영하는 방법도 있어요. Wazuh는 로그를 모아 경보를 만들고, CrowdSec은 침입 시도를 찾아 차단해요.", "start": 59.41, "end": 68.89, "duration": 9.48, "visual": {"type": "table", "title": "Wazuh와 CrowdSec 역할 나누기", "description": "두 도구의 역할을 표로 나눠 보여준다.", "content": "도구 | 역할\nWazuh | 로그 수집, 탐지, 경보\nCrowdSec | 침입 탐지, 차단"}}, {"index": 8, "text": "다만 직접 운영하면 업데이트와 장애 대응까지 내 몫이에요. 테스트할 땐 빌리고, 돈이 되면 소유하라는 말이 그래서 나와요.", "start": 69.24, "end": 77.48, "duration": 8.24, "visual": {"type": "table", "title": "빌리기와 소유하기", "description": "유료 서비스를 빌릴 때와 직접 운영할 때의 부담 차이를 표로 보여준다.", "content": "방식 | 장점 | 부담\n빌리기 | 바로 시작 | 구독 비용\n소유하기 | 비용 절감 | 운영 책임"}}, {"index": 9, "text": "오늘 핵심은 하나예요. 시끄러운 404보다, 조용히 성공한 200을 먼저 보세요. 열린 문은 조용하니까요.", "start": 77.83, "end": 85.51, "duration": 7.68, "visual": {"type": "title_card", "title": "조용히 성공한 200을 먼저 보자", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "열린 문은 조용하다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}, {"id": "detection-rule-prove-it-wrong", "title": "탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기", "summary": "탐지 룰을 오탐, 미탐, 우회라는 반례 세 가지로 일부러 깨보며 검증하는 방법", "date": "2026-12-24", "topic": "탐지 룰", "audio": "/assets/audio/detection-rule-prove-it-wrong.mp3.b64", "duration_seconds": 80.13, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 보안 관제에서 쓰는 탐지 룰을, 만들었다고 끝내지 않고 틀렸다고 증명해보는 방법을 짧게 이야기할게요.", "start": 0.0, "end": 9.32, "duration": 9.32, "visual": {"type": "title_card", "title": "탐지 룰, 틀렸다고 증명해보기", "description": "제목 카드와 함께 탐지 룰이 무엇인지 한 줄로 보여준다.", "content": "탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙"}}, {"index": 1, "text": "탐지 룰은 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙이에요. 예를 들어 로그인 실패가 짧은 시간에 여러 번 반복되면 경보를 울리는 식이죠.", "start": 9.67, "end": 20.47, "duration": 10.8, "visual": {"type": "log_screen", "title": "로그인 실패 로그 예시", "description": "실제 로그 화면처럼 시간, 계정, 실패 기록이 줄줄이 쌓이는 모습을 보여준다.", "content": "09:01:12 login failed user=admin\n09:01:15 login failed user=admin\n09:01:18 login failed user=admin\n→ 경보: 로그인 실패 반복"}}, {"index": 2, "text": "그런데 룰을 만들었다고 바로 믿으면 안 돼요. 먼저 정상적인 행동에도 경보가 울리는지, 오탐부터 확인해야 해요.", "start": 20.82, "end": 29.14, "duration": 8.32, "visual": {"type": "diagram", "title": "오탐이 생기는 흐름", "description": "정상 행동이 룰에 걸려 경보가 울리는 흐름을 화살표 도식으로 보여준다.", "content": "정상 로그인 → 룰 조건 일치 → 경보 (오탐)"}}, {"index": 3, "text": "오탐이 많으면 진짜 경보가 와도 무시하게 돼요. 그래서 정상 로그를 넣어보고, 경보가 울리면 조건을 좁혀야 해요.", "start": 29.49, "end": 36.85, "duration": 7.36, "visual": {"type": "table", "title": "오탐 줄이기 전후", "description": "조건을 좁히기 전과 후의 경보 개수를 표로 비교한다.", "content": "조건 | 하루 경보 수\n실패 3회 이상 | 120건\n실패 10회 이상 + 외부 IP | 4건"}}, {"index": 4, "text": "다음은 반대쪽이에요. 공격이 있었는데 경보가 안 울리는 미탐을 찾아야 해요.", "start": 37.2, "end": 42.6, "duration": 5.4, "visual": {"type": "diagram", "title": "미탐이 생기는 흐름", "description": "공격 로그가 룰을 지나쳐 경보 없이 통과하는 흐름을 보여준다.", "content": "공격 시도 → 룰 조건 불일치 → 경보 없음 (미탐)"}}, {"index": 5, "text": "미탐은 로그가 아예 안 남을 때도 생겨요. 룰이 조용하다고 안전한 게 아니라, 볼 로그 자체가 없을 수도 있어요.", "start": 42.95, "end": 50.31, "duration": 7.36, "visual": {"type": "log_screen", "title": "로그가 비어 있는 구간", "description": "시간 순서 로그에서 중간 구간이 비어 있는 화면을 보여주며 수집 누락을 짚는다.", "content": "09:00 정상 로그\n09:05 (기록 없음)\n09:10 (기록 없음)\n09:15 정상 로그"}}, {"index": 6, "text": "세 번째는 우회예요. 공격자가 모양만 살짝 바꿔서 룰을 피하는 경우죠.", "start": 50.66, "end": 55.98, "duration": 5.32, "visual": {"type": "table", "title": "같은 공격, 다른 모양", "description": "원래 공격 문자열과 대소문자, 인코딩으로 바꾼 변형을 나란히 보여준다.", "content": "원래 | UNION SELECT\n변형 1 | union select\n변형 2 | %55NION %53ELECT"}}, {"index": 7, "text": "대문자만 찾는 룰은 소문자로 바꾸면 그냥 지나가요. 그래서 같은 뜻인데 모양이 다른 입력도 넣어봐야 해요.", "start": 56.33, "end": 63.65, "duration": 7.32, "visual": {"type": "log_screen", "title": "룰을 지나간 변형 입력", "description": "소문자 변형 입력이 경보 없이 통과한 로그 화면을 보여준다.", "content": "GET /search?q=union select ... 200\n경보: 없음"}}, {"index": 8, "text": "정리하면 순서는 세 가지예요. 정상 로그로 오탐을 보고, 공격 로그로 미탐을 보고, 변형 입력으로 우회를 보는 거예요.", "start": 64.0, "end": 72.6, "duration": 8.6, "visual": {"type": "diagram", "title": "검증 순서 세 가지", "description": "오탐, 미탐, 우회 세 단계를 순서 도식으로 한눈에 보여준다.", "content": "1. 정상 로그 → 오탐 확인\n2. 공격 로그 → 미탐 확인\n3. 변형 입력 → 우회 확인"}}, {"index": 9, "text": "이렇게 일부러 깨보면서 고친 룰이, 그냥 만든 룰보다 훨씬 믿을 만해요. 오늘 이야기는 여기까지예요.", "start": 72.95, "end": 79.91, "duration": 6.96, "visual": {"type": "title_card", "title": "깨보면서 고친 룰이 믿을 만하다", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "탐지 룰은 만들었다고 끝이 아니다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}];
 var list=document.getElementById('ab-list'),filters=document.getElementById('ab-filters');
 var audio=new Audio();audio.preload='metadata';
 var current=null,activeIndex=-1,blobCache={},loading=false,speed=1;
@@ -263,6 +297,30 @@ function panel(x,y,w,h,title,sub,cls,anim,d){
   return grp('<rect class="'+(cls||'panel')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>'
   +tx(x+w/2,y+h/2-8,title,'txt')+(sub?tx(x+w/2,y+h/2+30,sub,'sub'):''),anim||'a-pop',d);
 }
+
+function album(x,y,w,h,label,anim,d){
+  var cx=x+w/2;
+  return grp('<rect class="panel" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>'
+  +'<path d="M'+cx+' '+(y+14)+' l'+(w*0.24)+' '+(h*0.42)+' h-'+(w*0.14)+' l'+(w*0.2)+' '+(h*0.3)+' h-'+(w*0.6)+' l'+(w*0.2)+' -'+(h*0.3)+' h-'+(w*0.14)+' z" fill="rgba(111,191,115,.18)" stroke="#6fbf73" stroke-width="2"/>'
+  +'<rect x="'+(cx-5)+'" y="'+(y+h*0.84)+'" width="10" height="'+(h*0.1)+'" fill="#d9a441"/>'
+  +(label?tx(cx,y+h-8,label,'sub'):''),anim||'c-pop',d);
+}
+function phone(x,y,w,h,label,anim,d){
+  return grp('<rect class="dev" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12"/>'
+  +'<rect class="screen" x="'+(x+8)+'" y="'+(y+14)+'" width="'+(w-16)+'" height="'+(h-34)+'" rx="4"/>'
+  +'<rect x="'+(x+w/2-22)+'" y="'+(y+h-14)+'" width="44" height="5" rx="2" fill="#4c5768"/>'
+  +(label?tx(x+w/2,y+h+22,label,'sub'):''),anim||'c-slide',d);
+}
+function gate(x,y,h,color,anim,d){
+  var bars='';
+  for(var i=0;i<4;i++){bars+='<rect x="'+(x+10+i*24)+'" y="'+y+'" width="5" height="'+h+'" fill="'+color+'"/>';}
+  return '<rect class="dev" x="'+(x-8)+'" y="'+(y-8)+'" width="16" height="'+(h+16)+'" rx="3"/>'
+  +'<g class="'+(anim||'c-gate')+'" style="--d:'+(d||0)+'s">'+bars
+  +'<rect x="'+x+'" y="'+y+'" width="92" height="6" fill="'+color+'"/>'
+  +'<rect x="'+x+'" y="'+(y+h-6)+'" width="92" height="6" fill="'+color+'"/></g>';
+}
+function checkAt(x,y,anim,d){return grp('<path d="M'+(x-14)+' '+y+' l10 11 l20 -24" fill="none" stroke="#6fbf73" stroke-width="5" stroke-linecap="round"/>',anim||'c-check',d);}
+function crossAt(x,y,anim,d){return grp('<line x1="'+(x-13)+'" y1="'+(y-13)+'" x2="'+(x+13)+'" y2="'+(y+13)+'" stroke="#e5736b" stroke-width="5" stroke-linecap="round"/><line x1="'+(x+13)+'" y1="'+(y-13)+'" x2="'+(x-13)+'" y2="'+(y+13)+'" stroke="#e5736b" stroke-width="5" stroke-linecap="round"/>',anim||'c-pop',d);}
 function deviceScene(t,s){
   var k=t.id+':'+s.index;
   var scenes={
@@ -405,15 +463,92 @@ function deviceScene(t,s){
   'detection-rule-prove-it-wrong:9':function(){return svgS(288,
     serverDev(242,30,156,186,'탐지 룰','a-rise',0.2)
     +shieldAt(320,138,46,'a-pop',1.2)
-    +chip(226,232,188,'깨보면서 고친 룰','chip-acc','a-pop',2.2),s.visual.title);}
+    +chip(226,232,188,'깨보면서 고친 룰','chip-acc','a-pop',2.2),s.visual.title);},
+  'christmas-share-link:0':function(){return svgS(312,
+    phone(70,150,140,150,'내 스마트폰','c-slide',0.2)
+    +album(92,176,96,86,'가족 사진','c-pop',0.7)
+    +grp('<rect class="panel-acc" x="356" y="150" width="214" height="112" rx="12"/><path d="M356 226 l-34 22 l10 -38 z" fill="#12161c" stroke="#6ea8fe" stroke-width="1.5"/>'
+      +tx(463,196,'단톡방','txt-s')+tx(463,230,'앨범 링크를 보냈어요','sub'),'c-rise',1.1)
+    +chip(212,196,112,'앨범 링크','chip-acc','c-packet',1.5,'--tx:0px;'),s.visual.title);},
+  'christmas-share-link:1':function(){return svgS(280,
+    grp('<rect class="panel" x="28" y="38" width="184" height="202" rx="6"/>'+tx(120,76,'나만 보기','txt-s'),'c-pop',0.3)
+    +shieldAt(120,142,40,'c-pop',0.7)
+    +grp('<rect x="104" y="196" width="32" height="26" rx="4" fill="#161a20" stroke="#6ea8fe" stroke-width="2"/><path d="M112 196 v-10 a8 8 0 0 1 16 0 v10" fill="none" stroke="#6ea8fe" stroke-width="3"/>','c-pop',1.0)
+    +grp('<rect class="panel" x="228" y="38" width="184" height="202" rx="6"/>'+tx(320,76,'정한 사람만','txt-s'),'c-pop',0.9)
+    +chip(262,104,116,'초대 계정','chip-green','c-pop',1.3)
+    +chip(262,156,116,'초대 계정','chip-green','c-pop',1.7)
+    +grp('<rect class="panel" x="428" y="38" width="184" height="202" rx="6"/>'+tx(520,76,'링크가 있는 누구나','txt-s amber'),'c-pop',1.5)
+    +chip(464,96,112,'앨범 링크','chip-amber','c-pop',1.9)
+    +gate(468,158,62,'#d9a441','c-gate',2.3),s.visual.title);},
+  'christmas-share-link:2':function(){return svgS(268,
+    laptop(28,70,'다른 사람','c-slide',0.2)
+    +album(58,84,90,66,'','c-pop',0.6)
+    +serverDev(430,42,160,180,'앨범 서버','c-slide',0.4)
+    +gate(402,92,104,'#e5736b','c-rise',0.9)
+    +chip(250,190,112,'앨범 링크','chip-red','c-bounce',1.3,'--tx:96px;')
+    +crossAt(402,82,'c-pop',2.6)
+    +chip(452,232,140,'내 계정만 허용','chip-acc','c-pop',3.0),s.visual.title);},
+  'christmas-share-link:3':function(){return svgS(280,
+    serverDev(430,42,160,180,'앨범 서버','c-slide',0.3)
+    +gate(402,92,104,'#6fbf73','c-gate',0.8)
+    +chip(452,96,124,'초대 계정','chip-green','c-packet',1.2,'--tx:-318px;')
+    +checkAt(598,82,'c-check',2.4)
+    +chip(452,146,124,'초대 계정','chip-green','c-packet',2.0,'--tx:-318px;')
+    +checkAt(598,132,'c-check',3.2)
+    +chip(152,200,170,'초대받지 않은 계정','chip-red','c-stop',2.8,'--tx:-118px;')
+    +crossAt(340,218,'c-pop',4.25),s.visual.title);},
+  'christmas-share-link:4':function(){return svgS(296,
+    laptop(24,62,'단톡방','c-slide',0.2)+album(54,76,90,66,'','c-pop',0.6)
+    +phone(252,58,104,150,'전달받은 사람','c-rise',1.0)+album(268,82,72,64,'','c-pop',1.5)
+    +laptop(452,62,'또 다른 사람','c-slide',1.8)+album(482,76,90,66,'','c-pop',2.2)
+    +chip(178,176,96,'링크','chip-amber','c-packet',1.1,'--tx:-70px;')
+    +chip(366,176,96,'링크','chip-amber','c-packet',1.9,'--tx:-70px;')
+    +chip(196,248,248,'어디까지 퍼졌는지 알 수 없음','chip-amber','c-pop',2.8),s.visual.title);},
+  'christmas-share-link:5':function(){return svgS(252,
+    grp('<rect class="dev" x="70" y="28" width="500" height="196" rx="6"/>'
+      +'<rect x="86" y="42" width="22" height="10" rx="5" fill="#e5736b"/><rect x="116" y="42" width="22" height="10" rx="5" fill="#d9a441"/><rect x="146" y="42" width="22" height="10" rx="5" fill="#6fbf73"/>'
+      +tx(554,54,'공유 링크','sub','end')+'<line class="link" x1="70" y1="68" x2="570" y2="68"/>','c-rise',0.2)
+    +'<g class="c-dim" style="--d:1.6s">'+grp(tx(92,112,'https://example.com/a/very-long-random-link','mono','start'),'c-rise',0.7)+'</g>'
+    +'<rect class="c-scan" style="--d:1.0s;--dy:64px" x="92" y="82" width="456" height="4" fill="#6ea8fe"/>'
+    +grp(tx(92,176,'권한 확인: 없음','mono red','start'),'c-rise',2.0)
+    +'<rect class="c-sweep" style="--d:2.5s" x="92" y="188" width="196" height="3" fill="#e5736b"/>',s.visual.title);},
+  'christmas-share-link:6':function(){return svgS(272,
+    grp('<rect class="panel" x="36" y="34" width="252" height="188" rx="6"/>'+tx(162,76,'보기 권한','txt-s green'),'c-pop',0.3)
+    +album(112,96,100,82,'가족 사진','c-pop',0.7)
+    +'<g class="c-dim" style="--d:2.2s">'+grp('<rect class="panel" x="352" y="34" width="252" height="188" rx="6"/>'+tx(478,76,'편집 권한','txt-s red')+tx(478,140,'삭제까지 가능','txt-s red'),'c-pop',0.9)+'</g>'
+    +gate(372,156,48,'#e5736b','c-gate-close',2.4)
+    +chip(252,232,136,'최소 권한','chip-acc','c-pop',2.8),s.visual.title);},
+  'christmas-share-link:7':function(){return svgS(272,
+    grp('<rect class="panel" x="44" y="54" width="252" height="150" rx="6"/>'+tx(170,94,'공유 설정','txt-s'),'c-rise',0.2)
+    +grp('<rect x="112" y="126" width="116" height="44" rx="22" fill="#161a20" stroke="#6fbf73" stroke-width="2"/>','c-pop',0.6)
+    +'<g class="c-knob" style="--d:1.2s"><rect x="178" y="132" width="28" height="32" rx="8" fill="#6fbf73"/></g>'
+    +grp(tx(170,196,'켜짐 → 꺼짐','sub'),'c-rise',1.8)
+    +gate(322,84,96,'#e5736b','c-gate-close',2.0)
+    +chip(306,214,112,'링크 차단','chip-red','c-pop',2.6)
+    +laptop(452,62,'내려받은 사람','c-slide',0.8)
+    +chip(470,176,116,'사진 파일','chip-amber','c-pop',1.4),s.visual.title);},
+  'christmas-share-link:8':function(){return svgS(268,
+    terminalDev(92,24,456,196,'접근 로그',[
+      {t:'19:02 family-account 열람 ✓',cls:'green',d:0.7},
+      {t:'19:05 family-account 열람 ✓',cls:'green',d:1.5},
+      {t:'19:11 unknown 열람 ⚠',cls:'amber',d:2.3}],'c-rise',0.2)
+    +bellAt(574,92,26,'c-bell',2.8)
+    +chip(252,228,136,'접근 로그','chip-acc','c-pop',3.2),s.visual.title);},
+  'christmas-share-link:9':function(){return svgS(296,
+    monitorDev(56,24,528,212,'관제 화면','c-rise',0.2)
+    +grp('<rect class="panel" x="88" y="76" width="204" height="128" rx="6"/>'+tx(190,112,'외부 공유 파일','txt-s')+tx(190,152,'앨범 링크','sub')+tx(190,182,'링크가 있는 누구나','sub amber'),'c-pop',0.7)
+    +grp('<rect class="panel" x="348" y="76" width="204" height="128" rx="6"/>'+tx(450,112,'접근 기록','txt-s')+tx(450,152,'19:02 열람','mono')+tx(450,182,'19:11 unknown','mono amber'),'c-pop',1.2)
+    +'<line class="link-acc c-draw" style="--d:2.2s" x1="292" y1="140" x2="348" y2="140"/>'
+    +chip(196,248,248,'보내기 전에 설정 확인','chip-acc','c-pop',3.0),s.visual.title);}
+
   };
   return scenes[k]?scenes[k]():svgS(240,grp(tx(320,126,(s.visual||{}).title||t.title,'txt'),'a-rise',0),s.visual.title);
 }
 function visualHTML(t,s){
-  var titles={'open-door-is-quiet:0':'404 반복보다 200 성공 접근을 먼저 보자','open-door-is-quiet:9':'열린 문은 조용하다','detection-rule-prove-it-wrong:0':'탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙','detection-rule-prove-it-wrong:9':'탐지 룰은 만들었다고 끝이 아니다'};
+  var titles={'christmas-share-link:0':'사진 공유 링크를 보냈을 뿐인데,\n왜 누구나 볼 수 있을까','open-door-is-quiet:0':'404 반복보다 200 성공 접근을 먼저 보자','open-door-is-quiet:9':'열린 문은 조용하다','detection-rule-prove-it-wrong:0':'탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙','detection-rule-prove-it-wrong:9':'탐지 룰은 만들었다고 끝이 아니다'};
   var head='<h3>'+esc((s.visual||{}).title||'')+'</h3>';
   var tc=titles[t.id+':'+s.index];
-  if(tc)head+='<div class="ab-titlecard">'+esc(tc)+'</div><div class="ab-titlecard-line"></div>';
+  if(tc)head+='<div class="ab-titlecard">'+esc(tc).replace(/\n/g,'<br>')+'</div><div class="ab-titlecard-line"></div>';
   return head+deviceScene(t,s);
 }
 function restartScene(){if(!current||activeIndex<0)return;var v=document.getElementById('ab-visual');v.style.setProperty('--speed',speed);v.innerHTML=visualHTML(current,current.sentences[activeIndex]);}
@@ -426,13 +561,17 @@ function renderSentences(){
     box.appendChild(b);
   });
 }
-function highlightKeys(text){
-  return esc(text).replace(/(404|200|NAC|Wazuh|CrowdSec|오탐|미탐|우회|관리자|격리|경보)/g,'<span class="ab-key">$1</span>');
+function highlightKeys(text,keywords){
+  var out=esc(text);
+  var keys=(keywords||[]).slice().sort(function(a,b){return b.length-a.length;});
+  keys.forEach(function(k){out=out.split(esc(k)).join('<span class="ab-key">'+esc(k)+'</span>');});
+  if(!keys.length)out=out.replace(/(404|200|NAC|Wazuh|CrowdSec|오탐|미탐|우회|관리자|격리|경보)/g,'<span class="ab-key">$1</span>');
+  return out;
 }
 function setActive(i,scroll){
   if(i===activeIndex&&scroll===false)return;
   activeIndex=i;
-  document.getElementById('ab-current').innerHTML=highlightKeys(current.sentences[i].text);
+  document.getElementById('ab-current').innerHTML=highlightKeys(current.sentences[i].text,current.sentences[i].keywords);
   document.querySelectorAll('.ab-sentence').forEach(function(el,j){el.classList.toggle('active',j===i);});
   var el=document.querySelector('.ab-sentence[data-index="'+i+'"]');
   if(el&&scroll!==false)el.scrollIntoView({block:'center',behavior:'smooth'});
