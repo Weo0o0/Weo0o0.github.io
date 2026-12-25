@@ -762,7 +762,7 @@ function deviceScene(t,s){
     +sGrp('<rect x="314" y="96" width="36" height="30" rx="5" fill="#6ea8fe"/><path d="M322 96 v-9 a10 10 0 0 1 20 0 v9" fill="none" stroke="#6ea8fe" stroke-width="4"/>','s-pop',1.3)
     +sChip(150,24,196,'주소 ?token=...','#6ea8fe','s-packet',1.7,'--tx:96px;')
     +sGrp('<rect x="232" y="168" width="196" height="37" rx="6" fill="#161a20" stroke="#8b93a1" stroke-width="1.5"/>'+sTx(330,193,'중간에서 읽기 불가','chip-t','middle','#8b93a1'),'s-pop end-dim s-dim',2.8)
-    +sCheck(540,230,'#6fbf73','s-check',3.8),s.visual.title,'s-svg');},
+    +sCheck(524,244,'#6fbf73','s-check',3.8),s.visual.title,'s-svg');},
   'seen-and-left:6':function(){return svgS(288,
     sTerminal(48,28,544,128,'s-rise',0.15)
     +sGrp(sTx(150,52,'서버 접근 로그','sub','start'),'s-rise',0.5)
