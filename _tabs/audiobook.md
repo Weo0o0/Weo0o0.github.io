@@ -710,35 +710,39 @@ function deviceScene(t,s){
     +sGrp(sTx(372,202,'200 OK','mono','start','#6fbf73'),'s-rise',2.0)
     +sChip(120,272,132,'보이는 것','#6ea8fe','s-pop',2.4)
     +sChip(400,272,132,'남는 것','#d9a441','s-pop',2.8),s.visual.title,'s-svg');},
-  'seen-and-left:1':function(){return svgS(292,
-    sLaptop(36,72,160,'사용자 기기','s-slideR',0.1)
-    +sServer(466,58,140,'웹 서버','s-slideL',0.3)
-    +sLine(196,458,112,'s-draw',0.7,'--len:262')
-    +sGrp(sTx(320,96,'원래 트래픽','sub'),'s-rise',0.9)
-    +sMonitor(232,168,200,92,'IDS','s-rise',1.2)
-    +sChip(266,118,132,'복사된 트래픽','#6ea8fe','s-packetY',1.5,'--ty:44px;')
-    +sChip(258,206,148,'탐지 룰','#6ea8fe','s-pop',2.3)
-    +sBell(452,196,34,'s-bell',2.8)
-    +sChip(516,206,104,'경보','#d9a441','s-pop',3.2),s.visual.title,'s-svg');},
+  'seen-and-left:1':function(){return svgS(308,
+    sLaptop(36,64,150,null,'s-slideR',0.1)
+    +sGrp(sTx(111,190,'사용자','sub'),'s-rise',0.55)
+    +sServer(466,52,138,null,'s-slideL',0.3)
+    +sGrp(sTx(535,206,'웹 서버','sub'),'s-rise',0.7)
+    +sLine(196,458,104,'s-draw',0.7,'--len:262')
+    +sGrp(sTx(327,88,'원래 트래픽은 그대로','sub'),'s-rise',0.9)
+    +sMonitor(232,196,200,84,'IDS 장비','s-rise',1.2)
+    +'<path class="s-anim s-draw" style="--d:1.35s;--len:50" d="M327 108 V150" fill="none" stroke="#6ea8fe" stroke-width="3" stroke-linecap="round"/>'
+    +sChip(261,118,132,'복사된 트래픽','#6ea8fe','s-packetY',1.5,'--ty:34px;')
+    +sChip(56,240,116,'탐지 룰','#6ea8fe','s-pop',2.3)
+    +sBell(444,232,34,'s-bell',2.8)
+    +sChip(512,242,104,'경보','#d9a441','s-pop',3.2),s.visual.title,'s-svg');},
   'seen-and-left:2':function(){return svgS(284,
     sLaptop(32,88,160,'사용자 기기','s-slideR',0.1)
-    +sServer(470,66,140,'웹 서버','s-slideL',0.3)
+    +sServer(470,66,140,null,'s-slideL',0.3)
+    +sGrp(sTx(540,216,'웹 서버','sub'),'s-rise',0.7)
     +sShield(282,72,76,'#6ea8fe','s-pop',0.8)
     +sGrp(sTx(320,172,'IPS','txt'),'s-rise',1.1)
     +sGate(292,196,44,'#e5736b','s-pop',1.3,86)
-    +sChip(150,44,118,'침입 시도','#e5736b','s-bounce',1.6,'--tx:118px;')
-    +sChip(356,44,104,'차단','#e5736b','s-pop',3.4)
-    +sChip(150,228,118,'정상 요청','#6fbf73','s-packet',2.2,'--tx:308px;')
-    +sCheck(540,224,'#6fbf73','s-check',3.8),s.visual.title,'s-svg');},
+    +sChip(150,32,118,'침입 시도','#e5736b','s-bounce',1.6,'--tx:118px;')
+    +sChip(356,32,104,'차단','#e5736b','s-pop',4.2)
+    +sChip(150,228,118,'정상 요청','#6fbf73','s-packet',4.6,'--tx:308px;')
+    +sCheck(586,236,'#6fbf73','s-check',6.0),s.visual.title,'s-svg');},
   'seen-and-left:3':function(){return svgS(300,
-    sShield(282,40,76,'#6ea8fe','s-pop',0.2)
-    +sGrp(sTx(320,140,'IPS','txt-s'),'s-rise',0.5)
-    +sGate(300,150,44,'#e5736b','s-pop',0.8,86)
+    sShield(292,40,76,'#6ea8fe','s-pop',0.2)
+    +sGrp(sTx(326,140,'IPS 게이트','txt-s'),'s-rise',0.5)
+    +sGate(310,150,44,'#e5736b','s-pop',0.8,86)
     +sChip(120,108,132,'정상 업무','#6fbf73','s-stop',1.1,'--tx:92px;')
     +sChip(120,48,118,'침입 시도','#e5736b','s-stop',1.4,'--tx:92px;')
     +sGrp('<rect x="180" y="196" width="280" height="12" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'+sTx(180,232,'느슨하게','sub','start')+sTx(460,232,'엄격하게','sub','end'),'s-rise',1.8)
     +'<rect class="s-anim s-knob-strict" style="--d:2.2s" x="196" y="188" width="28" height="28" rx="6" fill="#6ea8fe"/>'
-    +sCross(268,72,'#e5736b','s-check',3.2)
+    +sCross(264,74,'#e5736b','s-check',3.2)
     +sChip(392,48,132,'업무 중단','#d9a441','s-pop',3.6)
     +sChip(392,108,132,'침입 차단','#e5736b','s-pop',3.9)
     +sChip(232,248,196,'기준을 되돌리면 통과','#6fbf73','s-pop',5.2),s.visual.title,'s-svg');},
@@ -756,18 +760,19 @@ function deviceScene(t,s){
     +sServer(468,62,140,'웹 서버','s-slideL',0.3)
     +sShield(296,66,72,'#6ea8fe','s-pop',0.9)
     +sGrp('<rect x="314" y="96" width="36" height="30" rx="5" fill="#6ea8fe"/><path d="M322 96 v-9 a10 10 0 0 1 20 0 v9" fill="none" stroke="#6ea8fe" stroke-width="4"/>','s-pop',1.3)
-    +sChip(168,40,196,'주소 ?token=...','#6ea8fe','s-packet',1.7,'--tx:150px;')
+    +sChip(150,24,196,'주소 ?token=...','#6ea8fe','s-packet',1.7,'--tx:96px;')
     +sGrp('<rect x="232" y="168" width="196" height="37" rx="6" fill="#161a20" stroke="#8b93a1" stroke-width="1.5"/>'+sTx(330,193,'중간에서 읽기 불가','chip-t','middle','#8b93a1'),'s-pop end-dim s-dim',2.8)
-    +sCheck(540,224,'#6fbf73','s-check',3.8),s.visual.title,'s-svg');},
+    +sCheck(540,230,'#6fbf73','s-check',3.8),s.visual.title,'s-svg');},
   'seen-and-left:6':function(){return svgS(288,
     sTerminal(48,28,544,128,'s-rise',0.15)
-    +sGrp(sTx(76,52,'서버 접근 로그','sub','start'),'s-rise',0.5)
+    +sGrp(sTx(150,52,'서버 접근 로그','sub','start'),'s-rise',0.5)
     +sGrp(sTx(76,104,'GET /callback?token=abc123 200','mono','start'),'s-rise',0.9)
     +'<rect class="s-anim s-sweep" style="--d:1.6s" x="76" y="116" width="330" height="4" rx="2" fill="#6ea8fe"/>'
     +sGrp('<rect x="48" y="176" width="340" height="72" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'+sTx(76,206,'브라우저 기록','txt-s','start')+sTx(76,236,'/callback?token=abc123','mono','start','#8b93a1'),'s-rise',2.1)
     +sChip(440,196,164,'그대로 남음','#d9a441','s-pop',2.8),s.visual.title,'s-svg');},
   'seen-and-left:7':function(){return svgS(292,
     sTerminal(40,36,330,168,'s-rise',0.15)
+    +sGrp(sTx(136,60,'접근 로그','sub','start'),'s-rise',0.5)
     +sGrp(sTx(64,104,'GET /callback','mono','start'),'s-rise',0.7)
     +sGrp(sTx(64,142,'?token=abc123','mono','start','#e5736b','font-weight="700"'),'s-rise',1.2)
     +'<rect class="s-anim s-sweep" style="--d:1.9s" x="64" y="154" width="150" height="4" rx="2" fill="#e5736b"/>'
@@ -778,11 +783,11 @@ function deviceScene(t,s){
     +sChip(420,232,176,'토큰 노출','#d9a441','s-pop',3.2),s.visual.title,'s-svg');},
   'seen-and-left:8':function(){return svgS(296,
     sGrp('<rect x="64" y="32" width="512" height="132" rx="6" fill="#161a20" stroke="#2a303a" stroke-width="1.5"/>'+sTx(92,66,'주소 줄  /callback','mono','start')+sTx(92,128,'헤더 줄  Authorization','mono','start','#6ea8fe'),'s-rise',0.2)
-    +sChip(300,78,132,'토큰','#6ea8fe','s-packetY',1.0,'--ty:42px;')
+    +sChip(316,78,132,'토큰','#6ea8fe','s-packetY',1.0,'--ty:42px;')
     +sCheck(500,116,'#6fbf73','s-check',2.3)
     +sTerminal(64,188,340,76,'s-rise',1.6)
     +sGrp(sTx(92,238,'GET /callback?token=******','mono','start'),'s-rise',2.4)
-    +sChip(428,216,164,'가려짐','#6fbf73','s-pop',3.0),s.visual.title,'s-svg');},
+    +sChip(428,222,164,'가려짐','#6fbf73','s-pop',3.0),s.visual.title,'s-svg');},
   'seen-and-left:9':function(){return svgS(312,
     sGrp(sTx(320,56,'보이는 것과 남는 것','txt'),'s-rise',0.1)
     +'<rect class="s-anim s-sweep" style="--d:0.5s" x="170" y="72" width="300" height="4" rx="2" fill="#6ea8fe"/>'
@@ -790,7 +795,7 @@ function deviceScene(t,s){
     +sGrp(sTx(76,156,'IDS 경보','mono','start','#d9a441'),'s-rise',1.3)
     +sGrp(sTx(76,194,'IPS 차단','mono','start'),'s-rise',1.8)
     +sTerminal(344,96,248,132,'s-rise',1.0)
-    +sGrp(sTx(368,156,'접근 로그','mono','start'),'s-rise',1.6)
+    +sGrp(sTx(440,156,'접근 로그','mono','start'),'s-rise',1.6)
     +sGrp(sTx(368,194,'token=******','mono','start','#6fbf73'),'s-rise',2.1)
     +sLine(300,340,162,'s-draw',2.6,'--len:40')
     +sChip(120,264,132,'보이는 것','#6ea8fe','s-pop',3.2)
