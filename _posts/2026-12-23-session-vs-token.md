@@ -52,117 +52,391 @@ date: 2026-12-23 07:50:00 +0900
 
 ### 직접 눌러보기
 
-같은 상황에서 세션과 토큰이 각각 어떻게 되는지 눌러보면서 확인해보자. 로그인한 뒤 비밀번호 변경, 로그아웃, 탈취 시도를 순서대로 눌러보면 차이가 보인다.
+상황을 하나씩 눌러보자. 휴대폰 로그인 화면이 바뀌고, 오른쪽 카드에 세션과 토큰이 각각 어떻게 되는지 나온다.
 
-<div id="session-token-demo" style="border:1px solid var(--main-border-color,#d9d9d9);border-radius:12px;padding:16px;margin:16px 0">
-  <style>
-    #session-token-demo .std-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-    #session-token-demo .std-panel{border:1px dashed var(--main-border-color,#d9d9d9);border-radius:8px;padding:12px}
-    #session-token-demo .std-bar{height:10px;border:1px solid var(--main-border-color,#d9d9d9);border-radius:5px;overflow:hidden;margin:8px 0 4px}
-    #session-token-demo .std-fill{height:100%;width:0;transition:width .4s ease}
-    #session-token-demo .std-btns{display:flex;gap:6px;flex-wrap:wrap}
-    @media (max-width:640px){#session-token-demo .std-grid{grid-template-columns:1fr}}
-  </style>
-  <div class="std-grid">
-    <div class="std-panel">
-      <strong>세션 방식</strong>
-      <div id="std-session-status" style="margin-top:8px">로그인 상태: 안 됨</div>
-      <div id="std-session-attacker">공격자 사용: 해당 없음</div>
-      <div class="std-bar"><div id="std-session-bar" class="std-fill" style="background:#2f9e44"></div></div>
-      <div id="std-session-time" style="font-size:0.85em;opacity:0.85">유효 시간: 없음</div>
-    </div>
-    <div class="std-panel">
-      <strong>토큰 방식</strong>
-      <div id="std-token-status" style="margin-top:8px">로그인 상태: 안 됨</div>
-      <div id="std-token-attacker">공격자 사용: 해당 없음</div>
-      <div class="std-bar"><div id="std-token-bar" class="std-fill" style="background:#1971c2"></div></div>
-      <div id="std-token-time" style="font-size:0.85em;opacity:0.85">유효 시간: 없음</div>
-    </div>
-  </div>
-  <div class="std-btns">
-    <button type="button" data-std="login">로그인</button>
-    <button type="button" data-std="password">비밀번호 변경</button>
-    <button type="button" data-std="logout">로그아웃</button>
-    <button type="button" data-std="steal">토큰 탈취 (공격자 사용 시도)</button>
-    <button type="button" data-std="expire">시간 경과 (만료까지)</button>
-    <button type="button" data-std="reset">초기화</button>
-  </div>
-  <div id="std-log" style="margin-top:12px;font-size:0.9em;opacity:0.85;white-space:pre-line"></div>
+<div class="pd-demo" id="session-token-demo">
+<style>
+.pd-demo{--pd-bg:#0f1115;--pd-panel:#171a21;--pd-line:#2a2f3a;--pd-text:#e6e8eb;--pd-muted:#9aa3b2;--pd-blue:#5b9dff;--pd-green:#4caf7d;--pd-red:#e5736b;--pd-amber:#d9a441;background:var(--pd-bg);border:1px solid var(--pd-line);border-radius:6px;color:var(--pd-text);margin:16px 0;padding:18px;word-break:keep-all;overflow-wrap:break-word}
+.pd-demo *{box-sizing:border-box}
+.pd-demo button{font:inherit}
+.pd-demo .pd-guide{color:var(--pd-muted);line-height:1.65;margin:0 0 14px}
+.pd-demo .pd-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pd-demo .pd-tab{background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:6px;color:var(--pd-muted);cursor:pointer;line-height:1.45;padding:10px;text-align:left}
+.pd-demo .pd-tab strong{color:var(--pd-text);display:block;font-size:.82em;margin-bottom:2px}
+.pd-demo .pd-tab[aria-selected="true"]{border-color:var(--pd-blue);box-shadow:inset 0 0 0 1px var(--pd-blue);color:var(--pd-text)}
+.pd-demo .pd-tab .pd-seen{color:var(--pd-green);float:right;font-size:.85em}
+.pd-demo .pd-toolbar{align-items:center;display:flex;gap:12px;justify-content:space-between;margin:12px 0}
+.pd-demo .pd-hint{color:var(--pd-muted);font-size:.9em;line-height:1.5}
+.pd-demo .pd-reset{background:transparent;border:1px solid var(--pd-line);border-radius:6px;color:var(--pd-text);cursor:pointer;flex:none;padding:7px 12px}
+.pd-demo .pd-layout{align-items:start;display:grid;gap:18px;grid-template-columns:minmax(280px,360px) 1fr}
+.pd-demo .pd-phone{background:#111318;border:1px solid #3a4150;border-radius:34px;margin:0 auto;max-width:360px;overflow:hidden;padding:10px;width:100%}
+.pd-demo .pd-phone-inner{background:#f7f7f5;border-radius:26px;color:#1c2129 !important;overflow:hidden;position:relative}
+.pd-demo .pd-status{align-items:center;color:#1c2129 !important;display:flex;font-size:13px;font-weight:700;justify-content:space-between;padding:10px 18px 4px}
+.pd-demo .pd-status-icons{align-items:flex-end;display:flex;gap:5px}
+.pd-demo .pd-bars{display:flex;align-items:flex-end;gap:2px}
+.pd-demo .pd-bars i{background:#1c2129;display:block;width:3px}
+.pd-demo .pd-battery{border:1.5px solid #1c2129;border-radius:4px;height:11px;position:relative;width:23px}
+.pd-demo .pd-battery::after{background:#1c2129;content:"";height:5px;left:2px;position:absolute;top:2px;width:15px}
+.pd-demo .pd-address-wrap{padding:8px 12px 10px}
+.pd-demo .pd-address{align-items:center;background:#ececea;border:1px solid #d8d8d2;border-radius:999px;display:flex;gap:4px;padding:4px 6px}
+.pd-demo .pd-address-main{align-items:center;background:transparent;border:0;color:#1c2129;cursor:pointer;display:flex;flex:1;gap:7px;min-width:0;padding:5px 0;text-align:left}
+.pd-demo .pd-lock{color:#4c7a5b;flex:none}
+.pd-demo .pd-domain{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-demo .pd-domain .pd-bad{color:#c0392b;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.pd-demo .pd-refresh{background:transparent;border:0;border-radius:999px;color:#3c4656;cursor:pointer;flex:none;font-size:19px;height:32px;line-height:1;width:32px}
+.pd-demo .pd-refresh.pd-spinning{animation:pd-spin .55s linear}
+@keyframes pd-spin{to{transform:rotate(360deg)}}
+.pd-demo .pd-address-detail{background:#fff;border:1px solid #dddeda;border-radius:6px;color:#1c2129 !important;font-size:13px;line-height:1.55;margin-top:8px;padding:10px 12px}
+.pd-demo .pd-address-detail[hidden]{display:none}
+.pd-demo .pd-address-detail dl{display:grid;gap:5px 10px;grid-template-columns:64px 1fr;margin:0}
+.pd-demo .pd-address-detail dt{color:#68707d !important;font-weight:700}
+.pd-demo .pd-address-detail dd{color:#1c2129 !important;margin:0;overflow-wrap:anywhere}
+.pd-demo .pd-screen{color:#1c2129 !important;height:500px;overflow-y:auto;padding:18px 18px 30px;scrollbar-width:thin}
+.pd-demo .pd-screen h4{color:#1c1e22 !important;font-size:24px;line-height:1.3;margin:4px 0 6px}
+.pd-demo .pd-phone-inner h4,.pd-demo .pd-phone-inner strong,.pd-demo .pd-phone-inner b{color:#1c2129 !important}
+.pd-demo .pd-phone-inner p,.pd-demo .pd-phone-inner li,.pd-demo .pd-phone-inner dd{color:#1c2129 !important}
+.pd-demo .pd-screen .pd-sub{color:#68707d !important}
+.pd-demo .pd-sheet p{color:#4c5563 !important}
+.pd-demo .pd-coupon b{color:#c0392b !important}
+.pd-demo .pd-screen .pd-sub{color:#68707d !important;line-height:1.55;margin:0 0 18px}
+.pd-demo .pd-menu-row{align-items:center;background:#fff;border:1px solid #e2e2dc;border-radius:6px;color:#1c2129 !important;display:flex;justify-content:space-between;margin-bottom:10px;padding:14px}
+.pd-demo .pd-menu-row span{color:#68707d !important;display:block;font-size:13px;margin-top:2px}
+.pd-demo .pd-primary{background:#2563eb;border:0;border-radius:6px;color:#fff;cursor:pointer;font-weight:700;margin-top:12px;padding:13px;width:100%}
+.pd-demo .pd-danger{background:#c0392b}
+.pd-demo .pd-secondary{background:#fff;border:1px solid #cfd3da;border-radius:6px;color:#1c2129;cursor:pointer;font-weight:700;margin-top:10px;padding:12px;width:100%}
+.pd-demo .pd-coupon{background:#fff3f2;border:1px solid #efc4c0;border-radius:6px;color:#1c2129 !important;padding:18px;text-align:center}
+.pd-demo .pd-coupon b{color:#c0392b !important;font-size:42px}
+.pd-demo .pd-field{background:#fff;border:1px solid #cfd3da;border-radius:6px;color:#8a929f;margin-top:14px;padding:13px;text-align:left}
+.pd-demo .pd-field-label{color:#1c2129 !important;font-size:13px;font-weight:700;margin-top:18px}
+.pd-demo .pd-short-card,.pd-demo .pd-app-card{background:#fff;border:1px solid #e2e2dc;border-radius:6px;color:#1c2129 !important;padding:18px;text-align:center}
+.pd-demo .pd-short-url{color:#1c2129 !important;font-size:21px;font-weight:800;margin:14px 0;overflow-wrap:anywhere}
+.pd-demo .pd-back-btn{background:transparent;border:0;border-radius:999px;color:#3c4656;cursor:pointer;flex:none;font-size:22px;height:32px;line-height:1;padding:0;width:28px}
+.pd-demo .pd-back-btn:disabled{cursor:default;opacity:.3}
+.pd-demo .pd-app-icon{align-items:center;background:#dbeafe;border-radius:18px;color:#1d4ed8;display:flex;font-size:30px;font-weight:800;height:76px;justify-content:center;margin:4px auto 14px;width:76px}
+.pd-demo .pd-rating{color:#1c2129 !important;font-weight:800}
+.pd-demo .pd-apk{background:#fef3c7;border:1px solid #f2d492;border-radius:999px;color:#8a5a00;display:inline-block;font-size:12px;font-weight:800;margin-top:10px;padding:4px 9px}
+.pd-demo .pd-permissions{color:#1c2129 !important;line-height:1.65;margin:16px 0 0;padding-left:20px;text-align:left}
+.pd-demo .pd-sheet{background:#fff;border-top:1px solid #d8d8d2;bottom:0;box-shadow:0 -8px 24px rgba(15,17,21,.16);color:#1c2129 !important;left:0;line-height:1.6;padding:18px;position:absolute;right:0;z-index:3}
+.pd-demo .pd-sheet[hidden]{display:none}
+.pd-demo .pd-sheet strong{color:#1c2129 !important;display:block;font-size:17px;margin-bottom:5px}
+.pd-demo .pd-sheet p{color:#4c5563 !important;margin:0}
+.pd-demo .pd-sheet button{background:#1c2129;border:0;border-radius:6px;color:#fff;cursor:pointer;font-weight:700;margin-top:14px;padding:11px;width:100%}
+.pd-demo .pd-homebar{background:#1c2129;border-radius:999px;height:4px;margin:8px auto 7px;width:120px}
+.pd-demo .pd-result{background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:6px;padding:18px}
+.pd-demo .pd-result-top{align-items:center;display:flex;gap:10px;justify-content:space-between}
+.pd-demo .pd-status-pill{border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:800;padding:4px 9px}
+.pd-demo .pd-result h4{font-size:20px;line-height:1.4;margin:12px 0 10px}
+.pd-demo .pd-result ul{line-height:1.7;margin:0;padding-left:20px}
+.pd-demo .pd-action{border-top:1px solid var(--pd-line);line-height:1.65;margin:16px 0 0;padding-top:14px}
+.pd-demo .pd-progress{color:var(--pd-muted);font-size:.9em;margin-top:18px}
+.pd-demo .pd-progress-track{background:#242a35;border-radius:999px;height:6px;margin-top:7px;overflow:hidden}
+.pd-demo .pd-progress-fill{background:var(--pd-blue);height:100%;transition:width .25s ease;width:25%}
+.pd-demo .pd-complete{color:var(--pd-green);font-weight:700;line-height:1.6;margin:12px 0 0}
+.pd-demo .pd-complete[hidden]{display:none}
+@media (max-width:760px){.pd-demo{padding:14px}.pd-demo .pd-tabs{grid-template-columns:1fr 1fr}.pd-demo .pd-layout{grid-template-columns:1fr}.pd-demo .pd-screen{height:470px}}
+.pd-demo .pd-row{align-items:center;background:#fff;border:1px solid #e2e2dc;border-radius:6px;color:#1c2129 !important;display:flex;gap:10px;justify-content:space-between;margin-bottom:10px;padding:14px}
+.pd-demo .pd-row span{color:#68707d !important;display:block;font-size:13px;margin-top:2px}
+.pd-demo .pd-badge{border:1px solid currentColor;border-radius:999px;flex:none;font-size:12px;font-weight:800;padding:4px 9px}
+.pd-demo .pd-ok{color:#2f7d4f !important}.pd-demo .pd-warn{color:#9a6a00 !important}.pd-demo .pd-bad2{color:#c0392b !important}
+.pd-demo .pd-banner{background:#eef6ff;border:1px solid #c7ddf7;border-radius:6px;color:#1c2129 !important;line-height:1.6;margin-bottom:14px;padding:14px}
+.pd-demo .pd-banner strong{display:block;margin-bottom:3px}
+.pd-demo .pd-card{background:#fff;border:1px solid #e2e2dc;border-radius:6px;color:#1c2129 !important;padding:18px}
+.pd-demo .pd-version{font-size:34px;font-weight:800;line-height:1.2}
+.pd-demo .pd-result h4{color:var(--pd-text) !important}
+
+</style>
+<p class="pd-guide">비밀번호를 바꾼 뒤, 세션이 만료된 뒤, 토큰이 만료된 뒤, 다른 기기를 로그아웃한 뒤를 눌러보자. 휴대폰 화면과 오른쪽 카드가 함께 바뀐다.</p>
+<div class="pd-tabs" role="tablist" aria-label="상황 고르기">
+<button type="button" class="pd-tab" role="tab" data-scene="password" aria-selected="true"><span class="pd-seen" aria-hidden="true">✓</span><strong>상황 1</strong>비밀번호 변경</button>
+<button type="button" class="pd-tab" role="tab" data-scene="session-expire" aria-selected="false"><span class="pd-seen" aria-hidden="true"></span><strong>상황 2</strong>세션 만료</button>
+<button type="button" class="pd-tab" role="tab" data-scene="token-expire" aria-selected="false"><span class="pd-seen" aria-hidden="true"></span><strong>상황 3</strong>토큰 만료</button>
+<button type="button" class="pd-tab" role="tab" data-scene="other-logout" aria-selected="false"><span class="pd-seen" aria-hidden="true"></span><strong>상황 4</strong>다른 기기 로그아웃</button>
+</div>
+<div class="pd-toolbar"><span class="pd-hint">힌트: 비밀번호를 바꿨다는 것과 로그인이 끝났다는 것은 같은 말이 아닐 수 있다.</span><button type="button" class="pd-reset">초기화</button></div>
+<div class="pd-layout">
+<div class="pd-phone" aria-label="휴대폰 화면 예시">
+<div class="pd-phone-inner">
+<div class="pd-status"><span>9:41</span><span class="pd-status-icons" aria-hidden="true"><span class="pd-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span><span class="pd-battery"></span></span></div>
+<div class="pd-address-wrap">
+<div class="pd-address">
+<button type="button" class="pd-back-btn" aria-label="뒤로 가기" disabled>‹</button>
+<button type="button" class="pd-address-main" aria-expanded="false" aria-label="주소 자세히 보기"><svg class="pd-lock" width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M3 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="1.5" y="7" width="11" height="7.5" rx="1.5" fill="currentColor"/></svg><span class="pd-domain"></span></button>
+<button type="button" class="pd-refresh" aria-label="새로고침">↻</button>
+</div>
+<div class="pd-address-detail" hidden></div>
+</div>
+<div class="pd-screen"></div>
+<div class="pd-sheet" hidden role="status"><strong></strong><p></p><button type="button" class="pd-sheet-close">닫기</button></div>
+<div class="pd-homebar" aria-hidden="true"></div>
+</div>
+</div>
+<section class="pd-result" aria-live="polite">
+<div class="pd-result-top"><span class="pd-status-pill"></span><span class="pd-result-count"></span></div>
+<h4></h4>
+<ul></ul>
+<p class="pd-action"></p>
+<div class="pd-progress"><span class="pd-progress-text"></span><div class="pd-progress-track"><div class="pd-progress-fill"></div></div></div>
+<p class="pd-complete" hidden>4/4를 다 봤다. 로그인 방식마다 지금 당장 끊을 수 있는지가 다르다.</p>
+</section>
 </div>
 <script>
 (function () {
-  var state;
-  function fresh() {
-    return { session: false, token: false, tokenCopy: false,
-             sessionAttacker: '해당 없음', tokenAttacker: '해당 없음',
-             sessionLeft: 0, tokenLeft: 0, log: [] };
+  var root = document.getElementById('session-token-demo');
+  if (!root) return;
+  var scenes = {
+  "password": {
+    "domainHtml": "account.example/settings/password",
+    "detail": [
+      [
+        "전체 주소",
+        "https://account.example/settings/password"
+      ],
+      [
+        "연결 방식",
+        "HTTPS"
+      ],
+      [
+        "도메인",
+        "account.example"
+      ],
+      [
+        "경로",
+        "/settings/password"
+      ],
+      [
+        "설명",
+        "비밀번호를 바꾼 직후의 계정 설정 화면이다."
+      ]
+    ],
+    "status": "아직 남을 수 있음",
+    "color": "var(--pd-amber)",
+    "title": "비밀번호를 바꿔도 로그인이 남을 수 있다",
+    "points": [
+      "세션 방식은 서버에서 기존 세션을 지우면 다른 기기도 바로 로그아웃된다.",
+      "토큰 방식은 이미 발급된 토큰이 만료 전까지 유효할 수 있다.",
+      "비밀번호 변경 때 세션과 갱신용 토큰을 함께 끊는지는 서비스 설계에 달렸다."
+    ],
+    "action": "이렇게 하세요: 비밀번호를 바꾼 뒤 로그인된 기기 목록을 확인하고, 모르는 기기는 로그아웃하세요.",
+    "screen": "<h4>내 계정</h4><p class=\"pd-sub\">보안 설정</p><div class=\"pd-banner\"><strong>비밀번호가 변경됐어요</strong>다른 기기의 로그인은 서비스 정책에 따라 남아 있을 수 있어요.</div><div class=\"pd-row\"><div><strong>이 휴대폰</strong><span>지금 사용 중</span></div><span class=\"pd-badge pd-ok\">로그인됨</span></div><div class=\"pd-row\"><div><strong>노트북</strong><span>어제 로그인</span></div><span class=\"pd-badge pd-warn\">확인 필요</span></div><button type=\"button\" class=\"pd-primary\" data-sheet=\"devices\">로그인된 기기 확인하기</button>"
+  },
+  "session-expire": {
+    "domainHtml": "account.example/login",
+    "detail": [
+      [
+        "전체 주소",
+        "https://account.example/login"
+      ],
+      [
+        "연결 방식",
+        "HTTPS"
+      ],
+      [
+        "도메인",
+        "account.example"
+      ],
+      [
+        "경로",
+        "/login"
+      ],
+      [
+        "설명",
+        "서버에 있던 세션이 만료돼 다시 로그인하는 화면이다."
+      ]
+    ],
+    "status": "로그인 풀림",
+    "color": "var(--pd-green)",
+    "title": "세션이 만료되면 서버가 더 이상 알아보지 못한다",
+    "points": [
+      "세션 정보는 서버에 있고, 만료되면 서버에서 지워진다.",
+      "브라우저에 세션 ID가 남아 있어도 서버 기록이 없으면 쓸 수 없다.",
+      "그래서 다시 로그인해야 한다."
+    ],
+    "action": "이렇게 하세요: 갑자기 로그인이 풀렸다면 만료인지, 다른 곳에서 로그아웃한 것인지 나눠 보세요.",
+    "screen": "<h4>다시 로그인</h4><p class=\"pd-sub\">로그인 시간이 만료됐어요.</p><div class=\"pd-banner\"><strong>세션이 만료됐어요</strong>보안을 위해 다시 로그인해 주세요.</div><div class=\"pd-field-label\">아이디</div><div class=\"pd-field\">아이디를 입력하세요</div><div class=\"pd-field-label\">비밀번호</div><div class=\"pd-field\">••••••••</div><button type=\"button\" class=\"pd-primary\" data-sheet=\"relogin\">로그인</button>"
+  },
+  "token-expire": {
+    "domainHtml": "app.example/home",
+    "detail": [
+      [
+        "전체 주소",
+        "https://app.example/home"
+      ],
+      [
+        "연결 방식",
+        "HTTPS"
+      ],
+      [
+        "도메인",
+        "app.example"
+      ],
+      [
+        "경로",
+        "/home"
+      ],
+      [
+        "설명",
+        "앱이 들고 있던 토큰이 만료된 상태다."
+      ]
+    ],
+    "status": "만료 확인",
+    "color": "var(--pd-amber)",
+    "title": "토큰은 만료 시간이 지나야 쓸 수 없게 된다",
+    "points": [
+      "짧게 쓰는 토큰이 만료되면 서버는 서명과 만료 시간을 보고 거절한다.",
+      "갱신용 토큰이 남아 있으면 새 토큰을 받아 로그인이 이어질 수 있다.",
+      "갱신용 토큰까지 만료되거나 막히면 다시 로그인해야 한다."
+    ],
+    "action": "이렇게 하세요: 토큰 만료만으로 끝나는지, 갱신이 이어지는지 함께 확인하세요.",
+    "screen": "<h4>앱 홈</h4><p class=\"pd-sub\">로그인 상태 확인 중</p><div class=\"pd-card\"><strong>토큰이 만료됐어요</strong><p class=\"pd-sub\" style=\"margin:8px 0 0\">갱신할 수 있으면 새 토큰을 받고, 아니면 다시 로그인해야 해요.</p></div><div class=\"pd-row\" style=\"margin-top:12px\"><div><strong>짧게 쓰는 토큰</strong><span>만료 시간 지남</span></div><span class=\"pd-badge pd-bad2\">만료</span></div><div class=\"pd-row\"><div><strong>갱신용 토큰</strong><span>서버에서 막았는지 확인</span></div><span class=\"pd-badge pd-warn\">확인 필요</span></div><button type=\"button\" class=\"pd-primary\" data-sheet=\"refresh-token\">갱신해보기</button>"
+  },
+  "other-logout": {
+    "domainHtml": "account.example/devices",
+    "detail": [
+      [
+        "전체 주소",
+        "https://account.example/devices"
+      ],
+      [
+        "연결 방식",
+        "HTTPS"
+      ],
+      [
+        "도메인",
+        "account.example"
+      ],
+      [
+        "경로",
+        "/devices"
+      ],
+      [
+        "설명",
+        "로그인된 다른 기기를 한 번에 로그아웃하는 화면이다."
+      ]
+    ],
+    "status": "강제 종료",
+    "color": "var(--pd-green)",
+    "title": "다른 기기 로그아웃은 끊을 수 있는지가 중요하다",
+    "points": [
+      "세션은 서버 기록을 지우면 다른 기기도 즉시 끊긴다.",
+      "토큰은 차단 목록에 넣거나 갱신을 막아야 복사본까지 끊을 수 있다.",
+      "버튼을 눌렀다는 사실보다 실제로 다음 요청이 거절되는지가 중요하다."
+    ],
+    "action": "이렇게 하세요: 모르는 기기가 보이면 모두 로그아웃하고 비밀번호도 바꾸세요.",
+    "screen": "<h4>로그인된 기기</h4><p class=\"pd-sub\">최근 로그인한 기기예요.</p><div class=\"pd-row\"><div><strong>이 휴대폰</strong><span>지금 사용 중</span></div><span class=\"pd-badge pd-ok\">현재 기기</span></div><div class=\"pd-row\"><div><strong>노트북</strong><span>어제 로그인</span></div><span class=\"pd-badge pd-warn\">로그인됨</span></div><div class=\"pd-row\"><div><strong>태블릿</strong><span>지난주 로그인</span></div><span class=\"pd-badge pd-warn\">로그인됨</span></div><button type=\"button\" class=\"pd-primary pd-danger\" data-sheet=\"logout-all\">다른 기기 모두 로그아웃</button>"
   }
-  state = fresh();
-  var els = {};
-  ['session-status','session-attacker','session-bar','session-time',
-   'token-status','token-attacker','token-bar','token-time','log'].forEach(function (k) {
-    els[k] = document.getElementById('std-' + k);
-  });
-  function render(msg) {
-    if (msg) state.log.unshift(msg);
-    els['session-status'].textContent = '로그인 상태: ' + (state.session ? '로그인됨' : '안 됨');
-    els['session-attacker'].textContent = '공격자 사용: ' + state.sessionAttacker;
-    els['session-bar'].style.width = state.sessionLeft + '%';
-    els['session-time'].textContent = '유효 시간: ' + (state.session ? '서버에 남아 있는 동안' : '없음');
-    els['token-status'].textContent = '로그인 상태: ' +
-      (state.token ? '로그인됨' : (state.tokenCopy ? '내 기기는 로그아웃, 복사본은 유효' : '안 됨'));
-    els['token-attacker'].textContent = '공격자 사용: ' + state.tokenAttacker;
-    els['token-bar'].style.width = state.tokenLeft + '%';
-    els['token-time'].textContent = '유효 시간: ' +
-      (state.tokenLeft > 0 ? '만료까지 ' + state.tokenLeft + '% 남음' : '없음');
-    els['log'].textContent = state.log.slice(0, 5).join('\n');
+};
+  var sheets = {
+  "devices": [
+    "기기 목록부터 보자",
+    "비밀번호를 바꿨다고 모든 로그인이 자동으로 끝나는 것은 아니다. 모르는 기기가 있으면 로그아웃까지 해야 한다."
+  ],
+  "relogin": [
+    "다시 로그인하면 새 세션이 생긴다",
+    "만료된 세션은 서버에 남아 있지 않아 예전 세션 ID를 다시 쓸 수 없다."
+  ],
+  "refresh-token": [
+    "갱신이 되면 로그인이 이어진다",
+    "짧게 쓰는 토큰만 만료된 경우다. 갱신용 토큰이 탈취됐다면 서버에서 갱신을 막아야 한다."
+  ],
+  "logout-all": [
+    "다른 기기 로그인을 끊었다",
+    "세션은 서버에서 지워져 바로 끊긴다. 토큰은 차단 목록이나 갱신 차단이 있어야 복사본까지 막을 수 있다."
+  ]
+};
+  var keys = Object.keys(scenes);
+  var current = keys[0];
+  var visited = {}; visited[current] = true;
+  var tabs = root.querySelectorAll('.pd-tab');
+  var domain = root.querySelector('.pd-domain');
+  var detail = root.querySelector('.pd-address-detail');
+  var addressMain = root.querySelector('.pd-address-main');
+  var screen = root.querySelector('.pd-screen');
+  var sheet = root.querySelector('.pd-sheet');
+  var pill = root.querySelector('.pd-status-pill');
+  var resultTitle = root.querySelector('.pd-result h4');
+  var resultList = root.querySelector('.pd-result ul');
+  var resultAction = root.querySelector('.pd-action');
+  var resultCount = root.querySelector('.pd-result-count');
+  var progressText = root.querySelector('.pd-progress-text');
+  var progressFill = root.querySelector('.pd-progress-fill');
+  var complete = root.querySelector('.pd-complete');
+  function renderDetail(rows) {
+    detail.innerHTML = '';
+    var dl = document.createElement('dl');
+    rows.forEach(function (row) {
+      var dt = document.createElement('dt'); dt.textContent = row[0];
+      var dd = document.createElement('dd'); dd.textContent = row[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    detail.appendChild(dl);
   }
-  document.querySelectorAll('[data-std]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var a = btn.getAttribute('data-std');
-      if (a === 'login') {
-        state.session = true; state.token = true; state.tokenCopy = false;
-        state.sessionLeft = 100; state.tokenLeft = 100;
-        state.sessionAttacker = '해당 없음'; state.tokenAttacker = '해당 없음';
-        render('로그인 → 양쪽 다 로그인됐다. 세션은 서버에, 토큰은 사용자가 들고 있다');
-      }
-      if (a === 'password') {
-        if (!state.session && !state.token) { render('비밀번호 변경 → 먼저 로그인부터 눌러보자'); return; }
-        state.session = false; state.sessionLeft = 0;
-        render('비밀번호 변경 → 세션은 서버에서 지워져 즉시 로그아웃. 토큰은 만료 전까지 그대로 유효하다');
-      }
-      if (a === 'logout') {
-        if (!state.session && !state.token) { render('로그아웃 → 먼저 로그인부터 눌러보자'); return; }
-        state.session = false; state.sessionLeft = 0;
-        if (state.token) { state.token = false; state.tokenCopy = true; }
-        render('로그아웃 → 세션은 즉시 종료. 토큰은 내 기기에서 지워도 복사본이 있으면 만료까지 유효하다');
-      }
-      if (a === 'steal') {
-        if (!state.session && !state.token && !state.tokenCopy) { render('탈취 시도 → 먼저 로그인부터 눌러보자'); return; }
-        if (state.session) {
-          state.session = false; state.sessionLeft = 0;
-          state.sessionAttacker = '서버에서 세션을 끊어 바로 막힘';
-        }
-        if (state.token || state.tokenCopy) {
-          state.tokenAttacker = '만료나 차단 목록 전까지 사용 가능';
-        }
-        render('탈취 시도 → 세션은 서버에서 끊으면 공격자도 바로 막힌다. 토큰은 만료 전까지 공격자가 쓸 수 있다');
-      }
-      if (a === 'expire') {
-        state.session = false; state.token = false; state.tokenCopy = false;
-        state.sessionLeft = 0; state.tokenLeft = 0;
-        state.sessionAttacker = '막힘'; state.tokenAttacker = '만료돼서 막힘';
-        render('시간 경과 → 토큰이 만료됐다. 이제 양쪽 다 종료된 상태다');
-      }
-      if (a === 'reset') {
-        state = fresh();
-        render('초기화 → 처음 상태로 돌아갔다');
-      }
+  function closeSheet() { sheet.hidden = true; }
+  function showSheet(key) {
+    var item = sheets[key]; if (!item) return;
+    sheet.querySelector('strong').textContent = item[0];
+    sheet.querySelector('p').textContent = item[1];
+    sheet.hidden = false;
+  }
+  function render() {
+    var scene = scenes[current];
+    tabs.forEach(function (tab) {
+      var key = tab.getAttribute('data-scene');
+      tab.setAttribute('aria-selected', key === current ? 'true' : 'false');
+      tab.querySelector('.pd-seen').textContent = visited[key] ? '✓' : '';
+    });
+    domain.innerHTML = scene.domainHtml;
+    renderDetail(scene.detail);
+    detail.hidden = true;
+    addressMain.setAttribute('aria-expanded', 'false');
+    screen.innerHTML = scene.screen;
+    screen.scrollTop = 0;
+    closeSheet();
+    pill.textContent = scene.status;
+    pill.style.color = scene.color;
+    resultTitle.textContent = scene.title;
+    resultList.innerHTML = '';
+    scene.points.forEach(function (text) {
+      var li = document.createElement('li'); li.textContent = text; resultList.appendChild(li);
+    });
+    resultAction.textContent = scene.action;
+    var count = Object.keys(visited).length;
+    resultCount.textContent = count + ' / 4 확인';
+    progressText.textContent = '진행 ' + count + '/4';
+    progressFill.style.width = (count * 25) + '%';
+    complete.hidden = count !== 4;
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      current = tab.getAttribute('data-scene');
+      visited[current] = true;
+      render();
     });
   });
-  render('로그인 버튼부터 눌러보자');
+  addressMain.addEventListener('click', function () {
+    detail.hidden = !detail.hidden;
+    addressMain.setAttribute('aria-expanded', detail.hidden ? 'false' : 'true');
+  });
+  root.querySelector('.pd-refresh').addEventListener('click', function () {
+    var button = this;
+    button.classList.remove('pd-spinning');
+    void button.offsetWidth;
+    button.classList.add('pd-spinning');
+    render();
+  });
+  root.querySelector('.pd-reset').addEventListener('click', function () {
+    current = keys[0];
+    visited = {}; visited[current] = true;
+    render();
+  });
+  screen.addEventListener('click', function (event) {
+    var sheetButton = event.target.closest('[data-sheet]');
+    if (sheetButton) showSheet(sheetButton.getAttribute('data-sheet'));
+  });
+  root.querySelector('.pd-sheet-close').addEventListener('click', closeSheet);
+  render();
 })();
 </script>
+</div>
 
 ## 딥다이브
 
