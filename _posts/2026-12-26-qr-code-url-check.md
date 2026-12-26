@@ -77,7 +77,7 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
 .qr-demo .qr-battery{border:1.5px solid #1c2129;border-radius:4px;height:11px;position:relative;width:23px}
 .qr-demo .qr-battery::after{background:#1c2129;content:"";height:5px;left:2px;position:absolute;top:2px;width:15px}
 .qr-demo .qr-address-wrap{padding:8px 12px 10px}
-.qr-demo .qr-address{align-items:center;background:#ececea;border:1px solid #d8d8d2;border-radius:999px;display:flex;gap:4px;padding:4px 6px 4px 12px}
+.qr-demo .qr-address{align-items:center;background:#ececea;border:1px solid #d8d8d2;border-radius:999px;display:flex;gap:4px;padding:4px 6px}
 .qr-demo .qr-address-main{align-items:center;background:transparent;border:0;color:#1c2129;cursor:pointer;display:flex;flex:1;gap:7px;min-width:0;padding:5px 0;text-align:left}
 .qr-demo .qr-lock{color:#4c7a5b;flex:none}
 .qr-demo .qr-domain{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -91,7 +91,7 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
 .qr-demo .qr-address-detail dt{color:#68707d;font-weight:700}
 .qr-demo .qr-address-detail dd{margin:0;overflow-wrap:anywhere}
 .qr-demo .qr-screen{height:500px;overflow-y:auto;padding:18px 18px 30px;scrollbar-width:thin}
-.qr-demo .qr-screen h4{font-size:24px;line-height:1.3;margin:4px 0 6px}
+.qr-demo .qr-screen h4{color:#1c1e22;font-size:24px;line-height:1.3;margin:4px 0 6px}
 .qr-demo .qr-screen .qr-sub{color:#68707d;line-height:1.55;margin:0 0 18px}
 .qr-demo .qr-menu-row{align-items:center;background:#fff;border:1px solid #e2e2dc;border-radius:6px;display:flex;justify-content:space-between;margin-bottom:10px;padding:14px}
 .qr-demo .qr-menu-row span{color:#68707d;display:block;font-size:13px;margin-top:2px}
@@ -104,7 +104,8 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
 .qr-demo .qr-field-label{font-size:13px;font-weight:700;margin-top:18px}
 .qr-demo .qr-short-card,.qr-demo .qr-app-card{background:#fff;border:1px solid #e2e2dc;border-radius:6px;padding:18px;text-align:center}
 .qr-demo .qr-short-url{font-size:21px;font-weight:800;margin:14px 0;overflow-wrap:anywhere}
-.qr-demo .qr-back{background:transparent;border:0;color:#2563eb;cursor:pointer;font-weight:700;margin:0 0 14px;padding:0}
+.qr-demo .qr-back-btn{background:transparent;border:0;border-radius:999px;color:#3c4656;cursor:pointer;flex:none;font-size:22px;height:32px;line-height:1;padding:0;width:28px}
+.qr-demo .qr-back-btn:disabled{cursor:default;opacity:.3}
 .qr-demo .qr-app-icon{align-items:center;background:#dbeafe;border-radius:18px;color:#1d4ed8;display:flex;font-size:30px;font-weight:800;height:76px;justify-content:center;margin:4px auto 14px;width:76px}
 .qr-demo .qr-rating{font-weight:800}
 .qr-demo .qr-apk{background:#fef3c7;border:1px solid #f2d492;border-radius:999px;color:#8a5a00;display:inline-block;font-size:12px;font-weight:800;margin-top:10px;padding:4px 9px}
@@ -142,13 +143,14 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
 <div class="qr-status"><span>9:41</span><span class="qr-status-icons" aria-hidden="true"><span class="qr-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span><span class="qr-battery"></span></span></div>
 <div class="qr-address-wrap">
 <div class="qr-address">
+<button type="button" class="qr-back-btn" aria-label="뒤로 가기" disabled>‹</button>
 <button type="button" class="qr-address-main" aria-expanded="false" aria-label="주소 자세히 보기"><svg class="qr-lock" width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M3 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="1.5" y="7" width="11" height="7.5" rx="1.5" fill="currentColor"/></svg><span class="qr-domain"></span></button>
 <button type="button" class="qr-refresh" aria-label="새로고침">↻</button>
 </div>
 <div class="qr-address-detail" hidden></div>
 </div>
 <div class="qr-screen"></div>
-<div class="qr-sheet" hidden role="status"><strong></strong><p></p><button type="button" class="qr-sheet-close">확인</button></div>
+<div class="qr-sheet" hidden role="status"><strong></strong><p></p><button type="button" class="qr-sheet-close">닫기</button></div>
 <div class="qr-homebar" aria-hidden="true"></div>
 </div>
 </div>
@@ -215,8 +217,7 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
   var openedShort = {
     domainHtml: 'hanulcafe-event.kr/winner',
     detail: [['전체 주소','https://hanulcafe-event.kr/winner'],['연결 방식','HTTPS'],['도메인','hanulcafe-event.kr'],['경로','/winner'],['설명','단축 주소를 연 뒤 드러난 주소다. 가게 메뉴 주소와 다르다.']],
-    screen: '<button type="button" class="qr-back" data-action="back-short">← 단축 주소로 돌아가기</button>' +
-      '<h4>축하합니다</h4><p class="qr-sub">이벤트에 당첨됐다는 화면이 떴다.</p>' +
+    screen: '<h4>축하합니다</h4><p class="qr-sub">이벤트에 당첨됐다는 화면이 떴다.</p>' +
       '<div class="qr-coupon"><b>당첨</b><br><span>경품을 받으려면 아래 버튼을 누르세요.</span></div>' +
       '<button type="button" class="qr-primary qr-danger" data-sheet="prize">경품 받기</button>'
   };
@@ -234,6 +235,7 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
   var domain = root.querySelector('.qr-domain');
   var detail = root.querySelector('.qr-address-detail');
   var addressMain = root.querySelector('.qr-address-main');
+  var backBtn = root.querySelector('.qr-back-btn');
   var screen = root.querySelector('.qr-screen');
   var sheet = root.querySelector('.qr-sheet');
   var pill = root.querySelector('.qr-status-pill');
@@ -274,6 +276,7 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
       tab.setAttribute('aria-selected', key === current ? 'true' : 'false');
       tab.querySelector('.qr-seen').textContent = visited[key] ? '✓' : '';
     });
+    backBtn.disabled = !(current === 'short' && shortOpened);
     domain.innerHTML = view.domainHtml;
     renderDetail(view.detail);
     detail.hidden = true;
@@ -307,6 +310,9 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
     detail.hidden = !detail.hidden;
     addressMain.setAttribute('aria-expanded', detail.hidden ? 'false' : 'true');
   });
+  backBtn.addEventListener('click', function () {
+    if (current === 'short' && shortOpened) { shortOpened = false; render(); }
+  });
   root.querySelector('.qr-refresh').addEventListener('click', function () {
     var button = this;
     button.classList.remove('qr-spinning');
@@ -327,7 +333,6 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
     if (!actionButton) return;
     var action = actionButton.getAttribute('data-action');
     if (action === 'open-short') { shortOpened = true; render(); }
-    if (action === 'back-short') { shortOpened = false; render(); }
   });
   root.querySelector('.qr-sheet-close').addEventListener('click', closeSheet);
   render();
