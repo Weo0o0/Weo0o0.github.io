@@ -69,8 +69,8 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
 .qr-demo .qr-reset{background:transparent;border:1px solid var(--qd-line);border-radius:6px;color:var(--qd-text);cursor:pointer;flex:none;padding:7px 12px}
 .qr-demo .qr-layout{align-items:start;display:grid;gap:18px;grid-template-columns:minmax(280px,360px) 1fr}
 .qr-demo .qr-phone{background:#111318;border:1px solid #3a4150;border-radius:34px;margin:0 auto;max-width:360px;overflow:hidden;padding:10px;width:100%}
-.qr-demo .qr-phone-inner{background:#f7f7f5;border-radius:26px;color:#1c2129;overflow:hidden;position:relative}
-.qr-demo .qr-status{align-items:center;display:flex;font-size:13px;font-weight:700;justify-content:space-between;padding:10px 18px 4px}
+.qr-demo .qr-phone-inner{background:#f7f7f5;border-radius:26px;color:#1c2129 !important;overflow:hidden;position:relative}
+.qr-demo .qr-status{align-items:center;color:#1c2129 !important;display:flex;font-size:13px;font-weight:700;justify-content:space-between;padding:10px 18px 4px}
 .qr-demo .qr-status-icons{align-items:flex-end;display:flex;gap:5px}
 .qr-demo .qr-bars{display:flex;align-items:flex-end;gap:2px}
 .qr-demo .qr-bars i{background:#1c2129;display:block;width:3px}
@@ -85,35 +85,40 @@ QR코드 안에 들어가는 것은 보통 주소나 짧은 글자다. 코드 �
 .qr-demo .qr-refresh{background:transparent;border:0;border-radius:999px;color:#3c4656;cursor:pointer;flex:none;font-size:19px;height:32px;line-height:1;width:32px}
 .qr-demo .qr-refresh.qr-spinning{animation:qr-spin .55s linear}
 @keyframes qr-spin{to{transform:rotate(360deg)}}
-.qr-demo .qr-address-detail{background:#fff;border:1px solid #dddeda;border-radius:6px;font-size:13px;line-height:1.55;margin-top:8px;padding:10px 12px}
+.qr-demo .qr-address-detail{background:#fff;border:1px solid #dddeda;border-radius:6px;color:#1c2129 !important;font-size:13px;line-height:1.55;margin-top:8px;padding:10px 12px}
 .qr-demo .qr-address-detail[hidden]{display:none}
 .qr-demo .qr-address-detail dl{display:grid;gap:5px 10px;grid-template-columns:64px 1fr;margin:0}
-.qr-demo .qr-address-detail dt{color:#68707d;font-weight:700}
-.qr-demo .qr-address-detail dd{margin:0;overflow-wrap:anywhere}
-.qr-demo .qr-screen{height:500px;overflow-y:auto;padding:18px 18px 30px;scrollbar-width:thin}
-.qr-demo .qr-screen h4{color:#1c1e22;font-size:24px;line-height:1.3;margin:4px 0 6px}
-.qr-demo .qr-screen .qr-sub{color:#68707d;line-height:1.55;margin:0 0 18px}
-.qr-demo .qr-menu-row{align-items:center;background:#fff;border:1px solid #e2e2dc;border-radius:6px;display:flex;justify-content:space-between;margin-bottom:10px;padding:14px}
-.qr-demo .qr-menu-row span{color:#68707d;display:block;font-size:13px;margin-top:2px}
+.qr-demo .qr-address-detail dt{color:#68707d !important;font-weight:700}
+.qr-demo .qr-address-detail dd{color:#1c2129 !important;margin:0;overflow-wrap:anywhere}
+.qr-demo .qr-screen{color:#1c2129 !important;height:500px;overflow-y:auto;padding:18px 18px 30px;scrollbar-width:thin}
+.qr-demo .qr-screen h4{color:#1c1e22 !important;font-size:24px;line-height:1.3;margin:4px 0 6px}
+.qr-demo .qr-phone-inner h4,.qr-demo .qr-phone-inner strong,.qr-demo .qr-phone-inner b{color:#1c2129 !important}
+.qr-demo .qr-phone-inner p,.qr-demo .qr-phone-inner li,.qr-demo .qr-phone-inner dd{color:#1c2129 !important}
+.qr-demo .qr-screen .qr-sub{color:#68707d !important}
+.qr-demo .qr-sheet p{color:#4c5563 !important}
+.qr-demo .qr-coupon b{color:#c0392b !important}
+.qr-demo .qr-screen .qr-sub{color:#68707d !important;line-height:1.55;margin:0 0 18px}
+.qr-demo .qr-menu-row{align-items:center;background:#fff;border:1px solid #e2e2dc;border-radius:6px;color:#1c2129 !important;display:flex;justify-content:space-between;margin-bottom:10px;padding:14px}
+.qr-demo .qr-menu-row span{color:#68707d !important;display:block;font-size:13px;margin-top:2px}
 .qr-demo .qr-primary{background:#2563eb;border:0;border-radius:6px;color:#fff;cursor:pointer;font-weight:700;margin-top:12px;padding:13px;width:100%}
 .qr-demo .qr-danger{background:#c0392b}
 .qr-demo .qr-secondary{background:#fff;border:1px solid #cfd3da;border-radius:6px;color:#1c2129;cursor:pointer;font-weight:700;margin-top:10px;padding:12px;width:100%}
-.qr-demo .qr-coupon{background:#fff3f2;border:1px solid #efc4c0;border-radius:6px;padding:18px;text-align:center}
-.qr-demo .qr-coupon b{color:#c0392b;font-size:42px}
+.qr-demo .qr-coupon{background:#fff3f2;border:1px solid #efc4c0;border-radius:6px;color:#1c2129 !important;padding:18px;text-align:center}
+.qr-demo .qr-coupon b{color:#c0392b !important;font-size:42px}
 .qr-demo .qr-field{background:#fff;border:1px solid #cfd3da;border-radius:6px;color:#8a929f;margin-top:14px;padding:13px;text-align:left}
-.qr-demo .qr-field-label{font-size:13px;font-weight:700;margin-top:18px}
-.qr-demo .qr-short-card,.qr-demo .qr-app-card{background:#fff;border:1px solid #e2e2dc;border-radius:6px;padding:18px;text-align:center}
-.qr-demo .qr-short-url{font-size:21px;font-weight:800;margin:14px 0;overflow-wrap:anywhere}
+.qr-demo .qr-field-label{color:#1c2129 !important;font-size:13px;font-weight:700;margin-top:18px}
+.qr-demo .qr-short-card,.qr-demo .qr-app-card{background:#fff;border:1px solid #e2e2dc;border-radius:6px;color:#1c2129 !important;padding:18px;text-align:center}
+.qr-demo .qr-short-url{color:#1c2129 !important;font-size:21px;font-weight:800;margin:14px 0;overflow-wrap:anywhere}
 .qr-demo .qr-back-btn{background:transparent;border:0;border-radius:999px;color:#3c4656;cursor:pointer;flex:none;font-size:22px;height:32px;line-height:1;padding:0;width:28px}
 .qr-demo .qr-back-btn:disabled{cursor:default;opacity:.3}
 .qr-demo .qr-app-icon{align-items:center;background:#dbeafe;border-radius:18px;color:#1d4ed8;display:flex;font-size:30px;font-weight:800;height:76px;justify-content:center;margin:4px auto 14px;width:76px}
-.qr-demo .qr-rating{font-weight:800}
+.qr-demo .qr-rating{color:#1c2129 !important;font-weight:800}
 .qr-demo .qr-apk{background:#fef3c7;border:1px solid #f2d492;border-radius:999px;color:#8a5a00;display:inline-block;font-size:12px;font-weight:800;margin-top:10px;padding:4px 9px}
-.qr-demo .qr-permissions{line-height:1.65;margin:16px 0 0;padding-left:20px;text-align:left}
-.qr-demo .qr-sheet{background:#fff;border-top:1px solid #d8d8d2;bottom:0;box-shadow:0 -8px 24px rgba(15,17,21,.16);left:0;line-height:1.6;padding:18px;position:absolute;right:0;z-index:3}
+.qr-demo .qr-permissions{color:#1c2129 !important;line-height:1.65;margin:16px 0 0;padding-left:20px;text-align:left}
+.qr-demo .qr-sheet{background:#fff;border-top:1px solid #d8d8d2;bottom:0;box-shadow:0 -8px 24px rgba(15,17,21,.16);color:#1c2129 !important;left:0;line-height:1.6;padding:18px;position:absolute;right:0;z-index:3}
 .qr-demo .qr-sheet[hidden]{display:none}
-.qr-demo .qr-sheet strong{display:block;font-size:17px;margin-bottom:5px}
-.qr-demo .qr-sheet p{color:#4c5563;margin:0}
+.qr-demo .qr-sheet strong{color:#1c2129 !important;display:block;font-size:17px;margin-bottom:5px}
+.qr-demo .qr-sheet p{color:#4c5563 !important;margin:0}
 .qr-demo .qr-sheet button{background:#1c2129;border:0;border-radius:6px;color:#fff;cursor:pointer;font-weight:700;margin-top:14px;padding:11px;width:100%}
 .qr-demo .qr-homebar{background:#1c2129;border-radius:999px;height:4px;margin:8px auto 7px;width:120px}
 .qr-demo .qr-result{background:var(--qd-panel);border:1px solid var(--qd-line);border-radius:6px;padding:18px}
