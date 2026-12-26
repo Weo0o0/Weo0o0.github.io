@@ -89,6 +89,258 @@ flowchart LR
 
 낯선 탐지 룰 레포를 분석할 때는 GitHub 주소만 바꿔 쓰는 도구도 쓸 수 있다. `githubdiagram.com`은 레포 구조를 그림으로, `gitingest.com`은 코드를 AI에 넣을 텍스트 하나로 뽑아준다. 큰 레포는 전체가 수백만 토큰이 될 수 있어 필요한 폴더만 골라 줄이는 것이 핵심이다.
 
+### 직접 눌러보기
+
+<div class="dr-demo">
+<style>
+.dr-demo{--dd-bg:#0f1115;--dd-panel:#171a21;--dd-line:#2a2f3a;--dd-text:#e6e8eb;--dd-muted:#9aa3b2;--dd-blue:#5b9dff;--dd-green:#4caf7d;--dd-red:#e5736b;--dd-amber:#d9a441;background:var(--dd-bg);border:1px solid var(--dd-line);border-radius:6px;color:var(--dd-text);margin:16px 0;padding:18px;word-break:keep-all;overflow-wrap:break-word}
+.dr-demo *{box-sizing:border-box}
+.dr-demo button{font:inherit}
+.dr-demo .dr-guide{color:var(--dd-muted);line-height:1.65;margin:0 0 14px}
+.dr-demo .dr-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dr-demo .dr-tab{background:var(--dd-panel);border:1px solid var(--dd-line);border-radius:6px;color:var(--dd-muted);cursor:pointer;line-height:1.45;padding:10px;text-align:left}
+.dr-demo .dr-tab strong{color:var(--dd-text);display:block;font-size:.82em;margin-bottom:2px}
+.dr-demo .dr-tab[aria-selected="true"]{border-color:var(--dd-blue);box-shadow:inset 0 0 0 1px var(--dd-blue);color:var(--dd-text)}
+.dr-demo .dr-tab .dr-seen{color:var(--dd-green);float:right;font-size:.85em}
+.dr-demo .dr-toolbar{align-items:center;display:flex;gap:12px;justify-content:space-between;margin:12px 0}
+.dr-demo .dr-hint{color:var(--dd-muted);font-size:.9em;line-height:1.5}
+.dr-demo .dr-reset{background:transparent;border:1px solid var(--dd-line);border-radius:6px;color:var(--dd-text);cursor:pointer;flex:none;padding:7px 12px}
+.dr-demo .dr-layout{align-items:start;display:grid;gap:18px;grid-template-columns:minmax(280px,360px) 1fr}
+.dr-demo .dr-phone{background:#111318;border:1px solid #3a4150;border-radius:34px;margin:0 auto;max-width:360px;overflow:hidden;padding:10px;width:100%}
+.dr-demo .dr-phone-inner{background:#f7f7f5;border-radius:26px;color:#1c2129 !important;overflow:hidden;position:relative}
+.dr-demo .dr-phone-inner h4,.dr-demo .dr-phone-inner strong,.dr-demo .dr-phone-inner b{color:#1c2129 !important}
+.dr-demo .dr-phone-inner p,.dr-demo .dr-phone-inner li,.dr-demo .dr-phone-inner dd{color:#1c2129 !important}
+.dr-demo .dr-status{align-items:center;color:#1c2129 !important;display:flex;font-size:13px;font-weight:700;justify-content:space-between;padding:10px 18px 4px}
+.dr-demo .dr-status-icons{align-items:flex-end;display:flex;gap:5px}
+.dr-demo .dr-bars{display:flex;align-items:flex-end;gap:2px}
+.dr-demo .dr-bars i{background:#1c2129;display:block;width:3px}
+.dr-demo .dr-battery{border:1.5px solid #1c2129;border-radius:4px;height:11px;position:relative;width:23px}
+.dr-demo .dr-battery::after{background:#1c2129;content:"";height:5px;left:2px;position:absolute;top:2px;width:15px}
+.dr-demo .dr-rule-wrap{padding:8px 12px 10px}
+.dr-demo .dr-rule-bar{align-items:center;background:#ececea;border:1px solid #d8d8d2;border-radius:999px;display:flex;gap:7px;padding:4px 12px 4px 6px}
+.dr-demo .dr-rule-main{align-items:center;background:transparent;border:0;color:#1c2129 !important;cursor:pointer;display:flex;flex:1;gap:7px;min-width:0;padding:5px 0;text-align:left}
+.dr-demo .dr-rule-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-demo .dr-refresh{background:transparent;border:0;border-radius:999px;color:#3c4656;cursor:pointer;flex:none;font-size:19px;height:32px;line-height:1;width:32px}
+.dr-demo .dr-refresh.dr-spinning{animation:dr-spin .55s linear}
+@keyframes dr-spin{to{transform:rotate(360deg)}}
+.dr-demo .dr-rule-detail{background:#fff;border:1px solid #dddeda;border-radius:6px;color:#1c2129 !important;font-size:13px;line-height:1.55;margin-top:8px;padding:10px 12px}
+.dr-demo .dr-rule-detail[hidden]{display:none}
+.dr-demo .dr-rule-detail dl{display:grid;gap:5px 10px;grid-template-columns:64px 1fr;margin:0}
+.dr-demo .dr-rule-detail dt{color:#68707d !important;font-weight:700}
+.dr-demo .dr-rule-detail dd{color:#1c2129 !important;margin:0;overflow-wrap:anywhere}
+.dr-demo .dr-screen{color:#1c2129 !important;height:500px;overflow-y:auto;padding:18px 18px 30px;scrollbar-width:thin}
+.dr-demo .dr-screen h4{color:#1c1e22 !important;font-size:24px;line-height:1.3;margin:4px 0 6px}
+.dr-demo .dr-screen .dr-sub{color:#68707d !important;line-height:1.55;margin:0 0 18px}
+.dr-demo .dr-alert{border:1px solid;border-radius:6px;color:#1c2129 !important;margin-bottom:14px;padding:14px}
+.dr-demo .dr-alert b{display:block;font-size:17px;margin-bottom:4px}
+.dr-demo .dr-alert span{color:#4c5563 !important;display:block;font-size:13px;line-height:1.55}
+.dr-demo .dr-alert-ok{background:#eef7f1;border-color:#bcdcc8}
+.dr-demo .dr-alert-bad{background:#fff3f2;border-color:#efc4c0}
+.dr-demo .dr-alert-warn{background:#fdf6e7;border-color:#ecd9ae}
+.dr-demo .dr-alert-none{background:#f0f1f3;border-color:#d5d9e0}
+.dr-demo .dr-metrics{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:14px}
+.dr-demo .dr-metric{background:#fff;border:1px solid #e2e2dc;border-radius:6px;color:#1c2129 !important;padding:12px}
+.dr-demo .dr-metric span{color:#68707d !important;display:block;font-size:12px;margin-bottom:4px}
+.dr-demo .dr-metric strong{font-size:20px}
+.dr-demo .dr-log{background:#171a21;border:1px solid #2a2f3a;border-radius:6px;color:#e6e8eb !important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.8;overflow-wrap:anywhere;padding:12px 14px}
+.dr-demo .dr-log .dr-log-ok{color:#7fd6a8 !important}
+.dr-demo .dr-log .dr-log-bad{color:#ff9d94 !important}
+.dr-demo .dr-log .dr-log-warn{color:#e8c37a !important}
+.dr-demo .dr-log .dr-log-dim{color:#9aa3b2 !important}
+.dr-demo .dr-primary{background:#2563eb;border:0;border-radius:6px;color:#fff;cursor:pointer;font-weight:700;margin-top:14px;padding:13px;width:100%}
+.dr-demo .dr-danger{background:#c0392b}
+.dr-demo .dr-sheet{background:#fff;border-top:1px solid #d8d8d2;bottom:0;box-shadow:0 -8px 24px rgba(15,17,21,.16);color:#1c2129 !important;left:0;line-height:1.6;padding:18px;position:absolute;right:0;z-index:3}
+.dr-demo .dr-sheet[hidden]{display:none}
+.dr-demo .dr-sheet strong{color:#1c2129 !important;display:block;font-size:17px;margin-bottom:5px}
+.dr-demo .dr-sheet p{color:#4c5563 !important;margin:0}
+.dr-demo .dr-sheet button{background:#1c2129;border:0;border-radius:6px;color:#fff;cursor:pointer;font-weight:700;margin-top:14px;padding:11px;width:100%}
+.dr-demo .dr-homebar{background:#1c2129;border-radius:999px;height:4px;margin:8px auto 7px;width:120px}
+.dr-demo .dr-result{background:var(--dd-panel);border:1px solid var(--dd-line);border-radius:6px;padding:18px}
+.dr-demo .dr-result-top{align-items:center;display:flex;gap:10px;justify-content:space-between}
+.dr-demo .dr-status-pill{border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:800;padding:4px 9px}
+.dr-demo .dr-result h4{color:var(--dd-text) !important;font-size:20px;line-height:1.4;margin:12px 0 10px}
+.dr-demo .dr-result ul{line-height:1.7;margin:0;padding-left:20px}
+.dr-demo .dr-action{border-top:1px solid var(--dd-line);line-height:1.65;margin:16px 0 0;padding-top:14px}
+.dr-demo .dr-progress{color:var(--dd-muted);font-size:.9em;margin-top:18px}
+.dr-demo .dr-progress-track{background:#242a35;border-radius:999px;height:6px;margin-top:7px;overflow:hidden}
+.dr-demo .dr-progress-fill{background:var(--dd-blue);height:100%;transition:width .25s ease;width:25%}
+.dr-demo .dr-complete{color:var(--dd-green);font-weight:700;line-height:1.6;margin:12px 0 0}
+.dr-demo .dr-complete[hidden]{display:none}
+@media (max-width:760px){.dr-demo{padding:14px}.dr-demo .dr-tabs{grid-template-columns:1fr 1fr}.dr-demo .dr-layout{grid-template-columns:1fr}.dr-demo .dr-screen{height:470px}}
+</style>
+<p class="dr-guide">상황을 하나씩 눌러보자. 같은 탐지 룰 하나에 서로 다른 로그를 넣어보면, 경보가 울리는 경우와 조용한 경우의 뜻이 달라진다. 룰 이름 바를 누르면 룰 조건도 펼쳐볼 수 있다.</p>
+<div class="dr-tabs" role="tablist" aria-label="탐지 룰 상황 고르기">
+<button type="button" class="dr-tab" role="tab" data-scene="normal" aria-selected="true"><span class="dr-seen" aria-hidden="true">✓</span><strong>상황 1</strong>정상 트래픽</button>
+<button type="button" class="dr-tab" role="tab" data-scene="attack" aria-selected="false"><span class="dr-seen" aria-hidden="true"></span><strong>상황 2</strong>공격 패턴</button>
+<button type="button" class="dr-tab" role="tab" data-scene="falsepos" aria-selected="false"><span class="dr-seen" aria-hidden="true"></span><strong>상황 3</strong>오탐</button>
+<button type="button" class="dr-tab" role="tab" data-scene="falseneg" aria-selected="false"><span class="dr-seen" aria-hidden="true"></span><strong>상황 4</strong>미탐</button>
+</div>
+<div class="dr-toolbar"><span class="dr-hint">힌트: 경보가 울렸는지보다, 왜 울렸고 왜 조용한지를 보자. 휴대폰 안 버튼도 눌러볼 수 있다.</span><button type="button" class="dr-reset">초기화</button></div>
+<div class="dr-layout">
+<div class="dr-phone" aria-label="관제 경보 화면 예시">
+<div class="dr-phone-inner">
+<div class="dr-status"><span>9:41</span><span class="dr-status-icons" aria-hidden="true"><span class="dr-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span><span class="dr-battery"></span></span></div>
+<div class="dr-rule-wrap">
+<div class="dr-rule-bar">
+<button type="button" class="dr-rule-main" aria-expanded="false" aria-label="룰 조건 자세히 보기"><span aria-hidden="true">◎</span><span class="dr-rule-name">룰: 로그인 실패 5회 / 5분</span></button>
+<button type="button" class="dr-refresh" aria-label="새로고침">↻</button>
+</div>
+<div class="dr-rule-detail" hidden></div>
+</div>
+<div class="dr-screen"></div>
+<div class="dr-sheet" hidden role="status"><strong></strong><p></p><button type="button" class="dr-sheet-close">닫기</button></div>
+<div class="dr-homebar" aria-hidden="true"></div>
+</div>
+</div>
+<section class="dr-result" aria-live="polite">
+<div class="dr-result-top"><span class="dr-status-pill"></span><span class="dr-result-count"></span></div>
+<h4></h4>
+<ul></ul>
+<p class="dr-action"></p>
+<div class="dr-progress"><span class="dr-progress-text"></span><div class="dr-progress-track"><div class="dr-progress-fill"></div></div></div>
+<p class="dr-complete" hidden>4/4를 다 봤다. 룰은 공격에서 울리는지만이 아니라, 정상에서 조용한지, 로그가 끊겨도 알아채는지도 같이 검증하자.</p>
+</section>
+</div>
+<script>
+(function () {
+  var root = document.querySelector('.dr-demo');
+  if (!root) return;
+  var detail = [['룰 이름','로그인 실패 반복 탐지'],['조건','같은 계정 로그인 실패 5회 이상 / 5분'],['보는 로그','인증 서버 로그인 로그'],['설명','짧은 시간에 실패가 몰리면 비밀번호를 맞혀보는 시도로 보고 경보를 울린다.']];
+  var scenes = {
+    normal: {
+      status: '경보 없음', color: 'var(--dd-green)', title: '정상에서는 조용하다',
+      points: ['평소 로그인 성공과 가끔 있는 실패 1~2회는 기준 아래라 경보가 없다.','정상 트래픽에서 조용한 것도 검증 결과다. 이게 없으면 오탐을 알 수 없다.','기준을 너무 낮추면 이 화면부터 경보로 가득 찬다.'],
+      action: '검증 포인트: 공격 샘플만 넣지 말고, 평소 로그를 넣었을 때 조용한지도 같이 확인하세요.',
+      screen: '<h4>관제 경보</h4><p class="dr-sub">최근 5분 · 인증 서버</p>' +
+        '<div class="dr-alert dr-alert-ok"><b>경보 없음</b><span>기준을 넘은 계정이 없습니다.</span></div>' +
+        '<div class="dr-metrics"><div class="dr-metric"><span>로그인 성공</span><strong>128건</strong></div><div class="dr-metric"><span>로그인 실패</span><strong>3건</strong></div></div>' +
+        '<div class="dr-log"><span class="dr-log-dim">09:37</span> <span class="dr-log-ok">SUCCESS</span> user=kim<br><span class="dr-log-dim">09:38</span> <span class="dr-log-warn">FAIL</span> user=lee (1회)<br><span class="dr-log-dim">09:40</span> <span class="dr-log-ok">SUCCESS</span> user=lee</div>' +
+        '<button type="button" class="dr-primary" data-sheet="normal">이 상태 확인하기</button>'
+    },
+    attack: {
+      status: '경보 발생', color: 'var(--dd-red)', title: '공격 패턴에서 울린다',
+      points: ['같은 계정에 실패가 12회 몰려 기준 5회를 넘겼다.','공격 샘플을 실제로 넣어 울리는지 확인해야 룰이 동작한다고 말할 수 있다.','속도를 늦추거나 계정을 바꿔가며 시도하는 우회도 따로 시험한다.'],
+      action: '검증 포인트: 공격을 재현해 경보가 뜨는지 보고, 변형한 공격에서도 뜨는지 이어서 확인하세요.',
+      screen: '<h4>관제 경보</h4><p class="dr-sub">최근 5분 · 인증 서버</p>' +
+        '<div class="dr-alert dr-alert-bad"><b>경보: 로그인 실패 반복</b><span>admin 계정 · 5분 동안 12회 실패</span></div>' +
+        '<div class="dr-metrics"><div class="dr-metric"><span>실패 횟수</span><strong>12회</strong></div><div class="dr-metric"><span>기준</span><strong>5회</strong></div></div>' +
+        '<div class="dr-log"><span class="dr-log-dim">09:36</span> <span class="dr-log-bad">FAIL</span> user=admin<br><span class="dr-log-dim">09:37</span> <span class="dr-log-bad">FAIL</span> user=admin<br><span class="dr-log-dim">09:38</span> <span class="dr-log-bad">FAIL</span> user=admin … 총 12회</div>' +
+        '<button type="button" class="dr-primary dr-danger" data-sheet="attack">경보 열기</button>'
+    },
+    falsepos: {
+      status: '오탐 의심', color: 'var(--dd-amber)', title: '정상 사용자를 잡았다',
+      points: ['비밀번호를 바꾼 직후 옛 비밀번호로 5회 실패해 경보가 울렸다.','그 뒤 본인이 새 비밀번호로 성공했다면 공격과 맥락이 다르다.','오탐이 쌓이면 진짜 경보까지 무시하게 된다.'],
+      action: '검증 포인트: 정상 사용자가 틀리는 경우를 반례로 넣어보고, 성공 여부와 시간대 같은 맥락을 룰에 더할지 정하세요.',
+      screen: '<h4>관제 경보</h4><p class="dr-sub">최근 5분 · 인증 서버</p>' +
+        '<div class="dr-alert dr-alert-warn"><b>경보: 로그인 실패 반복</b><span>park 계정 · 5분 동안 5회 실패 후 성공</span></div>' +
+        '<div class="dr-metrics"><div class="dr-metric"><span>실패 횟수</span><strong>5회</strong></div><div class="dr-metric"><span>그 뒤 결과</span><strong>성공</strong></div></div>' +
+        '<div class="dr-log"><span class="dr-log-dim">09:35</span> <span class="dr-log-warn">FAIL</span> user=park ×5<br><span class="dr-log-dim">09:39</span> <span class="dr-log-ok">SUCCESS</span> user=park<br><span class="dr-log-dim">메모</span> 비밀번호 변경 직후</div>' +
+        '<button type="button" class="dr-primary" data-sheet="falsepos">정상인지 확인하기</button>'
+    },
+    falseneg: {
+      status: '조용하지만 위험', color: 'var(--dd-red)', title: '로그가 없어서 못 본다',
+      points: ['경보가 없는 게 아니라, 룰이 볼 로그 자체가 들어오지 않고 있다.','수집이 끊긴 침묵과 공격이 없는 평온은 화면에서 같아 보인다.','로그가 일정 시간 안 들어오면 그 자체를 경보로 만들어야 한다.'],
+      action: '검증 포인트: 로그 수집을 끊어보고, 룰이 조용한 것을 알아챌 방법이 있는지 확인하세요.',
+      screen: '<h4>관제 경보</h4><p class="dr-sub">최근 5분 · 인증 서버</p>' +
+        '<div class="dr-alert dr-alert-none"><b>경보 없음</b><span>그런데 마지막 로그가 42분 전입니다.</span></div>' +
+        '<div class="dr-metrics"><div class="dr-metric"><span>들어온 로그</span><strong>0건</strong></div><div class="dr-metric"><span>마지막 수신</span><strong>42분 전</strong></div></div>' +
+        '<div class="dr-log"><span class="dr-log-dim">08:59</span> <span class="dr-log-ok">SUCCESS</span> user=choi<br><span class="dr-log-dim">09:00~</span> <span class="dr-log-bad">수신 없음</span> 수집 에이전트 응답 없음</div>' +
+        '<button type="button" class="dr-primary dr-danger" data-sheet="falseneg">수집 상태 확인하기</button>'
+    }
+  };
+  var sheets = {
+    normal: ['정상 상태다', '기준 아래의 실패는 경보로 만들지 않았다. 정상에서 조용한 것도 룰 검증의 한 축이다.'],
+    attack: ['경보를 열었다', '같은 계정에 실패가 몰렸다. 출발지와 성공 여부를 확인하고, 필요하면 계정 잠금이나 차단으로 대응한다.'],
+    falsepos: ['맥락을 확인했다', '비밀번호 변경 직후 본인이 성공한 경우다. 이런 오탐이 반복되면 기준이나 예외 조건을 손봐야 한다.'],
+    falseneg: ['수집이 끊겼다', '로그가 안 들어오면 룰은 아무것도 볼 수 없다. 수집 중단 자체를 알리는 경보가 따로 필요하다.']
+  };
+  var current = 'normal';
+  var visited = { normal: true };
+  var tabs = root.querySelectorAll('.dr-tab');
+  var detailEl = root.querySelector('.dr-rule-detail');
+  var ruleMain = root.querySelector('.dr-rule-main');
+  var screen = root.querySelector('.dr-screen');
+  var sheet = root.querySelector('.dr-sheet');
+  var pill = root.querySelector('.dr-status-pill');
+  var resultTitle = root.querySelector('.dr-result h4');
+  var resultList = root.querySelector('.dr-result ul');
+  var resultAction = root.querySelector('.dr-action');
+  var resultCount = root.querySelector('.dr-result-count');
+  var progressText = root.querySelector('.dr-progress-text');
+  var progressFill = root.querySelector('.dr-progress-fill');
+  var complete = root.querySelector('.dr-complete');
+  function renderDetail() {
+    detailEl.innerHTML = '';
+    var dl = document.createElement('dl');
+    detail.forEach(function (row) {
+      var dt = document.createElement('dt'); dt.textContent = row[0];
+      var dd = document.createElement('dd'); dd.textContent = row[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    detailEl.appendChild(dl);
+  }
+  function render() {
+    var scene = scenes[current];
+    tabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-scene') === current;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.querySelector('.dr-seen').textContent = visited[tab.getAttribute('data-scene')] ? '✓' : '';
+    });
+    screen.innerHTML = scene.screen;
+    screen.scrollTop = 0;
+    sheet.hidden = true;
+    detailEl.hidden = true;
+    ruleMain.setAttribute('aria-expanded', 'false');
+    pill.textContent = scene.status;
+    pill.style.color = scene.color;
+    resultTitle.textContent = scene.title;
+    resultList.innerHTML = '';
+    scene.points.forEach(function (point) {
+      var li = document.createElement('li'); li.textContent = point;
+      resultList.appendChild(li);
+    });
+    resultAction.textContent = scene.action;
+    var count = Object.keys(visited).length;
+    resultCount.textContent = count + ' / 4';
+    progressText.textContent = '지금까지 ' + count + ' / 4가지 상황을 확인했어요.';
+    progressFill.style.width = (count * 25) + '%';
+    complete.hidden = count !== 4;
+    screen.querySelectorAll('[data-sheet]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var data = sheets[btn.getAttribute('data-sheet')];
+        sheet.querySelector('strong').textContent = data[0];
+        sheet.querySelector('p').textContent = data[1];
+        sheet.hidden = false;
+      });
+    });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      current = tab.getAttribute('data-scene');
+      visited[current] = true;
+      render();
+    });
+  });
+  ruleMain.addEventListener('click', function () {
+    var open = detailEl.hidden;
+    if (open) renderDetail();
+    detailEl.hidden = !open;
+    ruleMain.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  root.querySelector('.dr-sheet-close').addEventListener('click', function () { sheet.hidden = true; });
+  root.querySelector('.dr-refresh').addEventListener('click', function () {
+    var btn = this;
+    btn.classList.remove('dr-spinning'); void btn.offsetWidth; btn.classList.add('dr-spinning');
+    render();
+  });
+  root.querySelector('.dr-reset').addEventListener('click', function () {
+    current = 'normal'; visited = { normal: true }; render();
+  });
+  render();
+})();
+</script>
+</div>
+
 ### 3-2. 셀프 점검 Q&A
 
 아래가 이번 학습의 핵심입니다.
