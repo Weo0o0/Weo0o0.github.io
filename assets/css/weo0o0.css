@@ -376,8 +376,8 @@ html {
   top: 0;
   z-index: 1045;
   height: var(--wn-topbar-h);
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
+  background-color: var(--wn-bg);
+  border-bottom: 1px solid var(--wn-line);
   will-change: transform;
   transition:
     transform 0.4s var(--wn-ease),
