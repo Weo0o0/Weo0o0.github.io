@@ -47,15 +47,15 @@ date: 2026-12-28 21:31:00 +0900
   var frame=document.getElementById('aws-animation-frame');
   var btn=document.getElementById('aws-animation-fullscreen');
   if(!wrap||!frame||!btn)return;
-  var prevBodyOverflow='',prevHtmlOverflow='',nativeEntered=false;
+  var prevBodyOverflow='',prevHtmlOverflow='',nativeEntered=false,restoreGen=0;
   function nativeFull(){return document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap;}
   function frameFull(){return document.fullscreenElement===frame||document.webkitFullscreenElement===frame;}
   function isFull(){return nativeFull()||wrap.classList.contains('aws-animation-expanded');}
   function sync(){btn.textContent=isFull()?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',isFull()?'애니메이션 전체보기 닫기':'애니메이션 전체보기');}
   /* ESC 종료 뒤 wrap/iframe 너비를 100%로 강제 복원한다.
      px 인라인 너비를 남기지 않고, 늦게 오는 resize에도 다시 맞춘다. */
-  function restoreLayout(){
-    if(isFull()||frameFull())return;
+  function restoreLayout(force){
+    if(!force&&(nativeFull()||frameFull()))return;
     wrap.classList.remove('aws-animation-expanded');
     [wrap,frame].forEach(function(el){
       ['height','min-height','max-height','top','left','right','bottom','position','inset'].forEach(function(k){el.style.removeProperty(k);});
@@ -71,11 +71,14 @@ date: 2026-12-28 21:31:00 +0900
     sync();
   }
   function restoreSoon(){
-    restoreLayout();
-    requestAnimationFrame(restoreLayout);
-    [60,300,1000].forEach(function(ms){setTimeout(restoreLayout,ms);});
+    var gen=++restoreGen;
+    function run(){if(gen===restoreGen)restoreLayout(true);}
+    run();
+    requestAnimationFrame(run);
+    [60,300,1000].forEach(function(ms){setTimeout(run,ms);});
   }
   function open(){
+    restoreGen++;
     prevBodyOverflow=document.body.style.overflow;
     prevHtmlOverflow=document.documentElement.style.overflow;
     document.body.style.overflow='hidden';
@@ -88,6 +91,8 @@ date: 2026-12-28 21:31:00 +0900
   function close(){
     var wasNative=nativeFull();
     nativeEntered=false;
+    wrap.classList.remove('aws-animation-expanded');
+    btn.textContent='전체보기';btn.setAttribute('aria-label','애니메이션 전체보기');
     restoreSoon();
     if(wasNative){
       if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(function(){});
@@ -106,8 +111,12 @@ date: 2026-12-28 21:31:00 +0900
   window.addEventListener('orientationchange',function(){if(!isFull())restoreSoon();});
   if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){if(!isFull()&&!frameFull())restoreLayout();});}
   window.addEventListener('message',function(e){if(e.data==='aws-animation-restore'&&!isFull()&&!frameFull())restoreSoon();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isFull()&&!nativeFull())close();});
-  window.addEventListener('pagehide',function(){if(isFull())restoreLayout();});
+  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(nativeFull()){nativeEntered=false;setTimeout(restoreSoon,0);setTimeout(restoreSoon,120);}else if(isFull())close();else restoreSoon();});
+  window.addEventListener('pagehide',function(){restoreLayout(true);});
+  window.addEventListener('pageshow',function(){if(!nativeFull()&&!frameFull())restoreSoon();});
+  window.addEventListener('focus',function(){if(!nativeFull()&&!frameFull()&&btn.textContent!=='전체보기')restoreSoon();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&!nativeFull()&&!frameFull())restoreSoon();});
+  sync();
 })();
 </script>
 
