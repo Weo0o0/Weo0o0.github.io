@@ -43,7 +43,8 @@ date: 2026-12-28 21:31:00 +0900
   var frame=document.getElementById('aws-animation-frame');
   var btn=document.getElementById('aws-animation-fullscreen');
   if(!wrap||!frame||!btn)return;
-  var prevBodyOverflow='',prevHtmlOverflow='';
+  var prevBodyOverflow='',prevHtmlOverflow='',nativeEntered=false;
+  var origWrapStyle=wrap.getAttribute('style')||'',origFrameStyle=frame.getAttribute('style')||'';
   function nativeFull(){return document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap;}
   function isFull(){return nativeFull()||wrap.classList.contains('aws-animation-expanded');}
   function fit(){
@@ -58,6 +59,8 @@ date: 2026-12-28 21:31:00 +0900
   }
   function sync(){btn.textContent=isFull()?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',isFull()?'애니메이션 전체보기 닫기':'애니메이션 전체보기');}
   function open(){
+    origWrapStyle=wrap.getAttribute('style')||'';
+    origFrameStyle=frame.getAttribute('style')||'';
     prevBodyOverflow=document.body.style.overflow;
     prevHtmlOverflow=document.documentElement.style.overflow;
     document.body.style.overflow='hidden';
@@ -69,23 +72,36 @@ date: 2026-12-28 21:31:00 +0900
     if(req){try{var p=req.call(wrap);if(p&&p.catch)p.catch(function(){fit();sync();});}catch(e){fit();}}
     setTimeout(fit,60);setTimeout(fit,300);
   }
-  function close(){
+  function cleanup(){
+    nativeEntered=false;
     wrap.classList.remove('aws-animation-expanded');
-    ['width','height'].forEach(function(k){wrap.style.removeProperty(k);frame.style.removeProperty(k);});
+    wrap.setAttribute('style',origWrapStyle);
+    frame.setAttribute('style',origFrameStyle);
     document.body.style.overflow=prevBodyOverflow;
     document.documentElement.style.overflow=prevHtmlOverflow;
-    if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(function(){});
-    else if(document.webkitExitFullscreen&&document.webkitFullscreenElement)document.webkitExitFullscreen();
     sync();
   }
+  function close(){
+    var wasNative=nativeFull();
+    cleanup();
+    if(wasNative){
+      if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(function(){});
+      else if(document.webkitExitFullscreen&&document.webkitFullscreenElement)document.webkitExitFullscreen();
+    }
+  }
   btn.addEventListener('click',function(){isFull()?close():open();});
-  function onFs(){if(nativeFull()){wrap.classList.add('aws-animation-expanded');fit();}else if(!wrap.classList.contains('aws-animation-expanded')){close();}sync();}
+  function onFs(){
+    if(nativeFull()){nativeEntered=true;wrap.classList.add('aws-animation-expanded');fit();sync();}
+    else if(nativeEntered){cleanup();}
+    else{sync();}
+  }
   document.addEventListener('fullscreenchange',onFs);
   document.addEventListener('webkitfullscreenchange',onFs);
   window.addEventListener('resize',fit);
   window.addEventListener('orientationchange',function(){setTimeout(fit,60);setTimeout(fit,300);});
   if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);window.visualViewport.addEventListener('scroll',fit);}
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isFull()&&!nativeFull())close();});
+  window.addEventListener('pagehide',function(){if(isFull())cleanup();});
 })();
 </script>
 
