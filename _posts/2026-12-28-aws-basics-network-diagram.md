@@ -24,7 +24,7 @@ date: 2026-12-28 21:31:00 +0900
 
 아래 화면에서 핵심 문장 10개를 오디오로 듣고, 네트워크 구성도에서 여섯 가지 길을 골라 보고, 용어에 마우스를 올려 원리와 이유를 확인할 수 있다.
 
-<iframe src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;height:min(900px,85dvh);min-height:560px;border:1px solid #2a303a;border-radius:6px;background:#0e1219;" loading="lazy"></iframe>
+<iframe src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;height:min(900px,85dvh);min-height:560px;border:1px solid #2a303a;border-radius:6px;background:#0e1219;" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
 
 ## 파트 안내
 
