@@ -29,10 +29,10 @@ date: 2026-12-28 21:31:00 +0900
   <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
 </div>
 <style>
-#aws-animation-wrap:fullscreen,#aws-animation-wrap:-webkit-full-screen{width:100vw;height:100dvh;border:0;border-radius:0;}
-#aws-animation-wrap:fullscreen #aws-animation-frame,#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{width:100vw;height:100dvh;min-height:100dvh;}
-#aws-animation-wrap.aws-animation-fallback{position:fixed;inset:0;z-index:9999;width:100vw;height:100dvh;border:0;border-radius:0;}
-#aws-animation-wrap.aws-animation-fallback #aws-animation-frame{width:100vw;height:100dvh;min-height:100dvh;}
+#aws-animation-wrap:fullscreen,#aws-animation-wrap:-webkit-full-screen{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0;border-radius:0;background:#0e1219;}
+#aws-animation-wrap:fullscreen #aws-animation-frame,#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;}
+#aws-animation-wrap.aws-animation-fallback{position:fixed;inset:0;z-index:9999;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0;border-radius:0;}
+#aws-animation-wrap.aws-animation-fallback #aws-animation-frame{width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;}
 @media (max-width:640px){#aws-animation-frame{min-height:min(720px,85dvh);}#aws-animation-fullscreen{top:8px;right:8px;}}
 </style>
 <script>
