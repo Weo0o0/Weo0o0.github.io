@@ -18,25 +18,22 @@ date: 2026-12-29 01:10:00 +0900
 
 아래 화면에서 핵심 문장 10개를 오디오로 듣고, 단계별 애니메이션과 네트워크 구성도의 길을 골라 보고, 접속 판정을 눌러보며 확인할 수 있다. 전체보기 버튼을 누르면 화면에 꽉 차게 크게 볼 수 있다.
 
-<div id="aws-animation-wrap" style="position:relative;display:flex;flex-direction:column;width:100%;max-width:100%;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
-  <div id="aws-animation-toolbar" style="display:flex;align-items:center;justify-content:flex-end;flex:none;min-height:54px;padding:5px 10px;border-bottom:1px solid #2a303a;background:#0e1219;">
-    <button id="aws-animation-fullscreen" type="button" aria-label="애니메이션 전체보기" style="min-height:44px;padding:0 16px;border:1px solid #2a303a;border-radius:6px;background:#161a20;color:#e6e8eb;font:600 14px/1 system-ui,sans-serif;cursor:pointer;">전체보기</button>
-  </div>
+<div id="aws-animation-wrap" style="position:relative;width:100%;max-width:100%;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
+  <button id="aws-animation-fullscreen" type="button" aria-label="애니메이션 전체보기" style="position:absolute;top:10px;right:10px;z-index:3;min-height:44px;padding:0 16px;border:1px solid #2a303a;border-radius:6px;background:#161a20;color:#e6e8eb;font:600 14px/1 system-ui,sans-serif;cursor:pointer;">전체보기</button>
   <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-manual-deploy-animation.html' | relative_url }}" title="AWS 수동 배포 정리 애니메이션" style="display:block;width:100%;max-width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" scrolling="yes" allow="fullscreen" allowfullscreen></iframe>
 </div>
 <style>
-#aws-animation-wrap{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;}
-#aws-animation-toolbar{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:none!important;min-height:54px!important;padding:5px 10px!important;border-bottom:1px solid #2a303a!important;background:#0e1219!important;box-sizing:border-box!important;}
+#aws-animation-wrap{width:100%!important;max-width:100%!important;}
 #aws-animation-frame{width:100%!important;max-width:100%!important;}
-#aws-animation-wrap.aws-animation-expanded{display:flex!important;flex-direction:column!important;position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap.aws-animation-expanded #aws-animation-frame{position:relative!important;inset:auto!important;flex:1 1 auto!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
-#aws-animation-wrap:fullscreen{display:flex!important;flex-direction:column!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap:fullscreen #aws-animation-frame{position:relative!important;inset:auto!important;flex:1 1 auto!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
-#aws-animation-wrap:-webkit-full-screen{display:flex!important;flex-direction:column!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{position:relative!important;inset:auto!important;flex:1 1 auto!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
+#aws-animation-wrap.aws-animation-expanded{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
+#aws-animation-wrap.aws-animation-expanded #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
+#aws-animation-wrap:fullscreen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
+#aws-animation-wrap:fullscreen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
+#aws-animation-wrap:-webkit-full-screen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
+#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
 #aws-animation-frame:fullscreen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;}
 #aws-animation-frame:-webkit-full-screen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;}
-@media (max-width:640px){#aws-animation-frame{min-height:min(720px,85dvh);}}
+@media (max-width:640px){#aws-animation-frame{min-height:min(720px,85dvh);}#aws-animation-fullscreen{top:8px;right:8px;}}
 </style>
 <script>
 (function(){
@@ -80,8 +77,6 @@ date: 2026-12-29 01:10:00 +0900
     prevHtmlOverflow=document.documentElement.style.overflow;
     document.body.style.overflow='hidden';
     document.documentElement.style.overflow='hidden';
-    /* 복원 때 박힌 인라인 !important 너비·높이가 전체보기 CSS를 이기지 않게 지운다 */
-    [wrap,frame].forEach(function(el){['width','max-width','height','min-height','max-height'].forEach(function(k){el.style.removeProperty(k);});});
     wrap.classList.add('aws-animation-expanded');
     sync();
     var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
