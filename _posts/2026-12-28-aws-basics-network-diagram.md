@@ -24,17 +24,21 @@ date: 2026-12-28 21:31:00 +0900
 
 아래 화면에서 핵심 문장 10개를 오디오로 듣고, 네트워크 구성도에서 여섯 가지 길을 골라 보고, 용어에 마우스를 올려 원리와 이유를 확인할 수 있다.
 
-<div id="aws-animation-wrap" style="position:relative;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
+<div id="aws-animation-wrap" style="position:relative;width:100%;max-width:100%;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
   <button id="aws-animation-fullscreen" type="button" aria-label="애니메이션 전체보기" style="position:absolute;top:10px;right:10px;z-index:3;min-height:44px;padding:0 16px;border:1px solid #2a303a;border-radius:6px;background:#161a20;color:#e6e8eb;font:600 14px/1 system-ui,sans-serif;cursor:pointer;">전체보기</button>
-  <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" scrolling="yes" allow="fullscreen" allowfullscreen></iframe>
+  <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;max-width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" scrolling="yes" allow="fullscreen" allowfullscreen></iframe>
 </div>
 <style>
-#aws-animation-wrap.aws-animation-expanded{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap.aws-animation-expanded #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
-#aws-animation-wrap:fullscreen{width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap:fullscreen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
-#aws-animation-wrap:-webkit-full-screen{width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
+#aws-animation-wrap{width:100%!important;max-width:100%!important;}
+#aws-animation-frame{width:100%!important;max-width:100%!important;}
+#aws-animation-wrap.aws-animation-expanded{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
+#aws-animation-wrap.aws-animation-expanded #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
+#aws-animation-wrap:fullscreen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
+#aws-animation-wrap:fullscreen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
+#aws-animation-wrap:-webkit-full-screen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
+#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
+#aws-animation-frame:fullscreen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;}
+#aws-animation-frame:-webkit-full-screen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;}
 @media (max-width:640px){#aws-animation-frame{min-height:min(720px,85dvh);}#aws-animation-fullscreen{top:8px;right:8px;}}
 </style>
 <script>
@@ -44,46 +48,47 @@ date: 2026-12-28 21:31:00 +0900
   var btn=document.getElementById('aws-animation-fullscreen');
   if(!wrap||!frame||!btn)return;
   var prevBodyOverflow='',prevHtmlOverflow='',nativeEntered=false;
-  var origWrapStyle=wrap.getAttribute('style')||'',origFrameStyle=frame.getAttribute('style')||'';
   function nativeFull(){return document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap;}
+  function frameFull(){return document.fullscreenElement===frame||document.webkitFullscreenElement===frame;}
   function isFull(){return nativeFull()||wrap.classList.contains('aws-animation-expanded');}
-  function fit(){
-    if(!isFull())return;
-    var vv=window.visualViewport;
-    var w=vv?vv.width:window.innerWidth;
-    var h=vv?vv.height:window.innerHeight;
-    wrap.style.setProperty('width',w+'px','important');
-    wrap.style.setProperty('height',h+'px','important');
-    frame.style.setProperty('width',w+'px','important');
-    frame.style.setProperty('height',h+'px','important');
-  }
   function sync(){btn.textContent=isFull()?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',isFull()?'애니메이션 전체보기 닫기':'애니메이션 전체보기');}
+  /* ESC 종료 뒤 wrap/iframe 너비를 100%로 강제 복원한다.
+     px 인라인 너비를 남기지 않고, 늦게 오는 resize에도 다시 맞춘다. */
+  function restoreLayout(){
+    if(isFull()||frameFull())return;
+    wrap.classList.remove('aws-animation-expanded');
+    [wrap,frame].forEach(function(el){
+      ['height','min-height','max-height','top','left','right','bottom','position','inset'].forEach(function(k){el.style.removeProperty(k);});
+      el.style.setProperty('width','100%','important');
+      el.style.setProperty('max-width','100%','important');
+    });
+    wrap.style.setProperty('position','relative','important');
+    frame.style.setProperty('display','block','important');
+    frame.style.setProperty('height','min(900px,85dvh)','important');
+    document.body.style.overflow=prevBodyOverflow;
+    document.documentElement.style.overflow=prevHtmlOverflow;
+    void wrap.offsetWidth; void frame.offsetWidth;
+    sync();
+  }
+  function restoreSoon(){
+    restoreLayout();
+    requestAnimationFrame(restoreLayout);
+    [60,300,1000].forEach(function(ms){setTimeout(restoreLayout,ms);});
+  }
   function open(){
-    origWrapStyle=wrap.getAttribute('style')||'';
-    origFrameStyle=frame.getAttribute('style')||'';
     prevBodyOverflow=document.body.style.overflow;
     prevHtmlOverflow=document.documentElement.style.overflow;
     document.body.style.overflow='hidden';
     document.documentElement.style.overflow='hidden';
     wrap.classList.add('aws-animation-expanded');
-    fit();sync();
-    requestAnimationFrame(fit);
-    var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
-    if(req){try{var p=req.call(wrap);if(p&&p.catch)p.catch(function(){fit();sync();});}catch(e){fit();}}
-    setTimeout(fit,60);setTimeout(fit,300);
-  }
-  function cleanup(){
-    nativeEntered=false;
-    wrap.classList.remove('aws-animation-expanded');
-    wrap.setAttribute('style',origWrapStyle);
-    frame.setAttribute('style',origFrameStyle);
-    document.body.style.overflow=prevBodyOverflow;
-    document.documentElement.style.overflow=prevHtmlOverflow;
     sync();
+    var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+    if(req){try{var p=req.call(wrap);if(p&&p.catch)p.catch(function(){sync();});}catch(e){}}
   }
   function close(){
     var wasNative=nativeFull();
-    cleanup();
+    nativeEntered=false;
+    restoreSoon();
     if(wasNative){
       if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(function(){});
       else if(document.webkitExitFullscreen&&document.webkitFullscreenElement)document.webkitExitFullscreen();
@@ -91,17 +96,18 @@ date: 2026-12-28 21:31:00 +0900
   }
   btn.addEventListener('click',function(){isFull()?close():open();});
   function onFs(){
-    if(nativeFull()){nativeEntered=true;wrap.classList.add('aws-animation-expanded');fit();sync();}
-    else if(nativeEntered){cleanup();}
-    else{sync();}
+    if(nativeFull()){nativeEntered=true;wrap.classList.add('aws-animation-expanded');sync();}
+    else if(frameFull()){sync();}
+    else{nativeEntered=false;restoreSoon();}
   }
   document.addEventListener('fullscreenchange',onFs);
   document.addEventListener('webkitfullscreenchange',onFs);
-  window.addEventListener('resize',fit);
-  window.addEventListener('orientationchange',function(){setTimeout(fit,60);setTimeout(fit,300);});
-  if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);window.visualViewport.addEventListener('scroll',fit);}
+  window.addEventListener('resize',function(){if(!isFull()&&!frameFull())restoreLayout();});
+  window.addEventListener('orientationchange',function(){if(!isFull())restoreSoon();});
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){if(!isFull()&&!frameFull())restoreLayout();});}
+  window.addEventListener('message',function(e){if(e.data==='aws-animation-restore'&&!isFull()&&!frameFull())restoreSoon();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isFull()&&!nativeFull())close();});
-  window.addEventListener('pagehide',function(){if(isFull())cleanup();});
+  window.addEventListener('pagehide',function(){if(isFull())restoreLayout();});
 })();
 </script>
 
