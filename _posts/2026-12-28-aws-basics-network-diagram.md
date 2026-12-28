@@ -24,7 +24,42 @@ date: 2026-12-28 21:31:00 +0900
 
 아래 화면에서 핵심 문장 10개를 오디오로 듣고, 네트워크 구성도에서 여섯 가지 길을 골라 보고, 용어에 마우스를 올려 원리와 이유를 확인할 수 있다.
 
-<iframe src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;height:min(900px,85dvh);min-height:560px;border:1px solid #2a303a;border-radius:6px;background:#0e1219;" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+<div id="aws-animation-wrap" style="position:relative;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
+  <button id="aws-animation-fullscreen" type="button" aria-label="애니메이션 전체보기" style="position:absolute;top:10px;right:10px;z-index:3;min-height:44px;padding:0 16px;border:1px solid #2a303a;border-radius:6px;background:#161a20;color:#e6e8eb;font:600 14px/1 system-ui,sans-serif;cursor:pointer;">전체보기</button>
+  <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+</div>
+<style>
+#aws-animation-wrap:fullscreen,#aws-animation-wrap:-webkit-full-screen{width:100vw;height:100dvh;border:0;border-radius:0;}
+#aws-animation-wrap:fullscreen #aws-animation-frame,#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{width:100vw;height:100dvh;min-height:100dvh;}
+#aws-animation-wrap.aws-animation-fallback{position:fixed;inset:0;z-index:9999;width:100vw;height:100dvh;border:0;border-radius:0;}
+#aws-animation-wrap.aws-animation-fallback #aws-animation-frame{width:100vw;height:100dvh;min-height:100dvh;}
+@media (max-width:640px){#aws-animation-frame{min-height:min(720px,85dvh);}#aws-animation-fullscreen{top:8px;right:8px;}}
+</style>
+<script>
+(function(){
+  var wrap=document.getElementById('aws-animation-wrap');
+  var btn=document.getElementById('aws-animation-fullscreen');
+  if(!wrap||!btn)return;
+  function isFull(){return document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap||wrap.classList.contains('aws-animation-fallback');}
+  function sync(){btn.textContent=isFull()?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',isFull()?'애니메이션 전체보기 닫기':'애니메이션 전체보기');}
+  btn.addEventListener('click',function(){
+    if(isFull()){
+      wrap.classList.remove('aws-animation-fallback');
+      if(document.exitFullscreen)document.exitFullscreen().catch(function(){});
+      else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+      sync();return;
+    }
+    var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+    if(req){
+      try{var p=req.call(wrap,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){wrap.classList.add('aws-animation-fallback');sync();});}
+      catch(e){wrap.classList.add('aws-animation-fallback');}
+    }else{wrap.classList.add('aws-animation-fallback');}
+    sync();
+  });
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('webkitfullscreenchange',sync);
+})();
+</script>
 
 ## 파트 안내
 
