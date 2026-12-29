@@ -236,35 +236,6 @@ footer{padding:40px 0 64px;color:var(--faint);font-size:.92rem}
 .scene-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-soft)}
 .scene-head b{font-size:.9rem;flex:1 1 130px;min-width:0}
 .scene-head .replay{margin-left:auto;min-height:34px;padding:5px 11px;font-size:.85rem;white-space:nowrap;flex:none}
-.scene-head .expand{min-height:34px;padding:5px 11px;font-size:.85rem;white-space:nowrap;flex:none;border-color:var(--blue);color:#dbe9ff}
-.path-tab.expand{margin-left:auto;border-color:var(--blue);color:#dbe9ff}
-/* 전체 보기: iframe 안에서는 창을 가득 채우고, 허용되면 진짜 전체화면으로 나간다 */
-#expandOverlay{position:fixed;top:0;left:0;right:auto;bottom:auto;inset:0;z-index:2147483647;background:var(--bg);display:flex;flex-direction:column;
-  width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;transform:none;overflow:hidden;overscroll-behavior:contain;
-  padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
-#expandOverlay[hidden]{display:none}
-#expandOverlay:fullscreen{background:var(--bg);width:100%!important;height:100%!important;max-height:none!important;inset:0!important}
-#expandOverlay:-webkit-full-screen{background:var(--bg);width:100%!important;height:100%!important;max-height:none!important;inset:0!important}
-#expandHint{display:none;margin:10px 2px 0;color:var(--faint);font-size:.88rem;text-align:center;flex:none}
-@media (orientation:portrait) and (max-width:640px){#expandHint{display:block}}
-@media (orientation:portrait){
-  /* 세로 화면에서는 너비가 한계라, 빈 공간 없이 가운데에 모아 보여준다 */
-  #expandOverlay .scene-box.is-expanded:has(.scene-svg){flex:0 1 auto;margin:auto 0;max-height:100%;min-height:0}
-  #expandOverlay .scene-box.is-expanded .scene-svg{flex:0 1 auto;width:100%;height:auto;min-height:0;max-height:100%}
-}
-.expand-placeholder{border:1px dashed var(--line-soft);border-radius:var(--radius)}
-.scene-box.is-expanded{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%;max-height:100%;width:100%}
-.scene-box.is-expanded .scene-head,.scene-box.is-expanded .scene-steps{flex:none}
-.scene-box.is-expanded .scene-svg{flex:1 1 0;min-height:0;max-height:100%;width:100%;height:100%}
-.scene-box.is-expanded .layers-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center}
-.scene-box.is-expanded .layer-row{padding:16px}
-.diagram-shell.is-expanded{flex:1 1 auto;min-height:0;width:100%;overflow:auto}
-@media (min-width:1024px){
-  .diagram-shell.is-expanded{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr);column-gap:16px;overflow:hidden}
-  .diagram-shell.is-expanded .path-tabs{grid-column:1/-1}
-  .diagram-shell.is-expanded .diagram{min-height:0;overflow:auto}
-  .diagram-shell.is-expanded .diagram-below{grid-template-columns:1fr;align-content:start;margin-top:0;min-height:0;overflow:auto}
-}
 .scene-svg{display:block;width:100%;height:auto}
 .scene-svg text{fill:var(--text);font-family:inherit}
 .scene-svg .t{font-size:17px;font-weight:700}
@@ -955,7 +926,6 @@ www-authenticate: Bearer</div>
         <button class="path-tab" type="button" data-path="ssh" aria-pressed="false">5. SSH 접속</button>
         <button class="path-tab" type="button" data-path="iamuse" aria-pressed="false">6. IAM 권한 사용</button>
         <button class="path-tab" type="button" id="playBtn" aria-pressed="false">자동 재생</button>
-        <button class="path-tab expand" type="button" aria-label="구성도 전체 보기">전체 보기</button>
       </div>
 
       <div class="diagram" id="diagramBox">
@@ -1271,7 +1241,6 @@ VPC 안 주소       VPC 내부 (local)
   <div class="wrap">12월 18일(월) 수업에서 도서 API를 AWS에 올린 과정을 순서대로 정리하고, 기초 개념과 네트워크 구성도, 보안 관제 지점을 함께 정리한 글이다. 로그 예시는 형식을 보여주는 예시이며 실제 기록이 아니고, 비밀값과 개인 식별자는 옮기지 않았다.</div>
 </footer>
 <div id="tipPop" role="tooltip" aria-hidden="true"></div>
-<div id="expandOverlay" hidden role="dialog" aria-modal="true" aria-label="애니메이션 전체 보기"><p id="expandHint">휴대폰을 가로로 돌리면 더 크게 보인다.</p></div>
 <script>
 (function(){
   "use strict";
@@ -1737,197 +1706,9 @@ function stepsHtml(steps){
 function sceneHtml(title,svgStr,steps){
   return '<div class="scene-box"><div class="scene-head"><b>'+title+'</b>'
     +'<button class="btn replay" type="button">다시 재생</button>'
-    +'<button class="btn expand" type="button" aria-label="애니메이션 전체 보기">전체 보기</button></div>'+svgStr+stepsHtml(steps)+'</div>';
+    +'</div>'+svgStr+stepsHtml(steps)+'</div>';
 }
 
-/* ---------- 전체 보기 ----------
-   블로그 iframe 안에 들어가도 동작한다. iframe에 allowfullscreen가 있으면
-   진짜 전체화면으로 나가고, 없거나 기기가 막으면 iframe 창을 가득 채우는
-   오버레이로 애니메이션만 크게 보여준다. 어느 쪽이든 스크롤 없이 한 화면에 들어간다. */
-var expandOverlay=document.getElementById("expandOverlay");
-var expandHint=document.getElementById("expandHint");
-var expandedEl=null,expandPlaceholder=null,expandReturnFocus=null;
-var expandedIsAudio=false,nativeFs=false,closingExpand=false,expandSavedScrollY=0;
-var prevBodyOverflow="",prevHtmlOverflow="";
-function setExpandBtnLabel(el,label){
-  var b=el&&el.querySelector(".expand");
-  if(!b) return;
-  if(!b.dataset.origLabel) b.dataset.origLabel=b.getAttribute("aria-label")||"전체 보기";
-  b.textContent=label;
-  b.setAttribute("aria-label",label==="닫기"?"전체 보기 닫기":b.dataset.origLabel);
-}
-function tryOrientationLock(){
-  try{
-    if(window.matchMedia&&matchMedia("(orientation: portrait)").matches
-      &&screen.orientation&&screen.orientation.lock){
-      var lp=screen.orientation.lock("landscape");
-      if(lp&&lp.catch) lp.catch(function(){});
-    }
-  }catch(e){}
-}
-/* 전체 보기 높이를 "지금 실제로 보이는 화면"에 맞춘다.
-   블로그 iframe 안에 들어가면 iframe 높이가 화면보다 길 수 있어, fixed inset:0만으로는
-   오버레이가 화면 밖까지 늘어나 하단(단계 칩)이 잘려 보인다. visualViewport의
-   보이는 영역 크기·위치에 오버레이를 맞추고, SVG 높이는 머리말·단계 칩·안내 문구를
-   뺀 나머지로 제한해 어느 화면에서도 하단이 잘리지 않게 한다. */
-function fitExpand(){
-  if(!expandOverlay||!expandedEl) return;
-  /* 오버레이를 iframe 뷰포트 좌상단에 px 단위로 못 박는다.
-     안쪽 페이지를 깊이 스크롤한 상태(예: 1-6)에서 열어도
-     fixed 오버레이가 문서 좌표 쪽으로 밀려 빈 상자만 보이는 일을 막는다. */
-  var w=window.innerWidth||document.documentElement.clientWidth;
-  var h=window.innerHeight||document.documentElement.clientHeight;
-  [["position","fixed"],["top","0px"],["left","0px"],["right","auto"],["bottom","auto"],
-   ["width",w+"px"],["height",h+"px"],["max-width","none"],["max-height","none"],
-   ["margin","0"],["transform","none"],["z-index","2147483647"],["display","flex"]
-  ].forEach(function(kv){expandOverlay.style.setProperty(kv[0],kv[1],"important");});
-  if(expandOverlay.parentNode!==document.body) document.body.appendChild(expandOverlay);
-}
-function clearFitExpand(){
-  if(!expandOverlay) return;
-  ["position","width","height","max-width","max-height","top","left","right","bottom","margin","transform","z-index","display"].forEach(function(k){expandOverlay.style.removeProperty(k);});
-  var svg=expandedEl&&expandedEl.querySelector(".scene-svg");
-  if(svg) svg.style.maxHeight="";
-}
-function scrollInstant(y){
-  var de=document.documentElement,prev=de.style.scrollBehavior;
-  de.style.scrollBehavior="auto";
-  window.scrollTo(0,y);
-  de.style.scrollBehavior=prev;
-}
-/* 전체화면 종료 뒤 내부 레이아웃 너비를 강제로 재계산한다.
-   ESC로 나가면 iframe 너비가 좁게 굳은 채 남는 경우가 있어, 인라인 크기를 지우고
-   html/body 너비를 100%로 되돌린 뒤 리플로우를 일으킨다. 부모(블로그)에도 알려
-   wrap/iframe 너비를 같이 복원하게 한다. */
-function restoreInnerLayout(){
-  if(expandedEl){ fitExpand(); return; }
-  clearFitExpand();
-  [document.documentElement,document.body].forEach(function(el){
-    if(!el) return;
-    el.style.removeProperty("width"); el.style.removeProperty("max-width");
-    el.style.removeProperty("min-width"); el.style.removeProperty("height");
-    el.style.setProperty("width","100%","important");
-    el.style.setProperty("max-width","100%","important");
-  });
-  if(!expandedEl){
-    document.body.style.overflow=prevBodyOverflow||"";
-    document.documentElement.style.overflow=prevHtmlOverflow||"";
-  }
-  void document.documentElement.offsetWidth;
-  void document.body.offsetWidth;
-  try{ if(window.parent&&window.parent!==window) window.parent.postMessage("aws-animation-restore","*"); }catch(e){}
-}
-function restoreInnerLayoutSoon(){
-  restoreInnerLayout();
-  requestAnimationFrame(restoreInnerLayout);
-  [60,300,1000].forEach(function(ms){ setTimeout(restoreInnerLayout,ms); });
-}
-window.addEventListener("resize",function(){ if(expandedEl) fitExpand(); else restoreInnerLayout(); });
-window.addEventListener("orientationchange",function(){requestAnimationFrame(fitExpand);});
-if(window.visualViewport){
-  window.visualViewport.addEventListener("resize",fitExpand);
-  window.visualViewport.addEventListener("scroll",fitExpand);
-}
-function openExpand(el,btn){
-  if(!el||expandedEl||!expandOverlay) return;
-  expandedEl=el; expandReturnFocus=btn||null;
-  expandSavedScrollY=window.scrollY||window.pageYOffset||0;
-  expandedIsAudio=!!(el.classList.contains("scene-box")&&el.parentNode&&el.parentNode.id==="audioScene");
-  expandPlaceholder=document.createElement("div");
-  expandPlaceholder.className="expand-placeholder";
-  expandPlaceholder.setAttribute("aria-hidden","true");
-  expandPlaceholder.style.height=el.offsetHeight+"px";
-  el.parentNode.insertBefore(expandPlaceholder,el);
-  expandOverlay.appendChild(el);
-  if(expandHint) expandOverlay.appendChild(expandHint);
-  el.classList.add("is-expanded");
-  setExpandBtnLabel(el,"닫기");
-  expandOverlay.hidden=false;
-  scrollInstant(0);
-  try{ if(window.parent&&window.parent!==window) window.parent.postMessage("aws-animation-open","*"); }catch(e){}
-  fitExpand();
-  requestAnimationFrame(fitExpand); [60,120,300,600].forEach(function(ms){setTimeout(fitExpand,ms);});
-  requestAnimationFrame(fitExpand);
-  prevBodyOverflow=document.body.style.overflow;
-  prevHtmlOverflow=document.documentElement.style.overflow;
-  document.body.style.overflow="hidden";
-  document.documentElement.style.overflow="hidden";
-  var replay=el.querySelector(".replay");
-  if(replay) replay.click();
-  var closeBtn=el.querySelector(".expand");
-  if(closeBtn) closeBtn.focus({preventScroll:true});
-  scrollInstant(0); fitExpand();
-  /* 블로그 안에서는 부모 wrap만 전체화면으로 연다(이중 전체화면 금지).
-     단독으로 열렸을 때만 오버레이 자체를 전체화면으로 연다. */
-  if(window.parent===window){
-    try{
-      var req=expandOverlay.requestFullscreen||expandOverlay.webkitRequestFullscreen;
-      if(req){var p=req.call(expandOverlay);if(p&&p.then)p.then(tryOrientationLock).catch(function(){});else tryOrientationLock();}
-    }catch(e){}
-  }
-}
-function closeExpand(){
-  if(!expandedEl||closingExpand) return;
-  closingExpand=true;
-  var el=expandedEl;
-  clearFitExpand();
-  el.classList.remove("is-expanded");
-  setExpandBtnLabel(el,"전체 보기");
-  if(expandPlaceholder&&expandPlaceholder.parentNode){
-    expandPlaceholder.parentNode.insertBefore(el,expandPlaceholder);
-    expandPlaceholder.parentNode.removeChild(expandPlaceholder);
-  }
-  if(expandOverlay) expandOverlay.hidden=true;
-  document.body.style.overflow=prevBodyOverflow;
-  document.documentElement.style.overflow=prevHtmlOverflow;
-  expandedEl=null; expandPlaceholder=null; expandedIsAudio=false;
-  try{ if(window.parent&&window.parent!==window) window.parent.postMessage("aws-animation-close","*"); }catch(e){}
-  try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
-  if(document.fullscreenElement||document.webkitFullscreenElement){
-    try{
-      var ep=(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-      if(ep&&ep.catch) ep.catch(function(){});
-    }catch(e){}
-  }
-  nativeFs=false; closingExpand=false;
-  scrollInstant(expandSavedScrollY);
-  var f=el.querySelector(".expand")||expandReturnFocus;
-  if(f) f.focus({preventScroll:true});
-  expandReturnFocus=null;
-  restoreInnerLayoutSoon();
-  /* 부모 전체보기 종료로 iframe 높이가 되돌아온 뒤에도 원래 자리 유지 */
-  [60,300].forEach(function(ms){ setTimeout(function(){ if(!expandedEl) scrollInstant(expandSavedScrollY); },ms); });
-}
-document.addEventListener("click",function(ev){
-  var btn=(ev.target&&ev.target.closest)?ev.target.closest(".expand"):null;
-  if(!btn) return;
-  if(expandedEl&&expandedEl.contains(btn)){ closeExpand(); return; }
-  var el=btn.closest(".scene-box,.diagram-shell");
-  if(el) openExpand(el,btn);
-});
-document.addEventListener("keydown",function(ev){
-  if(!expandedEl) return;
-  if(ev.key==="Escape"){ closeExpand(); return; }
-  if(ev.key!=="Tab"||!expandOverlay) return;
-  var focusables=expandOverlay.querySelectorAll("button,[href],select,input,[tabindex]:not([tabindex='-1'])");
-  if(!focusables.length) return;
-  var first=focusables[0],last=focusables[focusables.length-1];
-  if(ev.shiftKey&&document.activeElement===first){ ev.preventDefault(); last.focus(); }
-  else if(!ev.shiftKey&&document.activeElement===last){ ev.preventDefault(); first.focus(); }
-});
-function onFsChange(){
-  var fs=document.fullscreenElement||document.webkitFullscreenElement;
-  if(fs&&fs===expandOverlay){ nativeFs=true; fitExpand(); requestAnimationFrame(fitExpand); [60,120,300].forEach(function(ms){setTimeout(fitExpand,ms);}); }
-  else if(!fs){
-    var wasNative=nativeFs; nativeFs=false;
-    if(wasNative&&expandedEl&&!closingExpand) closeExpand();
-    restoreInnerLayoutSoon();
-  }
-}
-document.addEventListener("fullscreenchange",onFsChange);
-document.addEventListener("webkitfullscreenchange",onFsChange);
-
-window.addEventListener("message",function(e){if(e.data==="aws-animation-parent-closed"&&expandedEl)closeExpand();});
 /* ---------- 오디오 문장별 장면 10개 ---------- */
 var AUDIO_SCENES=[
  {t:"로그인하고 임시 자격증명을 받는다",steps:["콘솔 로그인","aws login","임시 자격증명 발급"],svg:function(){return svg(640,300,
@@ -2020,21 +1801,6 @@ function setAudioScene(i){
   if(!audioBox||!AUDIO_SCENES[i]) return;
   var sc=AUDIO_SCENES[i];
   var html=sceneHtml("그림으로 같이 보기 · "+sc.t,sc.svg(),sc.steps);
-  /* 전체 보기 중이면 오버레이 안 장면을 그 자리에서 갈아 끼운다 */
-  if(expandedEl&&expandedIsAudio){
-    var tmp=document.createElement("div");
-    tmp.innerHTML=html;
-    expandedEl.innerHTML=tmp.firstChild.innerHTML;
-    expandedEl.style.setProperty("--speed",speedSel?speedSel.value:"1");
-    expandedEl.classList.remove("play");
-    void expandedEl.offsetWidth;
-    requestAnimationFrame(function(){ if(expandedEl) expandedEl.classList.add("play"); });
-    setExpandBtnLabel(expandedEl,"닫기");
-    fitExpand();
-    var erb=expandedEl.querySelector(".replay");
-    if(erb) erb.addEventListener("click",function(){setAudioScene(i);});
-    return;
-  }
   audioBox.innerHTML=html;
   var boxEl=audioBox.querySelector(".scene-box");
   boxEl.style.setProperty("--speed",speedSel?speedSel.value:"1");
@@ -2044,7 +1810,7 @@ function setAudioScene(i){
 }
 window.__setAudioScene=setAudioScene;
 if(speedSel) speedSel.addEventListener("change",function(){
-  var b=(expandedEl&&expandedIsAudio)?expandedEl:(audioBox&&audioBox.querySelector(".scene-box"));
+  var b=audioBox&&audioBox.querySelector(".scene-box");
   if(b) b.style.setProperty("--speed",speedSel.value);
 });
 setAudioScene(0);
@@ -2223,7 +1989,7 @@ if(layersEl){
   ];
   layersEl.innerHTML='<div class="scene-box"><div class="scene-head"><b>그림으로 보기 · 막는 겹은 다섯 개, 시도마다 멈추는 겹이 다르다</b>'
     +'<button class="btn replay" type="button">다시 재생</button>'
-    +'<button class="btn expand" type="button" aria-label="애니메이션 전체 보기">전체 보기</button></div>'
+    +'</div>'
     +'<div class="layers-body" style="padding:16px"><div class="layer-stack">'
     +LAYERS.map(function(l,i){
       return '<div class="layer-row" data-layer="'+i+'"><span class="ln">'+(i+1)+'</span><b>'+l[0]+' <span>· '+l[1]+'</span></b><span class="layer-try"></span></div>';

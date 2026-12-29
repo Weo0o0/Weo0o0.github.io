@@ -16,7 +16,7 @@ date: 2026-12-29 01:10:00 +0900
 
 ## 애니메이션과 오디오로 먼저 보기
 
-아래 화면에서 핵심 문장 10개를 오디오로 듣고, 단계별 애니메이션과 네트워크 구성도의 길을 골라 보고, 접속 판정을 눌러보며 확인할 수 있다. 전체보기 버튼을 누르면 화면에 꽉 차게 크게 볼 수 있다.
+아래 화면에서 핵심 문장 10개를 오디오로 듣고, 단계별 애니메이션과 네트워크 구성도의 길을 골라 보고, 접속 판정을 눌러보며 확인할 수 있다. 화면 오른쪽 위 전체보기 버튼을 누르면 화면에 꽉 차게 크게 볼 수 있고, 전체보기 닫기나 ESC로 돌아올 수 있다.
 
 <div id="aws-animation-wrap" style="position:relative;width:100%;max-width:100%;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
   <button id="aws-animation-fullscreen" type="button" aria-label="애니메이션 전체보기" style="position:absolute;top:10px;right:10px;z-index:3;min-height:44px;padding:0 16px;border:1px solid #2a303a;border-radius:6px;background:#161a20;color:#e6e8eb;font:600 14px/1 system-ui,sans-serif;cursor:pointer;">전체보기</button>
@@ -41,17 +41,17 @@ date: 2026-12-29 01:10:00 +0900
   if(!wrap||!frame||!btn)return;
   var placeholder=document.createComment('aws-animation-wrap-home');
   wrap.parentNode.insertBefore(placeholder,wrap);
-  var expanded=false,innerOpened=false,prevBodyOverflow='',prevHtmlOverflow='',savedScrollY=0;
+  var expanded=false,prevBodyOverflow='',prevHtmlOverflow='',savedScrollY=0;
   function nativeFull(){return document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap;}
-  function sync(){btn.textContent=expanded?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',expanded?'애니메이션 전체보기 닫기':'애니메이션 전체보기');btn.style.display=innerOpened?'none':'';}
+  function sync(){btn.textContent=expanded?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',expanded?'애니메이션 전체보기 닫기':'애니메이션 전체보기');}
   function assertSize(){
     if(!expanded)return;
     [['position','fixed'],['inset','0'],['top','0'],['left','0'],['right','0'],['bottom','0'],['z-index','9999'],['width','100vw'],['max-width','100vw'],['height','100dvh'],['min-height','100dvh'],['max-height','none'],['margin','0'],['border-radius','0'],['overflow','hidden']].forEach(function(kv){wrap.style.setProperty(kv[0],kv[1],'important');});
     [['position','absolute'],['inset','0'],['top','0'],['left','0'],['width','100%'],['max-width','100%'],['height','100%'],['min-height','0'],['max-height','none'],['display','block']].forEach(function(kv){frame.style.setProperty(kv[0],kv[1],'important');});
   }
-  function open(fromInner){
-    if(expanded){innerOpened=!!fromInner||innerOpened;sync();return;} /* 바깥 전체보기 안에서 안쪽을 열 때는 크기 재적용 없이 버튼만 숨긴다 */
-    expanded=true;innerOpened=!!fromInner;
+  function open(){
+    if(expanded)return;
+    expanded=true;
     savedScrollY=window.scrollY||0;
     prevBodyOverflow=document.body.style.overflow;prevHtmlOverflow=document.documentElement.style.overflow;
     document.body.appendChild(wrap); /* 조상 제한 탈출 */
@@ -64,7 +64,7 @@ date: 2026-12-29 01:10:00 +0900
   }
   function restore(){
     if(!expanded&&wrap.parentNode===placeholder.parentNode)return;
-    expanded=false;innerOpened=false;
+    expanded=false;
     wrap.classList.remove('aws-animation-expanded');
     [wrap,frame].forEach(function(el){['width','max-width','height','min-height','max-height','top','left','right','bottom','position','inset','z-index','margin','border-radius','overflow'].forEach(function(k){el.style.removeProperty(k);});});
     if(placeholder.parentNode)placeholder.parentNode.insertBefore(wrap,placeholder.nextSibling);
@@ -80,17 +80,12 @@ date: 2026-12-29 01:10:00 +0900
     restore();
     if(wasNative){if(document.exitFullscreen)document.exitFullscreen().catch(function(){});else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}
   }
-  btn.addEventListener('click',function(){expanded?close():open(false);});
-  function onFs(){if(nativeFull()){assertSize();requestAnimationFrame(assertSize);setTimeout(assertSize,150);}else if(expanded){/* ESC로 네이티브 종료 */restore();try{frame.contentWindow.postMessage('aws-animation-parent-closed','*');}catch(e){}}}
+  btn.addEventListener('click',function(){expanded?close():open();});
+  function onFs(){if(nativeFull()){assertSize();requestAnimationFrame(assertSize);setTimeout(assertSize,150);}else if(expanded){/* ESC로 네이티브 종료 */restore();}}
   document.addEventListener('fullscreenchange',onFs);
   document.addEventListener('webkitfullscreenchange',onFs);
   window.addEventListener('resize',function(){if(expanded)assertSize();});
-  window.addEventListener('message',function(e){
-    if(e.source!==frame.contentWindow)return;
-    if(e.data==='aws-animation-open')open(true);
-    else if(e.data==='aws-animation-close'){innerOpened=false;close();}
-  });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&expanded&&!nativeFull()){close();try{frame.contentWindow.postMessage('aws-animation-parent-closed','*');}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&expanded&&!nativeFull()){close();}});
   sync();
 })();
 </script>
