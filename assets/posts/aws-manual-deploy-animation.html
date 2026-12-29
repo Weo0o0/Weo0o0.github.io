@@ -27,6 +27,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
 code{background:#0a0f15;border:1px solid var(--line-soft);border-radius:4px;padding:.08em .34em;color:#cfe0ff;overflow-wrap:anywhere}
 .wrap{width:min(var(--max),calc(100% - 40px));margin:0 auto}
+@media (min-width:1200px){:root{--max:1480px}.wrap{width:min(var(--max),calc(100% - 48px))}}
 .eyebrow{font-size:.82rem;font-weight:700;color:var(--blue);margin:0 0 10px}
 h1,h2,h3{line-height:1.3;letter-spacing:-.02em;margin:0}
 h1{font-size:clamp(1.9rem,4.6vw,3.2rem);max-width:880px}
@@ -242,8 +243,8 @@ footer{padding:40px 0 64px;color:var(--faint);font-size:.92rem}
   height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;
   padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 #expandOverlay[hidden]{display:none}
-#expandOverlay:fullscreen{background:var(--bg)}
-#expandOverlay:-webkit-full-screen{background:var(--bg)}
+#expandOverlay:fullscreen{background:var(--bg);width:100%!important;height:100%!important;max-height:none!important;inset:0!important}
+#expandOverlay:-webkit-full-screen{background:var(--bg);width:100%!important;height:100%!important;max-height:none!important;inset:0!important}
 #expandHint{display:none;margin:10px 2px 0;color:var(--faint);font-size:.88rem;text-align:center;flex:none}
 @media (orientation:portrait) and (max-width:640px){#expandHint{display:block}}
 @media (orientation:portrait){
@@ -1778,8 +1779,8 @@ function fitExpand(){
   expandOverlay.style.width=w+"px";
   expandOverlay.style.height=h+"px";
   expandOverlay.style.maxHeight=h+"px";
-  expandOverlay.style.top=(vv?vv.pageTop:0)+"px";
-  expandOverlay.style.left=(vv?vv.pageLeft:0)+"px";
+  expandOverlay.style.top=(vv?vv.offsetTop:0)+"px";
+  expandOverlay.style.left=(vv?vv.offsetLeft:0)+"px";
   expandOverlay.style.right="auto";
   expandOverlay.style.bottom="auto";
   var svg=expandedEl.querySelector(".scene-svg");
@@ -1844,7 +1845,9 @@ function openExpand(el,btn){
   el.classList.add("is-expanded");
   setExpandBtnLabel(el,"닫기");
   expandOverlay.hidden=false;
+  try{ if(window.parent&&window.parent!==window) window.parent.postMessage("aws-animation-open","*"); }catch(e){}
   fitExpand();
+  requestAnimationFrame(fitExpand); [60,120,300,600].forEach(function(ms){setTimeout(fitExpand,ms);});
   requestAnimationFrame(fitExpand);
   prevBodyOverflow=document.body.style.overflow;
   prevHtmlOverflow=document.documentElement.style.overflow;
@@ -1878,6 +1881,7 @@ function closeExpand(){
   document.body.style.overflow=prevBodyOverflow;
   document.documentElement.style.overflow=prevHtmlOverflow;
   expandedEl=null; expandPlaceholder=null; expandedIsAudio=false;
+  try{ if(window.parent&&window.parent!==window) window.parent.postMessage("aws-animation-close","*"); }catch(e){}
   try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
   if(document.fullscreenElement||document.webkitFullscreenElement){
     try{
@@ -1910,7 +1914,7 @@ document.addEventListener("keydown",function(ev){
 });
 function onFsChange(){
   var fs=document.fullscreenElement||document.webkitFullscreenElement;
-  if(fs&&fs===expandOverlay){ nativeFs=true; requestAnimationFrame(fitExpand); }
+  if(fs&&fs===expandOverlay){ nativeFs=true; fitExpand(); requestAnimationFrame(fitExpand); [60,120,300].forEach(function(ms){setTimeout(fitExpand,ms);}); }
   else if(!fs){
     var wasNative=nativeFs; nativeFs=false;
     if(wasNative&&expandedEl&&!closingExpand) closeExpand();
