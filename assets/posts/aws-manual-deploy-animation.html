@@ -239,8 +239,8 @@ footer{padding:40px 0 64px;color:var(--faint);font-size:.92rem}
 .scene-head .expand{min-height:34px;padding:5px 11px;font-size:.85rem;white-space:nowrap;flex:none;border-color:var(--blue);color:#dbe9ff}
 .path-tab.expand{margin-left:auto;border-color:var(--blue);color:#dbe9ff}
 /* 전체 보기: iframe 안에서는 창을 가득 채우고, 허용되면 진짜 전체화면으로 나간다 */
-#expandOverlay{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;
-  width:100%;height:100%;max-height:none;overflow:hidden;overscroll-behavior:contain;
+#expandOverlay{position:fixed;top:0;left:0;right:auto;bottom:auto;inset:0;z-index:2147483647;background:var(--bg);display:flex;flex-direction:column;
+  width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;transform:none;overflow:hidden;overscroll-behavior:contain;
   padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
 #expandOverlay[hidden]{display:none}
 #expandOverlay:fullscreen{background:var(--bg);width:100%!important;height:100%!important;max-height:none!important;inset:0!important}
@@ -253,7 +253,7 @@ footer{padding:40px 0 64px;color:var(--faint);font-size:.92rem}
   #expandOverlay .scene-box.is-expanded .scene-svg{flex:0 1 auto;width:100%;height:auto;min-height:0;max-height:100%}
 }
 .expand-placeholder{border:1px dashed var(--line-soft);border-radius:var(--radius)}
-.scene-box.is-expanded{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:100%;width:100%}
+.scene-box.is-expanded{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%;max-height:100%;width:100%}
 .scene-box.is-expanded .scene-head,.scene-box.is-expanded .scene-steps{flex:none}
 .scene-box.is-expanded .scene-svg{flex:1 1 0;min-height:0;max-height:100%;width:100%;height:100%}
 .scene-box.is-expanded .layers-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center}
@@ -1747,7 +1747,7 @@ function sceneHtml(title,svgStr,steps){
 var expandOverlay=document.getElementById("expandOverlay");
 var expandHint=document.getElementById("expandHint");
 var expandedEl=null,expandPlaceholder=null,expandReturnFocus=null;
-var expandedIsAudio=false,nativeFs=false,closingExpand=false;
+var expandedIsAudio=false,nativeFs=false,closingExpand=false,expandSavedScrollY=0;
 var prevBodyOverflow="",prevHtmlOverflow="";
 function setExpandBtnLabel(el,label){
   var b=el&&el.querySelector(".expand");
@@ -1770,18 +1770,37 @@ function tryOrientationLock(){
    오버레이가 화면 밖까지 늘어나 하단(단계 칩)이 잘려 보인다. visualViewport의
    보이는 영역 크기·위치에 오버레이를 맞추고, SVG 높이는 머리말·단계 칩·안내 문구를
    뺀 나머지로 제한해 어느 화면에서도 하단이 잘리지 않게 한다. */
-function fitExpand(){clearFitExpand();}
+function fitExpand(){
+  if(!expandOverlay||!expandedEl) return;
+  /* 오버레이를 iframe 뷰포트 좌상단에 px 단위로 못 박는다.
+     안쪽 페이지를 깊이 스크롤한 상태(예: 1-6)에서 열어도
+     fixed 오버레이가 문서 좌표 쪽으로 밀려 빈 상자만 보이는 일을 막는다. */
+  var w=window.innerWidth||document.documentElement.clientWidth;
+  var h=window.innerHeight||document.documentElement.clientHeight;
+  [["position","fixed"],["top","0px"],["left","0px"],["right","auto"],["bottom","auto"],
+   ["width",w+"px"],["height",h+"px"],["max-width","none"],["max-height","none"],
+   ["margin","0"],["transform","none"],["z-index","2147483647"],["display","flex"]
+  ].forEach(function(kv){expandOverlay.style.setProperty(kv[0],kv[1],"important");});
+  if(expandOverlay.parentNode!==document.body) document.body.appendChild(expandOverlay);
+}
 function clearFitExpand(){
   if(!expandOverlay) return;
-  ["width","height","maxHeight","top","left","right","bottom"].forEach(function(k){expandOverlay.style[k]="";});
+  ["position","width","height","max-width","max-height","top","left","right","bottom","margin","transform","z-index","display"].forEach(function(k){expandOverlay.style.removeProperty(k);});
   var svg=expandedEl&&expandedEl.querySelector(".scene-svg");
   if(svg) svg.style.maxHeight="";
+}
+function scrollInstant(y){
+  var de=document.documentElement,prev=de.style.scrollBehavior;
+  de.style.scrollBehavior="auto";
+  window.scrollTo(0,y);
+  de.style.scrollBehavior=prev;
 }
 /* 전체화면 종료 뒤 내부 레이아웃 너비를 강제로 재계산한다.
    ESC로 나가면 iframe 너비가 좁게 굳은 채 남는 경우가 있어, 인라인 크기를 지우고
    html/body 너비를 100%로 되돌린 뒤 리플로우를 일으킨다. 부모(블로그)에도 알려
    wrap/iframe 너비를 같이 복원하게 한다. */
 function restoreInnerLayout(){
+  if(expandedEl){ fitExpand(); return; }
   clearFitExpand();
   [document.documentElement,document.body].forEach(function(el){
     if(!el) return;
@@ -1812,6 +1831,7 @@ if(window.visualViewport){
 function openExpand(el,btn){
   if(!el||expandedEl||!expandOverlay) return;
   expandedEl=el; expandReturnFocus=btn||null;
+  expandSavedScrollY=window.scrollY||window.pageYOffset||0;
   expandedIsAudio=!!(el.classList.contains("scene-box")&&el.parentNode&&el.parentNode.id==="audioScene");
   expandPlaceholder=document.createElement("div");
   expandPlaceholder.className="expand-placeholder";
@@ -1823,6 +1843,7 @@ function openExpand(el,btn){
   el.classList.add("is-expanded");
   setExpandBtnLabel(el,"닫기");
   expandOverlay.hidden=false;
+  scrollInstant(0);
   try{ if(window.parent&&window.parent!==window) window.parent.postMessage("aws-animation-open","*"); }catch(e){}
   fitExpand();
   requestAnimationFrame(fitExpand); [60,120,300,600].forEach(function(ms){setTimeout(fitExpand,ms);});
@@ -1834,7 +1855,8 @@ function openExpand(el,btn){
   var replay=el.querySelector(".replay");
   if(replay) replay.click();
   var closeBtn=el.querySelector(".expand");
-  if(closeBtn) closeBtn.focus();
+  if(closeBtn) closeBtn.focus({preventScroll:true});
+  scrollInstant(0); fitExpand();
   /* 블로그 안에서는 부모 wrap만 전체화면으로 연다(이중 전체화면 금지).
      단독으로 열렸을 때만 오버레이 자체를 전체화면으로 연다. */
   if(window.parent===window){
@@ -1868,10 +1890,13 @@ function closeExpand(){
     }catch(e){}
   }
   nativeFs=false; closingExpand=false;
+  scrollInstant(expandSavedScrollY);
   var f=el.querySelector(".expand")||expandReturnFocus;
-  if(f) f.focus();
+  if(f) f.focus({preventScroll:true});
   expandReturnFocus=null;
   restoreInnerLayoutSoon();
+  /* 부모 전체보기 종료로 iframe 높이가 되돌아온 뒤에도 원래 자리 유지 */
+  [60,300].forEach(function(ms){ setTimeout(function(){ if(!expandedEl) scrollInstant(expandSavedScrollY); },ms); });
 }
 document.addEventListener("click",function(ev){
   var btn=(ev.target&&ev.target.closest)?ev.target.closest(".expand"):null;

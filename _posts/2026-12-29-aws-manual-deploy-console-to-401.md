@@ -50,7 +50,7 @@ date: 2026-12-29 01:10:00 +0900
     [['position','absolute'],['inset','0'],['top','0'],['left','0'],['width','100%'],['max-width','100%'],['height','100%'],['min-height','0'],['max-height','none'],['display','block']].forEach(function(kv){frame.style.setProperty(kv[0],kv[1],'important');});
   }
   function open(fromInner){
-    if(expanded){innerOpened=!!fromInner||innerOpened;sync();assertSize();return;}
+    if(expanded){innerOpened=!!fromInner||innerOpened;sync();return;} /* 바깥 전체보기 안에서 안쪽을 열 때는 크기 재적용 없이 버튼만 숨긴다 */
     expanded=true;innerOpened=!!fromInner;
     savedScrollY=window.scrollY||0;
     prevBodyOverflow=document.body.style.overflow;prevHtmlOverflow=document.documentElement.style.overflow;
