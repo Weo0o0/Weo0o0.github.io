@@ -20,7 +20,7 @@ date: 2026-12-29 01:10:00 +0900
 
 <div id="aws-animation-wrap" style="position:relative;width:100%;max-width:100%;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
   <button id="aws-animation-fullscreen" type="button" aria-label="애니메이션 전체보기" style="position:absolute;top:10px;right:10px;z-index:3;min-height:44px;padding:0 16px;border:1px solid #2a303a;border-radius:6px;background:#161a20;color:#e6e8eb;font:600 14px/1 system-ui,sans-serif;cursor:pointer;">전체보기</button>
-  <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-manual-deploy-animation.html' | relative_url }}" title="AWS 수동 배포 정리 애니메이션" style="display:block;width:100%;max-width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" scrolling="yes" allow="fullscreen" allowfullscreen></iframe>
+  <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-manual-deploy-animation.html' | relative_url }}?v=3cd20e30" title="AWS 수동 배포 정리 애니메이션" style="display:block;width:100%;max-width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" scrolling="yes" allow="fullscreen" allowfullscreen></iframe>
 </div>
 <style>
 #aws-animation-wrap{width:100%!important;max-width:100%!important;}
