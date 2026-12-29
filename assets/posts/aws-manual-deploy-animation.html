@@ -240,8 +240,8 @@ footer{padding:40px 0 64px;color:var(--faint);font-size:.92rem}
 .path-tab.expand{margin-left:auto;border-color:var(--blue);color:#dbe9ff}
 /* 전체 보기: iframe 안에서는 창을 가득 채우고, 허용되면 진짜 전체화면으로 나간다 */
 #expandOverlay{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;
-  height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;
-  padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  width:100%;height:100%;max-height:none;overflow:hidden;overscroll-behavior:contain;
+  padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
 #expandOverlay[hidden]{display:none}
 #expandOverlay:fullscreen{background:var(--bg);width:100%!important;height:100%!important;max-height:none!important;inset:0!important}
 #expandOverlay:-webkit-full-screen{background:var(--bg);width:100%!important;height:100%!important;max-height:none!important;inset:0!important}
@@ -1770,29 +1770,7 @@ function tryOrientationLock(){
    오버레이가 화면 밖까지 늘어나 하단(단계 칩)이 잘려 보인다. visualViewport의
    보이는 영역 크기·위치에 오버레이를 맞추고, SVG 높이는 머리말·단계 칩·안내 문구를
    뺀 나머지로 제한해 어느 화면에서도 하단이 잘리지 않게 한다. */
-function fitExpand(){
-  if(!expandedEl||!expandOverlay||expandOverlay.hidden) return;
-  var vv=window.visualViewport;
-  var w=vv?vv.width:window.innerWidth;
-  var h=vv?vv.height:window.innerHeight;
-  if(!w||!h) return;
-  expandOverlay.style.width=w+"px";
-  expandOverlay.style.height=h+"px";
-  expandOverlay.style.maxHeight=h+"px";
-  expandOverlay.style.top=(vv?vv.offsetTop:0)+"px";
-  expandOverlay.style.left=(vv?vv.offsetLeft:0)+"px";
-  expandOverlay.style.right="auto";
-  expandOverlay.style.bottom="auto";
-  var svg=expandedEl.querySelector(".scene-svg");
-  if(svg){
-    var head=expandedEl.querySelector(".scene-head");
-    var steps=expandedEl.querySelector(".scene-steps");
-    var hintH=(expandHint&&getComputedStyle(expandHint).display!=="none")?expandHint.offsetHeight+10:0;
-    var avail=h-28-(head?head.offsetHeight:0)-(steps?steps.offsetHeight:0)-hintH;
-    svg.style.maxHeight=Math.max(120,avail)+"px";
-  }
-  expandOverlay.scrollTop=0;
-}
+function fitExpand(){clearFitExpand();}
 function clearFitExpand(){
   if(!expandOverlay) return;
   ["width","height","maxHeight","top","left","right","bottom"].forEach(function(k){expandOverlay.style[k]="";});
@@ -1857,14 +1835,14 @@ function openExpand(el,btn){
   if(replay) replay.click();
   var closeBtn=el.querySelector(".expand");
   if(closeBtn) closeBtn.focus();
-  try{
-    var req=expandOverlay.requestFullscreen||expandOverlay.webkitRequestFullscreen;
-    if(req){
-      var p=req.call(expandOverlay);
-      if(p&&p.then){ p.then(tryOrientationLock).catch(function(){}); }
-      else tryOrientationLock();
-    }
-  }catch(e){/* 전체화면이 막혀도 오버레이로 크게 보인다 */}
+  /* 블로그 안에서는 부모 wrap만 전체화면으로 연다(이중 전체화면 금지).
+     단독으로 열렸을 때만 오버레이 자체를 전체화면으로 연다. */
+  if(window.parent===window){
+    try{
+      var req=expandOverlay.requestFullscreen||expandOverlay.webkitRequestFullscreen;
+      if(req){var p=req.call(expandOverlay);if(p&&p.then)p.then(tryOrientationLock).catch(function(){});else tryOrientationLock();}
+    }catch(e){}
+  }
 }
 function closeExpand(){
   if(!expandedEl||closingExpand) return;
@@ -1924,6 +1902,7 @@ function onFsChange(){
 document.addEventListener("fullscreenchange",onFsChange);
 document.addEventListener("webkitfullscreenchange",onFsChange);
 
+window.addEventListener("message",function(e){if(e.data==="aws-animation-parent-closed"&&expandedEl)closeExpand();});
 /* ---------- 오디오 문장별 장면 10개 ---------- */
 var AUDIO_SCENES=[
  {t:"로그인하고 임시 자격증명을 받는다",steps:["콘솔 로그인","aws login","임시 자격증명 발급"],svg:function(){return svg(640,300,
