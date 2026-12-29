@@ -22,24 +22,22 @@ date: 2026-12-28 21:31:00 +0900
 
 ## 애니메이션과 오디오로 먼저 보기
 
-아래 화면에서 핵심 문장 10개를 오디오로 듣고, 네트워크 구성도에서 여섯 가지 길을 골라 보고, 용어에 마우스를 올려 원리와 이유를 확인할 수 있다.
+아래 화면에서 핵심 문장 10개를 오디오로 듣고, 네트워크 구성도에서 여섯 가지 길을 골라 보고, 용어에 마우스를 올려 원리와 이유를 확인할 수 있다. 화면 오른쪽 위 전체보기 버튼을 누르면 화면에 꽉 차게 크게 볼 수 있고, 전체보기 닫기나 ESC로 돌아올 수 있다.
 
 <div id="aws-animation-wrap" style="position:relative;width:100%;max-width:100%;background:#0e1219;border:1px solid #2a303a;border-radius:6px;overflow:hidden;">
   <button id="aws-animation-fullscreen" type="button" aria-label="애니메이션 전체보기" style="position:absolute;top:10px;right:10px;z-index:3;min-height:44px;padding:0 16px;border:1px solid #2a303a;border-radius:6px;background:#161a20;color:#e6e8eb;font:600 14px/1 system-ui,sans-serif;cursor:pointer;">전체보기</button>
-  <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;max-width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" scrolling="yes" allow="fullscreen" allowfullscreen></iframe>
+  <iframe id="aws-animation-frame" src="{{ '/assets/posts/aws-network-animation.html' | relative_url }}?v=39ab82c0" title="AWS 기초와 네트워크 구성도 애니메이션" style="display:block;width:100%;max-width:100%;height:min(900px,85dvh);min-height:560px;border:0;background:#0e1219;" loading="lazy" scrolling="yes" allow="fullscreen" allowfullscreen></iframe>
 </div>
 <style>
 #aws-animation-wrap{width:100%!important;max-width:100%!important;}
-#aws-animation-frame{width:100%!important;max-width:100%!important;}
+#aws-animation-frame{width:100%!important;max-width:100%!important;height:min(900px,85dvh);min-height:560px;}
+/* 전체보기는 부모 창의 wrap 하나만 전체화면으로 연다.
+   열 때 wrap을 body 바로 아래로 옮겨 테마 조상의 너비·transform 제한을 벗어난다. */
 #aws-animation-wrap.aws-animation-expanded{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap.aws-animation-expanded #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
-#aws-animation-wrap:fullscreen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap:fullscreen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
-#aws-animation-wrap:-webkit-full-screen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
-#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;}
-#aws-animation-frame:fullscreen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;}
-#aws-animation-frame:-webkit-full-screen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;}
-@media (max-width:640px){#aws-animation-frame{min-height:min(720px,85dvh);}#aws-animation-fullscreen{top:8px;right:8px;}}
+#aws-animation-wrap.aws-animation-expanded #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;}
+#aws-animation-wrap:fullscreen,#aws-animation-wrap:-webkit-full-screen{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#0e1219!important;overflow:hidden!important;}
+#aws-animation-wrap:fullscreen #aws-animation-frame,#aws-animation-wrap:-webkit-full-screen #aws-animation-frame{position:absolute!important;inset:0!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;}
+@media (max-width:640px){#aws-animation-frame{height:min(900px,85dvh);min-height:min(720px,85dvh);}#aws-animation-fullscreen{top:8px;right:8px;}}
 </style>
 <script>
 (function(){
@@ -47,75 +45,53 @@ date: 2026-12-28 21:31:00 +0900
   var frame=document.getElementById('aws-animation-frame');
   var btn=document.getElementById('aws-animation-fullscreen');
   if(!wrap||!frame||!btn)return;
-  var prevBodyOverflow='',prevHtmlOverflow='',nativeEntered=false,restoreGen=0;
+  var placeholder=document.createComment('aws-animation-wrap-home');
+  wrap.parentNode.insertBefore(placeholder,wrap);
+  var expanded=false,prevBodyOverflow='',prevHtmlOverflow='',savedScrollY=0;
   function nativeFull(){return document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap;}
-  function frameFull(){return document.fullscreenElement===frame||document.webkitFullscreenElement===frame;}
-  function isFull(){return nativeFull()||wrap.classList.contains('aws-animation-expanded');}
-  function sync(){btn.textContent=isFull()?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',isFull()?'애니메이션 전체보기 닫기':'애니메이션 전체보기');}
-  /* ESC 종료 뒤 wrap/iframe 너비를 100%로 강제 복원한다.
-     px 인라인 너비를 남기지 않고, 늦게 오는 resize에도 다시 맞춘다. */
-  function restoreLayout(force){
-    if(!force&&(nativeFull()||frameFull()))return;
-    wrap.classList.remove('aws-animation-expanded');
-    [wrap,frame].forEach(function(el){
-      ['height','min-height','max-height','top','left','right','bottom','position','inset'].forEach(function(k){el.style.removeProperty(k);});
-      el.style.setProperty('width','100%','important');
-      el.style.setProperty('max-width','100%','important');
-    });
-    wrap.style.setProperty('position','relative','important');
-    frame.style.setProperty('display','block','important');
-    frame.style.setProperty('height','min(900px,85dvh)','important');
-    document.body.style.overflow=prevBodyOverflow;
-    document.documentElement.style.overflow=prevHtmlOverflow;
-    void wrap.offsetWidth; void frame.offsetWidth;
-    sync();
-  }
-  function restoreSoon(){
-    var gen=++restoreGen;
-    function run(){if(gen===restoreGen)restoreLayout(true);}
-    run();
-    requestAnimationFrame(run);
-    [60,300,1000].forEach(function(ms){setTimeout(run,ms);});
+  function sync(){btn.textContent=expanded?'전체보기 닫기':'전체보기';btn.setAttribute('aria-label',expanded?'애니메이션 전체보기 닫기':'애니메이션 전체보기');}
+  function assertSize(){
+    if(!expanded)return;
+    [['position','fixed'],['inset','0'],['top','0'],['left','0'],['right','0'],['bottom','0'],['z-index','9999'],['width','100vw'],['max-width','100vw'],['height','100dvh'],['min-height','100dvh'],['max-height','none'],['margin','0'],['border-radius','0'],['overflow','hidden']].forEach(function(kv){wrap.style.setProperty(kv[0],kv[1],'important');});
+    [['position','absolute'],['inset','0'],['top','0'],['left','0'],['width','100%'],['max-width','100%'],['height','100%'],['min-height','0'],['max-height','none'],['display','block']].forEach(function(kv){frame.style.setProperty(kv[0],kv[1],'important');});
   }
   function open(){
-    restoreGen++;
-    prevBodyOverflow=document.body.style.overflow;
-    prevHtmlOverflow=document.documentElement.style.overflow;
-    document.body.style.overflow='hidden';
-    document.documentElement.style.overflow='hidden';
+    if(expanded)return;
+    expanded=true;
+    savedScrollY=window.scrollY||0;
+    prevBodyOverflow=document.body.style.overflow;prevHtmlOverflow=document.documentElement.style.overflow;
+    document.body.appendChild(wrap); /* 조상 제한 탈출 */
     wrap.classList.add('aws-animation-expanded');
-    sync();
+    document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
+    assertSize();sync();
     var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
-    if(req){try{var p=req.call(wrap);if(p&&p.catch)p.catch(function(){sync();});}catch(e){}}
+    if(req){try{var p=req.call(wrap);if(p&&p.catch)p.catch(function(){assertSize();});}catch(e){assertSize();}}
+    requestAnimationFrame(assertSize);setTimeout(assertSize,150);
+  }
+  function restore(){
+    if(!expanded&&wrap.parentNode===placeholder.parentNode)return;
+    expanded=false;
+    wrap.classList.remove('aws-animation-expanded');
+    [wrap,frame].forEach(function(el){['width','max-width','height','min-height','max-height','top','left','right','bottom','position','inset','z-index','margin','border-radius','overflow'].forEach(function(k){el.style.removeProperty(k);});});
+    if(placeholder.parentNode)placeholder.parentNode.insertBefore(wrap,placeholder.nextSibling);
+    wrap.style.setProperty('position','relative');wrap.style.setProperty('width','100%');wrap.style.setProperty('max-width','100%');
+    frame.style.setProperty('display','block');frame.style.setProperty('width','100%');frame.style.setProperty('max-width','100%');
+    frame.style.setProperty('height','min(900px,85dvh)');frame.style.setProperty('min-height',window.innerWidth<=640?'min(720px,85dvh)':'560px');
+    document.body.style.overflow=prevBodyOverflow;document.documentElement.style.overflow=prevHtmlOverflow;
+    sync();
+    if(savedScrollY)window.scrollTo(0,savedScrollY);
   }
   function close(){
     var wasNative=nativeFull();
-    nativeEntered=false;
-    wrap.classList.remove('aws-animation-expanded');
-    btn.textContent='전체보기';btn.setAttribute('aria-label','애니메이션 전체보기');
-    restoreSoon();
-    if(wasNative){
-      if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(function(){});
-      else if(document.webkitExitFullscreen&&document.webkitFullscreenElement)document.webkitExitFullscreen();
-    }
+    restore();
+    if(wasNative){if(document.exitFullscreen)document.exitFullscreen().catch(function(){});else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}
   }
-  btn.addEventListener('click',function(){isFull()?close():open();});
-  function onFs(){
-    if(nativeFull()){nativeEntered=true;wrap.classList.add('aws-animation-expanded');sync();}
-    else if(frameFull()){sync();}
-    else{nativeEntered=false;restoreSoon();}
-  }
+  btn.addEventListener('click',function(){expanded?close():open();});
+  function onFs(){if(nativeFull()){assertSize();requestAnimationFrame(assertSize);setTimeout(assertSize,150);}else if(expanded){/* ESC로 네이티브 종료 */restore();}}
   document.addEventListener('fullscreenchange',onFs);
   document.addEventListener('webkitfullscreenchange',onFs);
-  window.addEventListener('resize',function(){if(!isFull()&&!frameFull())restoreLayout();});
-  window.addEventListener('orientationchange',function(){if(!isFull())restoreSoon();});
-  if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){if(!isFull()&&!frameFull())restoreLayout();});}
-  window.addEventListener('message',function(e){if(e.data==='aws-animation-restore'&&!isFull()&&!frameFull())restoreSoon();});
-  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(nativeFull()){nativeEntered=false;setTimeout(restoreSoon,0);setTimeout(restoreSoon,120);}else if(isFull())close();else restoreSoon();});
-  window.addEventListener('pagehide',function(){restoreLayout(true);});
-  window.addEventListener('pageshow',function(){if(!nativeFull()&&!frameFull())restoreSoon();});
-  window.addEventListener('focus',function(){if(!nativeFull()&&!frameFull()&&btn.textContent!=='전체보기')restoreSoon();});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&!nativeFull()&&!frameFull())restoreSoon();});
+  window.addEventListener('resize',function(){if(expanded)assertSize();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&expanded&&!nativeFull()){close();}});
   sync();
 })();
 </script>
