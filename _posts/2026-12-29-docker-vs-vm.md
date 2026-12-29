@@ -36,7 +36,7 @@ VM과 Docker 구조를 나란히 놓고 구조 차이, 커널 공유, privileged
   function fit() {
     try {
       var doc = frame.contentDocument;
-      if (doc && doc.documentElement) frame.style.height = doc.documentElement.scrollHeight + 'px';
+      if (doc && doc.documentElement) frame.style.height = (doc.documentElement.scrollHeight + 2) + 'px';
     } catch (e) {}
   }
   frame.addEventListener('load', function () {
@@ -107,6 +107,7 @@ VM 안의 앱이 뚫리면 공격자는 그 VM 안에 들어온 것이다. 다�
 
 상황을 골라보면 어디까지 번지는지, 어디를 봐야 하는지 정리해뒀다.
 
+<style>.docker-btn[aria-pressed="true"]{background:#6ea8fe !important;border-color:#6ea8fe !important;color:#0f1115 !important;}</style>
 <div class="docker-demo" style="border:1px solid var(--main-border-color,#2a303a);border-radius:6px;padding:16px;margin:16px 0;word-break:keep-all;overflow-wrap:break-word;">
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
     <button type="button" class="docker-btn" data-mode="process" aria-pressed="false" style="border:1px solid var(--main-border-color,#2a303a);border-radius:6px;background:transparent;color:inherit;padding:8px 12px;font-weight:600;cursor:pointer;">컨테이너에 낯선 프로세스</button>
