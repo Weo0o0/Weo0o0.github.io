@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Docker와 VM 차이 애니메이션 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --bg:#0f1216; --panel:#161c22; --panel2:#1b232c; --line:#28323d; --line2:#333f4c;
+    --text:#e7edf3; --muted:#9fb0bf; --faint:#728394;
+    --accent:#4da3ff; --accent-dim:rgba(77,163,255,.14);
+    --ok:#3fb68b; --warn:#d9a13b; --bad:#e05d5d;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    word-break:keep-all;overflow-wrap:break-word;line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:40px}
+  button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 56px}
+
+  header h1{font-size:clamp(1.45rem,4vw,2.1rem);line-height:1.3;margin:0 0 10px;font-weight:750;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted);max-width:46rem}
+  header p b{color:var(--text);font-weight:650}
+
+  /* scenario tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 14px}
+  .tab{
+    padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);
+    color:var(--muted);font-size:.92rem;font-weight:600;display:inline-flex;align-items:center;gap:7px;
+  }
+  .tab .n{font-family:var(--mono);font-size:.78rem;color:var(--faint)}
+  .tab:hover{border-color:var(--line2);color:var(--text)}
+  .tab[aria-selected="true"]{background:var(--accent-dim);border-color:var(--accent);color:var(--text)}
+  .tab[aria-selected="true"] .n{color:var(--accent)}
+
+  .sc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:4px 0 12px}
+  .sc-head h2{font-size:1.12rem;margin:0;font-weight:700}
+  .sc-head p{margin:0;color:var(--muted);font-size:.94rem}
+
+  /* stage: two hosts side by side, layers stacked inside each */
+  .stage{
+    position:relative;border:1px solid var(--line);border-radius:6px;background:var(--panel);
+    padding:16px;overflow:hidden;
+  }
+  .hosts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .host{border:1px dashed var(--line2);border-radius:6px;padding:12px;transition:border-color .25s}
+  .host.focus{border-color:var(--accent)}
+  .host-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+  .host-head .t{font-weight:730;font-size:.98rem}
+  .host-head .s{font-size:.76rem;color:var(--faint);font-weight:650;white-space:nowrap}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .node{
+    position:relative;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;
+    padding:10px 12px;transition:border-color .25s,background .25s;
+  }
+  .node.hi{border-color:var(--accent);background:#1d2836}
+  .node.hi-warn{border-color:var(--warn)}
+  .node.hi-bad{border-color:var(--bad)}
+  .node .name{font-weight:700;font-size:.93rem;line-height:1.35}
+  .node .sub{font-size:.76rem;color:var(--faint);margin-top:2px;line-height:1.45}
+  .node .mark{
+    min-height:19px;margin-top:5px;font-size:.76rem;font-weight:700;line-height:1.4;color:var(--accent);
+  }
+  .node .mark.ok{color:var(--ok)}
+  .node .mark.warn{color:var(--warn)}
+  .node .mark.bad{color:var(--bad)}
+  .node.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .node.bar .mark{margin-top:0;text-align:right;flex:none;max-width:46%}
+  .node.kernel{border-color:#3a4a5c}
+
+  .packet{
+    position:absolute;left:0;top:0;z-index:5;pointer-events:none;white-space:nowrap;
+    font-family:var(--mono);font-size:.74rem;font-weight:600;
+    background:#0d141c;border:1px solid var(--accent);color:#cfe6ff;
+    border-radius:6px;padding:3px 8px;transform:translate(-50%,-50%);
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  .packet.res{border-color:var(--ok);color:#c9f0df}
+  .packet.warn{border-color:var(--warn);color:#f5e3bd}
+  .packet.bad{border-color:var(--bad);color:#f6cfcf}
+
+  /* controls */
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:8px 15px;
+    border:1px solid var(--line2);border-radius:6px;background:var(--panel);
+    font-size:.92rem;font-weight:650;color:var(--text);
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#08131f;min-width:118px;justify-content:center}
+  .btn.primary:hover{background:#66b0ff}
+  .btn svg{flex:none}
+  .dots{display:flex;gap:2px;margin-left:auto;align-items:center}
+  .dots button{width:36px;height:40px;display:grid;place-items:center;padding:0}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--line2);display:block;transition:background .2s,transform .2s}
+  .dots button.done i{background:var(--muted)}
+  .dots button.now i{background:var(--accent);transform:scale(1.35)}
+  .speed{font-family:var(--mono);font-size:.85rem;color:var(--muted);padding:8px 10px}
+
+  /* explanation + log */
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:16px 18px}
+  .card h3{margin:0 0 4px;font-size:.8rem;font-weight:700;color:var(--faint);letter-spacing:.04em}
+  .phase-no{font-family:var(--mono);color:var(--accent);font-size:.85rem;font-weight:700}
+  #phaseTitle{font-size:1.05rem;font-weight:730;margin:2px 0 6px;line-height:1.4}
+  #phaseDesc{margin:0;color:var(--muted);font-size:.95rem}
+  #phaseDesc b{color:var(--text);font-weight:650}
+  #phaseDesc code{font-family:var(--mono);font-size:.86em;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--text)}
+  .log{font-family:var(--mono);font-size:.8rem;line-height:1.75;min-height:132px;overflow-wrap:anywhere}
+  .log .t{color:var(--faint)}
+  .log .src{color:var(--accent)}
+  .log .dim{color:var(--faint)}
+  .log .ok{color:var(--ok)}
+  .log .warn{color:var(--warn)}
+  .log .bad{color:var(--bad)}
+  .log div{animation:login .3s ease both}
+  @keyframes login{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .log .empty{color:var(--faint);font-family:inherit}
+
+  /* bottom reference */
+  section.ref{margin-top:38px}
+  section.ref h2{font-size:1.15rem;margin:0 0 6px;font-weight:730}
+  section.ref>p{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+
+  .compare{border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+  .compare .crow{display:grid;grid-template-columns:118px 1fr 1fr}
+  .compare .crow+.crow{border-top:1px solid var(--line)}
+  .compare .cell{padding:12px 16px;font-size:.92rem;color:var(--muted)}
+  .compare .cell+.cell{border-left:1px solid var(--line)}
+  .compare .lab{color:var(--faint);font-weight:700;font-size:.85rem}
+  .compare .head .cell{color:var(--text);font-weight:730;background:var(--panel2)}
+  .compare .head .lab{background:var(--panel2)}
+  .compare b{color:var(--text);font-weight:650}
+  .compare code{font-family:var(--mono);font-size:.86em;color:var(--text)}
+
+  .check{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+  .check li{display:flex;gap:12px;padding:13px 17px;font-size:.95rem;color:var(--muted)}
+  .check li+li{border-top:1px solid var(--line)}
+  .check li b{color:var(--text);font-weight:680}
+  .check .mark{flex:none;width:20px;height:20px;border:1px solid var(--line2);border-radius:6px;display:grid;place-items:center;color:var(--accent);margin-top:2px}
+  .check code{font-family:var(--mono);font-size:.86em;color:var(--text)}
+
+  footer{margin-top:36px;color:var(--faint);font-size:.85rem;border-top:1px solid var(--line);padding-top:16px}
+  footer code{font-family:var(--mono);font-size:.92em}
+
+  @media (max-width:720px){
+    .wrap{padding:20px 14px 48px}
+    .stage{padding:10px}
+    .hosts{gap:10px}
+    .host{padding:8px}
+    .host-head{margin:0 2px 8px}
+    .host-head .t{font-size:.9rem}
+    .host-head .s{display:none}
+    .stack{gap:6px}
+    .row2{gap:6px}
+    .node{padding:8px}
+    .node .name{font-size:.82rem}
+    .node .sub{display:none}
+    .node .mark{font-size:.7rem;min-height:2.7em}
+    .node.bar{gap:8px}
+    .node.bar .mark{max-width:48%}
+    .packet{width:13px;height:13px;padding:0;border-radius:50%;color:transparent;overflow:hidden;background:var(--accent)}
+    .packet.res{background:var(--ok)}
+    .packet.warn{background:var(--warn)}
+    .packet.bad{background:var(--bad)}
+    .below{grid-template-columns:1fr}
+    .dots{margin-left:0}
+    .btn.primary{min-width:104px}
+    .compare .crow{grid-template-columns:66px 1fr 1fr}
+    .compare .cell{padding:10px 11px;font-size:.85rem}
+    .compare .lab{font-size:.8rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .log div{animation:none}
+    .host,.node{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>컨테이너 하나가 뚫리면 왜 서버 전체가 문제일까, Docker와 VM의 차이</h1>
+    <p><b>VM</b>은 컴퓨터 한 대를 통째로 흉내 낸 것이고, <b>컨테이너</b>는 앱이 돌아갈 환경만 따로 떼어 놓은 것이다.
+    차이는 <b>커널</b>에서 갈린다. 커널은 운영체제의 중심 부분으로, 프로그램이 파일이나 네트워크를 쓰려 할 때
+    하드웨어 쪽 일을 대신 처리해 준다. 아래에서 두 구조를 나란히 놓고, 하나가 뚫렸을 때 어디까지 번지는지 단계마다 따라가 보자.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="상황 선택" id="tabs"></div>
+
+  <div class="sc-head">
+    <h2 id="scTitle"></h2>
+    <p id="scIntro"></p>
+  </div>
+
+  <div class="stage" id="stage" aria-label="VM과 Docker 구조 그림">
+    <div class="hosts">
+      <div class="host" id="hostVm">
+        <div class="host-head"><span class="t">VM 방식</span><span class="s">호스트 한 대 · 커널 여러 개</span></div>
+        <div class="stack">
+          <div class="row2">
+            <div class="node" data-node="vmAppA">
+              <div class="name">앱 A</div><div class="sub">게스트 OS 위에서 실행</div><div class="mark" data-f="mark"></div>
+            </div>
+            <div class="node" data-node="vmAppB">
+              <div class="name">앱 B</div><div class="sub">게스트 OS 위에서 실행</div><div class="mark" data-f="mark"></div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="node" data-node="vmOsA">
+              <div class="name">게스트 OS A</div><div class="sub">자기 커널을 따로 가짐</div><div class="mark" data-f="mark"></div>
+            </div>
+            <div class="node" data-node="vmOsB">
+              <div class="name">게스트 OS B</div><div class="sub">자기 커널을 따로 가짐</div><div class="mark" data-f="mark"></div>
+            </div>
+          </div>
+          <div class="node bar" data-node="vmHyp">
+            <div><div class="name">하이퍼바이저</div><div class="sub">하드웨어를 VM마다 나눠줌</div></div>
+            <div class="mark" data-f="mark"></div>
+          </div>
+          <div class="node bar" data-node="vmHw">
+            <div><div class="name">호스트 하드웨어</div><div class="sub">실제 서버 한 대</div></div>
+            <div class="mark" data-f="mark"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="host" id="hostDk">
+        <div class="host-head"><span class="t">Docker 방식</span><span class="s">호스트 한 대 · 커널 하나</span></div>
+        <div class="stack">
+          <div class="row2">
+            <div class="node" data-node="dkAppA">
+              <div class="name">컨테이너 A · 웹 앱</div><div class="sub">앱과 라이브러리만 들어 있음</div><div class="mark" data-f="mark"></div>
+            </div>
+            <div class="node" data-node="dkAppB">
+              <div class="name">컨테이너 B · API 앱</div><div class="sub">앱과 라이브러리만 들어 있음</div><div class="mark" data-f="mark"></div>
+            </div>
+          </div>
+          <div class="node bar" data-node="dkEngine">
+            <div><div class="name">Docker 엔진</div><div class="sub">컨테이너를 만들고 멈추는 관리자</div></div>
+            <div class="mark" data-f="mark"></div>
+          </div>
+          <div class="node bar kernel" data-node="dkKernel">
+            <div><div class="name">호스트 커널</div><div class="sub">모든 컨테이너가 같이 씀</div></div>
+            <div class="mark" data-f="mark"></div>
+          </div>
+          <div class="node bar" data-node="dkHw">
+            <div><div class="name">호스트 하드웨어</div><div class="sub">실제 서버 한 대</div></div>
+            <div class="mark" data-f="mark"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="packets"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" id="playBtn" type="button"></button>
+    <button class="btn" id="prevBtn" type="button" aria-label="이전 단계">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>이전
+    </button>
+    <button class="btn" id="nextBtn" type="button" aria-label="다음 단계">다음
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="btn speed" id="speedBtn" type="button" aria-label="재생 속도 바꾸기">1.0×</button>
+    <div class="dots" id="dots" aria-label="단계 이동"></div>
+  </div>
+
+  <div class="below">
+    <div class="card" aria-live="polite">
+      <h3>지금 일어나는 일</h3>
+      <div class="phase-no" id="phaseNo"></div>
+      <div id="phaseTitle"></div>
+      <p id="phaseDesc"></p>
+    </div>
+    <div class="card">
+      <h3>로그에 남는 것</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <section class="ref">
+    <h2>한눈에 비교하면</h2>
+    <p>어느 쪽이 무조건 낫다는 얘기가 아니다. 나누는 단위가 달라서, 경계의 두께와 봐야 할 로그가 달라진다.</p>
+    <div class="compare">
+      <div class="crow head"><div class="cell lab"></div><div class="cell">VM</div><div class="cell">Docker 컨테이너</div></div>
+      <div class="crow"><div class="cell lab">나누는 단위</div><div class="cell">컴퓨터 한 대를 통째로</div><div class="cell">앱 실행 환경만</div></div>
+      <div class="crow"><div class="cell lab">커널</div><div class="cell">VM마다 <b>따로</b> 가짐</div><div class="cell">호스트 커널 <b>하나를 같이</b> 씀</div></div>
+      <div class="crow"><div class="cell lab">무게와 시작</div><div class="cell">게스트 OS까지 떠서 무겁고 느림</div><div class="cell">앱만 떠서 가볍고 빠름</div></div>
+      <div class="crow"><div class="cell lab">경계</div><div class="cell">하이퍼바이저</div><div class="cell">커널의 격리(<code>namespace</code>·<code>cgroup</code>)</div></div>
+      <div class="crow"><div class="cell lab">하나가 뚫리면</div><div class="cell">그 VM 안에서 멈추는 게 기본</div><div class="cell">설정에 따라 <b>호스트까지</b> 갈 수 있음</div></div>
+    </div>
+  </section>
+
+  <section class="ref">
+    <h2>관제에서 내가 챙길 것</h2>
+    <p>컨테이너 자체보다, 격리를 얇게 만드는 설정이 켜져 있는지가 사고 범위를 정한다.</p>
+    <ul class="check">
+      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+        <span><b><code>--privileged</code>가 켜진 컨테이너가 없는지 본다.</b> 호스트 장치가 거의 다 열려서, 컨테이너를 뚫으면 호스트까지 바로 닿는다.</span></li>
+      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+        <span><b>컨테이너 안에 <code>docker.sock</code>을 넣지 않는다.</b> 엔진에 명령을 보낼 수 있으면 새 컨테이너를 마음대로 만들 수 있어 사실상 호스트 권한과 같다.</span></li>
+      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+        <span><b><code>docker</code> 그룹 계정은 최소로 둔다.</b> 호스트에서 Docker 명령을 쓸 수 있는 계정은 <code>root</code>와 다름없이 취급한다.</span></li>
+      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+        <span><b>CPU·메모리 제한을 건다.</b> 제한이 없으면 컨테이너 하나가 자원을 다 써서 옆 컨테이너까지 느려진다.</span></li>
+      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+        <span><b>호스트 커널도 같이 업데이트한다.</b> 컨테이너 이미지만 새로 올려도, 같이 쓰는 커널이 옛것이면 그 구멍은 그대로 남는다.</span></li>
+      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+        <span><b>로그는 앱·컨테이너·호스트 세 층을 같이 모은다.</b> 컨테이너가 지워지면 그 안의 로그도 같이 사라질 수 있어, 밖으로 보내 두는 쪽이 낫다.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    이름과 로그는 설명용 예시다. 실제 점검은 <code>docker inspect</code>로 각 컨테이너의
+    <code>Privileged</code> 값과 마운트 목록부터 확인하면 된다.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var stage=document.getElementById('stage'),
+      packetLayer=document.getElementById('packets'),
+      logEl=document.getElementById('log'),
+      tabsEl=document.getElementById('tabs'),
+      dotsEl=document.getElementById('dots');
+
+  /* bow: -1 왼쪽으로, 1 오른쪽으로 비켜 가는 곡선 (중간 층 글자를 가리지 않게) */
+  function mv(from,to,label,kind,delay,dur,bow){
+    return{from:from,to:to,label:label,kind:kind||'',delay:delay||0,dur:dur||1100,bow:bow||0};
+  }
+  function lg(at,html){return{at:at,html:html};}
+
+  var SCENARIOS=[
+  {
+    tab:'구조 차이', title:'VM은 OS를 통째로, 컨테이너는 앱만',
+    intro:'같은 서버 한 대를 나누는 방식이 다르다. 커널이 몇 개인지가 핵심이다.',
+    phases:[
+      {title:'VM은 게스트 OS를 통째로 올린다',
+       desc:'VM 안에는 앱만이 아니라 운영체제 전체가 들어간다. 앱 A와 앱 B는 각자 자기 게스트 OS의 커널에 일을 부탁하고, <b>하이퍼바이저</b>(하드웨어를 VM마다 나눠주는 층)가 그 아래에서 자원을 나눈다. 무거운 대신 경계가 두껍다.',
+       dur:3400, focus:'vm', hi:['vmAppA','vmAppB','vmOsA','vmOsB'],
+       moves:[mv('vmAppA','vmOsA','파일 읽기','',250,1100),mv('vmAppB','vmOsB','파일 읽기','',700,1100)],
+       logs:[lg(1500,'<span class="t">09:41:02</span> <span class="src">vm-a</span> 커널이 파일 읽기 처리'),
+             lg(2000,'<span class="t">09:41:02</span> <span class="src">vm-b</span> 커널이 파일 읽기 처리 <span class="dim">· 서로 다른 커널</span>')],
+       marks:{vmOsA:['커널 따로',''],vmOsB:['커널 따로','']}},
+      {title:'컨테이너에는 커널이 없다',
+       desc:'컨테이너 안에는 앱과 라이브러리만 들어간다. 커널이 없으니 파일 읽기 같은 부탁은 <b>호스트 커널 하나</b>로 모인다. 평소 이 부탁은 Docker 엔진을 거치지 않고 커널로 바로 간다. 엔진은 컨테이너를 만들고 멈출 때만 관여한다.',
+       dur:3800, focus:'docker', hi:['dkAppA','dkAppB','dkKernel'],
+       moves:[mv('dkAppA','dkKernel','파일 읽기','',250,1300,-1),mv('dkAppB','dkKernel','파일 읽기','',800,1300,1)],
+       logs:[lg(1700,'<span class="t">09:41:05</span> <span class="src">host</span> 커널이 두 컨테이너의 요청을 모두 처리')],
+       marks:{dkKernel:['하나를 같이 씀','warn']}},
+      {title:'그래서 경계의 두께가 다르다',
+       desc:'VM의 경계는 게스트 OS와 하이퍼바이저다. 컨테이너의 경계는 커널이 만들어 주는 격리다. <code>namespace</code>는 파일·프로세스 같은 것을 컨테이너마다 따로 보이게 나누고, <code>cgroup</code>은 CPU·메모리 사용량을 제한한다. 가볍고 빠른 대신, 이 격리가 얇아지는 설정이 있으면 영향 범위가 바로 넓어진다.',
+       dur:3800, focus:'both', hi:['vmHyp','dkKernel'],
+       moves:[],
+       logs:[lg(700,'<span class="t">09:41:08</span> <span class="src">vm</span>&nbsp;&nbsp; 경계 = 게스트 OS + 하이퍼바이저'),
+             lg(1400,'<span class="t">09:41:08</span> <span class="src">docker</span> 경계 = 커널의 격리 <span class="dim">namespace · cgroup</span>')],
+       marks:{vmHyp:['경계가 두꺼움','ok'],dkKernel:['격리는 커널이 담당','']}}
+    ]
+  },
+  {
+    tab:'커널을 같이 쓴다', title:'부탁이 한 커널로 모이면 생기는 일',
+    intro:'앱이 하드웨어 쪽 일을 부탁하는 통로를 시스템 콜이라고 한다. 그 통로가 어디로 모이는지 본다.',
+    phases:[
+      {title:'앱은 시스템 콜로 커널에 부탁한다',
+       desc:'앱이 파일을 읽거나 네트워크로 보내려면 커널에 부탁해야 한다. 이 부탁을 <b>시스템 콜</b>이라고 한다. 컨테이너 앱도 예외가 아니라서, 부탁은 호스트 커널로 간다.',
+       dur:3200, focus:'docker', hi:['dkAppB','dkKernel'],
+       moves:[mv('dkAppB','dkKernel','시스템 콜 · 파일 읽기','',250,1400,1)],
+       logs:[lg(1800,'<span class="t">09:42:01</span> <span class="src">host</span> 컨테이너 B의 시스템 콜 수신')],
+       marks:{dkAppB:['커널에 부탁 중','']}},
+      {title:'두 컨테이너의 부탁이 같은 커널로 모인다',
+       desc:'컨테이너가 몇 개든 커널은 하나다. 그래서 커널 자체에 구멍이 있으면 그 위의 컨테이너 전부가 같은 구멍을 공유한다. 이미지만 새로 올리고 호스트 커널을 옛것으로 두면 구멍이 남는 이유다.',
+       dur:3600, focus:'docker', hi:['dkAppA','dkAppB','dkKernel'],
+       moves:[mv('dkAppA','dkKernel','시스템 콜','',250,1300,-1),mv('dkAppB','dkKernel','시스템 콜','',700,1300,1)],
+       logs:[lg(1900,'<span class="t">09:42:04</span> <span class="src">host</span> 커널 버전 확인 <span class="warn">업데이트 밀림</span>')],
+       marks:{dkKernel:['구멍도 같이 공유','warn']}},
+      {title:'VM에서는 부탁이 각자 커널로 간다',
+       desc:'VM 쪽은 앱마다 게스트 OS가 따로라, 한쪽 커널의 문제가 다른 VM으로 바로 번지지 않는다. 물론 하이퍼바이저 자체의 구멍은 별개로 봐야 하지만, 기본 경계는 한 겹 더 있다.',
+       dur:3400, focus:'vm', hi:['vmAppA','vmAppB','vmOsA','vmOsB'],
+       moves:[mv('vmAppA','vmOsA','시스템 콜','',250,1100),mv('vmAppB','vmOsB','시스템 콜','',700,1100)],
+       logs:[lg(1700,'<span class="t">09:42:07</span> <span class="src">vm-a</span> 자기 커널에서 처리 <span class="dim">· vm-b와 무관</span>')],
+       marks:{vmOsA:['영향 분리','ok'],vmOsB:['영향 분리','ok']}},
+      {title:'자원 제한이 없으면 옆까지 느려진다',
+       desc:'<code>cgroup</code>으로 CPU·메모리 제한을 걸지 않으면, 컨테이너 하나가 자원을 다 써서 옆 컨테이너까지 느려질 수 있다. 뚫리지 않아도 같이 쓰는 구조라 생기는 영향이다.',
+       dur:3800, focus:'docker', hi:['dkAppB','dkKernel'], hiWarn:['dkAppA'],
+       moves:[mv('dkAppB','dkKernel','CPU 계속 사용','warn',200,1200,1),
+              mv('dkAppB','dkKernel','메모리 계속 사용','warn',900,1200,1),
+              mv('dkAppA','dkKernel','응답 대기','warn',1700,1300,-1)],
+       logs:[lg(1600,'<span class="t">09:42:11</span> <span class="src">host</span> 컨테이너 B CPU <span class="warn">제한 없음 · 사용량 급증</span>'),
+             lg(2600,'<span class="t">09:42:13</span> <span class="src">app-a</span> 응답 시간 <span class="warn">평소보다 느림</span>')],
+       marks:{dkAppB:['자원 제한 없음','warn'],dkAppA:['같이 느려짐','warn'],dkKernel:['자원이 쏠림','bad']}}
+    ]
+  },
+  {
+    tab:'격리가 얇아지는 설정', title:'편하려고 켠 설정이 경계를 지운다',
+    intro:'세 가지 설정은 각각 컨테이너와 호스트 사이의 벽에 문을 낸다.',
+    phases:[
+      {title:'privileged — 호스트 장치가 거의 다 열린다',
+       desc:'<code>--privileged</code>로 띄운 컨테이너는 호스트의 장치를 거의 다 쓸 수 있다. 격리를 사실상 끄는 옵션이라, 이 컨테이너를 뚫으면 호스트까지 바로 닿을 수 있다. 꼭 필요한 경우가 아니면 켜지 않는다.',
+       dur:3600, focus:'docker', hi:['dkHw'], hiBad:['dkAppB'],
+       moves:[mv('dkAppB','dkHw','호스트 장치 접근','bad',300,1500,1)],
+       logs:[lg(2000,'<span class="t">09:43:02</span> <span class="src">docker</span> inspect B → Privileged=<span class="bad">true</span>')],
+       marks:{dkAppB:['privileged 켜짐','bad'],dkHw:['장치가 열려 있음','bad']}},
+      {title:'docker.sock — 엔진에 명령을 보낼 수 있다',
+       desc:'컨테이너 안에 <code>docker.sock</code>(엔진과 대화하는 소켓 파일)을 넣어 주면, 그 컨테이너가 엔진에 명령을 보낼 수 있다. 새 컨테이너를 마음대로 만들 수 있으니 사실상 호스트 권한과 같다. 관리 편의를 위해 넣는 경우가 있어 더 자주 보인다.',
+       dur:4200, focus:'docker', hi:['dkEngine'], hiBad:['dkAppB'],
+       moves:[mv('dkAppB','dkEngine','docker.sock · 새 컨테이너 만들어줘','bad',250,1300),
+              mv('dkEngine','dkHw','privileged 컨테이너 생성','bad',1850,1300)],
+       logs:[lg(1700,'<span class="t">09:43:06</span> <span class="src">docker</span> 엔진 API 호출 <span class="dim">출발지 = 컨테이너 B</span>'),
+             lg(3300,'<span class="t">09:43:07</span> <span class="src">host</span> 새 컨테이너 생성 <span class="bad">호스트 파일 전체 연결됨</span>')],
+       marks:{dkAppB:['docker.sock 보유','bad'],dkEngine:['명령을 받음','warn']}},
+      {title:'docker 그룹 — 호스트 계정도 마찬가지다',
+       desc:'호스트에서 Docker 명령을 쓸 수 있는 <code>docker</code> 그룹 계정은, 호스트 파일을 연결한 컨테이너를 띄울 수 있어 <code>root</code>와 다름없다. 이 계정이 뚫리면 컨테이너를 거치지 않고 바로 호스트가 문제 된다.',
+       dur:3800, focus:'docker', hi:['dkEngine'], hiWarn:['dkHw'],
+       moves:[mv('dkHw','dkEngine','docker run · 호스트 파일 연결','warn',300,1400,-1)],
+       logs:[lg(1900,'<span class="t">09:43:11</span> <span class="src">host</span> docker 그룹 계정으로 컨테이너 실행 <span class="warn">점검 필요</span>')],
+       marks:{dkHw:['docker 그룹 계정','warn'],dkEngine:['호스트 명령 수신','warn']}},
+      {title:'점검은 설정 세 가지부터 본다',
+       desc:'<code>docker inspect</code>로 컨테이너마다 <code>Privileged</code> 값과 마운트 목록에 <code>docker.sock</code>이 있는지 보고, 호스트에서는 <code>docker</code> 그룹에 누가 들어 있는지 확인한다. 이 셋이 깨끗하면 기본 격리가 살아 있다.',
+       dur:3400, focus:'docker', hi:['dkAppA','dkAppB','dkEngine','dkHw'],
+       moves:[],
+       logs:[lg(700,'<span class="t">09:43:15</span> <span class="src">docker</span> inspect A·B → Privileged=<span class="ok">false</span>'),
+             lg(1500,'<span class="t">09:43:15</span> <span class="src">docker</span> 마운트에 docker.sock <span class="ok">없음</span>'),
+             lg(2300,'<span class="t">09:43:16</span> <span class="src">host</span> docker 그룹 계정 <span class="ok">관리자 1명만</span>')],
+       marks:{dkAppB:['설정 깨끗함','ok'],dkHw:['계정 최소로 유지','ok']}}
+    ]
+  },
+  {
+    tab:'하나가 뚫리면', title:'컨테이너 하나에서 어디까지 번지나',
+    intro:'같은 침투라도 설정에 따라 멈추는 지점이 달라진다.',
+    phases:[
+      {title:'웹 앱 구멍으로 컨테이너 B를 잡는다',
+       desc:'시작은 컨테이너 안 앱의 구멍이다. 공격자는 컨테이너 B 안에서 명령을 실행할 수 있게 된다. 아직은 컨테이너 안의 일이다.',
+       dur:3200, focus:'docker', hiBad:['dkAppB'],
+       moves:[],
+       logs:[lg(700,'<span class="t">09:44:01</span> <span class="src">app-b</span> 비정상 요청 뒤 명령 실행 흔적')],
+       marks:{dkAppB:['침투됨','bad']}},
+      {title:'기본 설정이면 컨테이너 안에 갇힌다',
+       desc:'격리가 살아 있으면 옆 컨테이너의 파일도, 호스트의 파일도 보이지 않는다. 커널이 <code>namespace</code>로 나눠 놓은 경계가 여기서 일한다. 피해는 컨테이너 B 안에서 멈춘다.',
+       dur:3600, focus:'docker', hi:['dkKernel','dkAppA'], hiBad:['dkAppB'],
+       moves:[mv('dkAppB','dkKernel','옆 컨테이너 파일 찾기','bad',300,1400,1)],
+       logs:[lg(1900,'<span class="t">09:44:05</span> <span class="src">host</span> 컨테이너 B에서 본 파일 목록 <span class="ok">자기 것만 보임</span>')],
+       marks:{dkAppB:['안에 갇힘','warn'],dkAppA:['닿지 않음','ok'],dkKernel:['격리로 막음','ok']}},
+      {title:'얇은 설정이면 호스트까지 간다',
+       desc:'<code>privileged</code>나 <code>docker.sock</code>이 있으면 이야기가 달라진다. 호스트를 잡으면 그 위의 다른 컨테이너도 전부 같은 손에 들어간다. “컨테이너 하나”가 “서버 전체”가 되는 지점이다.',
+       dur:4400, focus:'docker', hiBad:['dkAppB','dkHw','dkAppA'],
+       moves:[mv('dkAppB','dkHw','호스트 장악','bad',250,1400,1),
+              mv('dkHw','dkAppA','다른 컨테이너까지 접근','bad',1950,1400,-1)],
+       logs:[lg(1800,'<span class="t">09:44:09</span> <span class="src">host</span> 호스트 파일 변경 <span class="bad">컨테이너 B에서 시작</span>'),
+             lg(3500,'<span class="t">09:44:11</span> <span class="src">app-a</span> 설정 파일 읽힘 <span class="bad">옆 컨테이너까지 번짐</span>')],
+       marks:{dkAppB:['침투됨','bad'],dkHw:['호스트 장악','bad'],dkAppA:['같이 뚫림','bad']}},
+      {title:'VM이었다면 경계가 한 겹 더 남는다',
+       desc:'VM 안 앱이 뚫려 게스트 OS까지 잡혀도, 하이퍼바이저 경계가 남아 호스트와 다른 VM은 바로 닿지 않는다. 넘어가려면 하이퍼바이저 쪽 구멍이 따로 필요하다. 대신 VM은 그만큼 무겁다.',
+       dur:3800, focus:'vm', hi:['vmHyp','vmAppA'], hiBad:['vmAppB','vmOsB'],
+       moves:[mv('vmAppB','vmOsB','게스트 OS 장악','bad',300,1200)],
+       logs:[lg(1700,'<span class="t">09:44:15</span> <span class="src">vm-b</span> 게스트 OS 침투 <span class="warn">이 VM 안에서 멈춤</span>'),
+             lg(2600,'<span class="t">09:44:16</span> <span class="src">vm-a</span> <span class="ok">영향 없음</span>')],
+       marks:{vmOsB:['이 VM까지만','warn'],vmHyp:['경계가 남음','ok'],vmAppA:['영향 없음','ok']}}
+    ]
+  },
+  {
+    tab:'로그 세 층', title:'앱·컨테이너·호스트, 세 층을 이어 본다',
+    intro:'한 층 로그만 보면 시작점이나 번진 범위를 놓친다.',
+    phases:[
+      {title:'앱 로그 — 어느 컨테이너에서 시작됐나',
+       desc:'이상한 요청, 로그인 실패, 명령 실행 흔적은 앱 로그에 먼저 남는다. 어느 컨테이너의 앱인지부터 특정하는 층이다.',
+       dur:3200, focus:'docker', hi:['dkAppB'],
+       moves:[],
+       logs:[lg(700,'<span class="t">09:45:01</span> <span class="src">app-b</span> 비정상 요청 뒤 명령 실행 <span class="warn">의심</span>')],
+       marks:{dkAppB:['시작점 후보','warn']}},
+      {title:'컨테이너·엔진 로그 — 무슨 일이 있었나',
+       desc:'컨테이너에 접속한 기록(<code>exec</code>), 새 컨테이너 생성, 이미지 내려받기, 재시작은 엔진 쪽 기록에 남는다. <code>docker events</code> 같은 기록이 이 층이다. 앱 로그에는 안 보이는 움직임이 여기서 보인다.',
+       dur:3800, focus:'docker', hi:['dkEngine'], hiWarn:['dkAppB'],
+       moves:[mv('dkAppB','dkEngine','새 컨테이너 생성 요청','warn',300,1300)],
+       logs:[lg(1800,'<span class="t">09:45:04</span> <span class="src">docker</span> 컨테이너 생성 이벤트 <span class="warn">평소와 다름</span>'),
+             lg(2600,'<span class="t">09:45:05</span> <span class="src">docker</span> exec 접속 기록 <span class="dim">컨테이너 B</span>')],
+       marks:{dkEngine:['생성·접속 기록','warn']}},
+      {title:'호스트 로그 — 서버까지 번졌나',
+       desc:'계정 추가, <code>sudo</code> 사용, 호스트 파일 변경은 호스트 로그에 남는다. 컨테이너 안에서 본 시간과 호스트에서 본 시간을 맞춰 이어 보면, 침투가 어디까지 갔는지 그릴 수 있다.',
+       dur:3800, focus:'docker', hi:['dkHw','dkKernel'],
+       moves:[mv('dkEngine','dkHw','호스트 파일 변경','bad',300,1300)],
+       logs:[lg(1800,'<span class="t">09:45:08</span> <span class="src">host</span> 계정 추가 시도 <span class="bad">확인 필요</span>'),
+             lg(2600,'<span class="t">09:45:09</span> <span class="src">host</span> sudo 사용 기록 <span class="dim">09:45:04 이벤트와 연결</span>')],
+       marks:{dkHw:['번졌는지 확인','warn']}},
+      {title:'한 층만 보면 놓친다',
+       desc:'앱 로그만 보면 호스트까지 번진 것을 모르고, 호스트 로그만 보면 어느 컨테이너에서 시작됐는지 모른다. 세 층을 시간 순으로 이어 보는 게 컨테이너 환경 관제의 기본이다.',
+       dur:3600, focus:'docker', hi:['dkAppB','dkEngine','dkHw'],
+       moves:[mv('dkAppB','dkEngine','09:45:01 시작','',200,1100),
+              mv('dkEngine','dkHw','09:45:04 생성','warn',1500,1100)],
+       logs:[lg(2800,'<span class="t">09:45:12</span> <span class="src">timeline</span> 앱 → 엔진 → 호스트 <span class="ok">한 줄로 연결됨</span>')],
+       marks:{dkAppB:['앱 층',''],dkEngine:['컨테이너 층',''],dkHw:['호스트 층','']}}
+    ]
+  }
+  ];
+
+  var nodeEls={};
+  document.querySelectorAll('[data-node]').forEach(function(el){nodeEls[el.getAttribute('data-node')]=el;});
+  var hostVm=document.getElementById('hostVm'), hostDk=document.getElementById('hostDk');
+
+  function center(id){
+    var sr=stage.getBoundingClientRect(), r=nodeEls[id].getBoundingClientRect();
+    return {x:r.left-sr.left+r.width/2, y:r.top-sr.top+r.height/2,
+            top:r.top-sr.top, bottom:r.bottom-sr.top};
+  }
+  function cubic(p0,p1,p2,p3,t){
+    var u=1-t;
+    return {
+      x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,
+      y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y
+    };
+  }
+  /* 위아래 이동: 출발 상자 아래(또는 위) 모서리에서 도착 상자 모서리로 */
+  function curve(from,to,bow){
+    var f=center(from), t=center(to);
+    var down=t.y>f.y;
+    var p0={x:f.x,y:down?f.bottom:f.top};
+    var p3={x:t.x,y:down?t.top:t.bottom};
+    var dy=Math.max(30,Math.abs(p3.y-p0.y)*0.45)*(down?1:-1);
+    var dx=(bow||0)*64;
+    return {p0:p0,p1:{x:p0.x+dx,y:p0.y+dy},p2:{x:p3.x+dx,y:p3.y-dy},p3:p3};
+  }
+
+  /* state */
+  var scIdx=0, phIdx=0, playing=false, finished=false;
+  var speed=1, speeds=[1,1.5,0.7], speedIdx=0;
+  var elapsed=0, lastTs=null, raf=null, firedLogs={}, packetEls=[];
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var playBtn=document.getElementById('playBtn');
+  var ICON_PLAY='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  var ICON_PAUSE='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+  var ICON_REPLAY='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10a8 8 0 1 1-1 6"/><path d="M3.5 4.5V10H9"/></svg>';
+
+  function phase(){return SCENARIOS[scIdx].phases[phIdx];}
+
+  function renderTabs(){
+    tabsEl.innerHTML='';
+    SCENARIOS.forEach(function(sc,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='tab'; b.setAttribute('role','tab');
+      b.setAttribute('aria-selected', i===scIdx?'true':'false');
+      b.innerHTML='<span class="n">'+(i+1)+'</span>'+sc.tab;
+      b.addEventListener('click',function(){selectScenario(i,true);});
+      tabsEl.appendChild(b);
+    });
+  }
+  function renderDots(){
+    dotsEl.innerHTML='';
+    SCENARIOS[scIdx].phases.forEach(function(ph,i){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className=i<phIdx?'done':(i===phIdx?'now':'');
+      b.setAttribute('aria-label',(i+1)+'단계: '+ph.title);
+      b.innerHTML='<i></i>';
+      b.addEventListener('click',function(){goPhase(i,playing);});
+      dotsEl.appendChild(b);
+    });
+  }
+  function renderPlayBtn(){
+    if(finished){playBtn.innerHTML=ICON_REPLAY+'다시 재생';}
+    else if(playing){playBtn.innerHTML=ICON_PAUSE+'일시정지';}
+    else{playBtn.innerHTML=ICON_PLAY+'재생';}
+  }
+
+  function clearPackets(){packetLayer.innerHTML='';packetEls=[];}
+  function buildPackets(){
+    clearPackets();
+    phase().moves.forEach(function(m){
+      var el=document.createElement('div');
+      el.className='packet'+(m.kind?' '+m.kind:'');
+      el.textContent=m.label;
+      el.style.opacity='0';
+      packetLayer.appendChild(el);
+      packetEls.push({el:el,m:m,c:curve(m.from,m.to,m.bow)});
+    });
+  }
+  function drawPackets(t){
+    packetEls.forEach(function(p){
+      var local=(t-p.m.delay)/p.m.dur;
+      if(local<0||local>1){p.el.style.opacity='0';return;}
+      var e=local<.5?2*local*local:1-Math.pow(-2*local+2,2)/2;
+      var pos=cubic(p.c.p0,p.c.p1,p.c.p2,p.c.p3,e);
+      var fade=Math.min(1,local/0.16,(1-local)/0.16);
+      p.el.style.opacity=String(Math.max(0,Math.min(1,fade)));
+      p.el.style.transform='translate('+(pos.x)+'px,'+(pos.y)+'px) translate(-50%,-50%)';
+    });
+  }
+
+  function applyPhaseStatic(){
+    var ph=phase();
+    document.getElementById('phaseNo').textContent=(phIdx+1)+' / '+SCENARIOS[scIdx].phases.length+'단계';
+    document.getElementById('phaseTitle').textContent=ph.title;
+    document.getElementById('phaseDesc').innerHTML=ph.desc;
+    hostVm.classList.toggle('focus',ph.focus==='vm'||ph.focus==='both');
+    hostDk.classList.toggle('focus',ph.focus==='docker'||ph.focus==='both');
+    Object.keys(nodeEls).forEach(function(id){
+      var el=nodeEls[id];
+      el.classList.toggle('hi',(ph.hi||[]).indexOf(id)>=0);
+      el.classList.toggle('hi-warn',(ph.hiWarn||[]).indexOf(id)>=0);
+      el.classList.toggle('hi-bad',(ph.hiBad||[]).indexOf(id)>=0);
+      var mark=el.querySelector('[data-f="mark"]');
+      var m=ph.marks&&ph.marks[id];
+      if(m){mark.textContent=m[0];mark.className='mark '+(m[1]||'');}
+      else{mark.className='mark';mark.textContent='';}
+    });
+    renderDots(); renderPlayBtn();
+  }
+
+  function logsUpTo(idx){
+    logEl.innerHTML='';
+    var any=false;
+    for(var i=0;i<=idx;i++){
+      SCENARIOS[scIdx].phases[i].logs.forEach(function(l){
+        var d=document.createElement('div'); d.innerHTML=l.html; logEl.appendChild(d); any=true;
+      });
+    }
+    if(!any)logEl.innerHTML='<div class="empty">아직 기록된 로그가 없다.</div>';
+  }
+  function fireLogs(t){
+    phase().logs.forEach(function(l,i){
+      if(t>=l.at&&!firedLogs[i]){
+        firedLogs[i]=true;
+        var empty=logEl.querySelector('.empty'); if(empty)empty.remove();
+        var d=document.createElement('div'); d.innerHTML=l.html; logEl.appendChild(d);
+      }
+    });
+  }
+
+  function tick(ts){
+    if(!playing)return;
+    if(lastTs===null)lastTs=ts;
+    elapsed+=(ts-lastTs)*speed; lastTs=ts;
+    drawPackets(elapsed); fireLogs(elapsed);
+    if(elapsed>=phase().dur){
+      if(phIdx<SCENARIOS[scIdx].phases.length-1){goPhase(phIdx+1,true);}
+      else{playing=false;finished=true;clearPackets();logsUpTo(phIdx);renderPlayBtn();}
+      return;
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function startClock(){
+    cancelAnimationFrame(raf); lastTs=null;
+    if(playing)raf=requestAnimationFrame(tick);
+  }
+
+  function goPhase(i,autoplay){
+    phIdx=Math.max(0,Math.min(i,SCENARIOS[scIdx].phases.length-1));
+    finished=false; elapsed=0; firedLogs={};
+    logsUpTo(phIdx-1);
+    buildPackets(); applyPhaseStatic();
+    playing=!!autoplay;
+    if(!playing){logsUpTo(phIdx);clearPackets();}
+    renderPlayBtn(); startClock();
+  }
+
+  function selectScenario(i,autoplay){
+    scIdx=i;
+    var sc=SCENARIOS[i];
+    document.getElementById('scTitle').textContent=sc.title;
+    document.getElementById('scIntro').textContent=sc.intro;
+    renderTabs();
+    goPhase(0,autoplay&&!reduced);
+  }
+
+  playBtn.addEventListener('click',function(){
+    if(finished){goPhase(0,true);return;}
+    if(playing){playing=false;cancelAnimationFrame(raf);renderPlayBtn();return;}
+    if(elapsed>=phase().dur){goPhase(phIdx,true);return;}
+    playing=true;renderPlayBtn();startClock();
+  });
+  document.getElementById('prevBtn').addEventListener('click',function(){
+    if(phIdx>0)goPhase(phIdx-1,playing); else goPhase(0,playing);
+  });
+  document.getElementById('nextBtn').addEventListener('click',function(){
+    if(phIdx<SCENARIOS[scIdx].phases.length-1)goPhase(phIdx+1,playing);
+  });
+  document.getElementById('speedBtn').addEventListener('click',function(){
+    speedIdx=(speedIdx+1)%speeds.length; speed=speeds[speedIdx];
+    this.textContent=speed.toFixed(1)+'×';
+  });
+
+  var resizeTimer=null;
+  window.addEventListener('resize',function(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){
+      packetEls.forEach(function(p){p.c=curve(p.m.from,p.m.to,p.m.bow);});
+      drawPackets(elapsed);
+    },120);
+  });
+
+  selectScenario(0,true);
+})();
+</script>
+</body>
+</html>

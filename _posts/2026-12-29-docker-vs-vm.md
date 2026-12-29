@@ -24,6 +24,12 @@ AWS에 서버를 띄우면서 Docker로 앱을 실행했다. 그때는 컨테이
 - **컨테이너**: 앱과 실행에 필요한 파일을 묶어 격리해서 실행하는 단위다. 운영체제 전체는 들어가지 않는다.
 - **컨테이너 탈출**: 컨테이너 안에서 호스트 쪽으로 빠져나오는 것이다.
 
+## 애니메이션으로 먼저 보기
+
+VM과 Docker 구조를 나란히 놓고 구조 차이, 커널 공유, privileged·docker.sock·docker 그룹, 하나가 뚫렸을 때 번지는 범위, 앱·컨테이너·호스트 로그 세 층까지 5개 상황을 단계별로 본다.
+
+<iframe src="{{ '/assets/posts/docker-vs-vm-animation.html' | relative_url }}" title="Docker와 VM 차이 애니메이션" style="display:block;width:100%;height:900px;max-height:85dvh;min-height:640px;border:1px solid #2a303a;border-radius:6px;background:#0f1216;" loading="lazy"></iframe>
+
 ## 구조가 다르다
 
 VM은 하드웨어 위에 하이퍼바이저가 있고, 그 위에 운영체제가 각각 올라간다. 하이퍼바이저는 VM들을 나눠 관리하는 소프트웨어다.
