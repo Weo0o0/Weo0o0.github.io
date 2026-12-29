@@ -25,7 +25,7 @@
   }
   button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:40px}
   button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 56px}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 28px}
 
   header h1{font-size:clamp(1.45rem,4vw,2.1rem);line-height:1.3;margin:0 0 10px;font-weight:750;letter-spacing:-.01em}
   header p{margin:0;color:var(--muted);max-width:46rem}
@@ -128,34 +128,8 @@
   @keyframes login{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
   .log .empty{color:var(--faint);font-family:inherit}
 
-  /* bottom reference */
-  section.ref{margin-top:38px}
-  section.ref h2{font-size:1.15rem;margin:0 0 6px;font-weight:730}
-  section.ref>p{color:var(--muted);margin:0 0 14px;font-size:.95rem}
-
-  .compare{border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
-  .compare .crow{display:grid;grid-template-columns:118px 1fr 1fr}
-  .compare .crow+.crow{border-top:1px solid var(--line)}
-  .compare .cell{padding:12px 16px;font-size:.92rem;color:var(--muted)}
-  .compare .cell+.cell{border-left:1px solid var(--line)}
-  .compare .lab{color:var(--faint);font-weight:700;font-size:.85rem}
-  .compare .head .cell{color:var(--text);font-weight:730;background:var(--panel2)}
-  .compare .head .lab{background:var(--panel2)}
-  .compare b{color:var(--text);font-weight:650}
-  .compare code{font-family:var(--mono);font-size:.86em;color:var(--text)}
-
-  .check{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
-  .check li{display:flex;gap:12px;padding:13px 17px;font-size:.95rem;color:var(--muted)}
-  .check li+li{border-top:1px solid var(--line)}
-  .check li b{color:var(--text);font-weight:680}
-  .check .mark{flex:none;width:20px;height:20px;border:1px solid var(--line2);border-radius:6px;display:grid;place-items:center;color:var(--accent);margin-top:2px}
-  .check code{font-family:var(--mono);font-size:.86em;color:var(--text)}
-
-  footer{margin-top:36px;color:var(--faint);font-size:.85rem;border-top:1px solid var(--line);padding-top:16px}
-  footer code{font-family:var(--mono);font-size:.92em}
-
   @media (max-width:720px){
-    .wrap{padding:20px 14px 48px}
+    .wrap{padding:20px 14px 24px}
     .stage{padding:10px}
     .hosts{gap:10px}
     .host{padding:8px}
@@ -177,9 +151,6 @@
     .below{grid-template-columns:1fr}
     .dots{margin-left:0}
     .btn.primary{min-width:104px}
-    .compare .crow{grid-template-columns:66px 1fr 1fr}
-    .compare .cell{padding:10px 11px;font-size:.85rem}
-    .compare .lab{font-size:.8rem}
   }
   @media (prefers-reduced-motion:reduce){
     .log div{animation:none}
@@ -289,42 +260,8 @@
     </div>
   </div>
 
-  <section class="ref">
-    <h2>한눈에 비교하면</h2>
-    <p>어느 쪽이 무조건 낫다는 얘기가 아니다. 나누는 단위가 달라서, 경계의 두께와 봐야 할 로그가 달라진다.</p>
-    <div class="compare">
-      <div class="crow head"><div class="cell lab"></div><div class="cell">VM</div><div class="cell">Docker 컨테이너</div></div>
-      <div class="crow"><div class="cell lab">나누는 단위</div><div class="cell">컴퓨터 한 대를 통째로</div><div class="cell">앱 실행 환경만</div></div>
-      <div class="crow"><div class="cell lab">커널</div><div class="cell">VM마다 <b>따로</b> 가짐</div><div class="cell">호스트 커널 <b>하나를 같이</b> 씀</div></div>
-      <div class="crow"><div class="cell lab">무게와 시작</div><div class="cell">게스트 OS까지 떠서 무겁고 느림</div><div class="cell">앱만 떠서 가볍고 빠름</div></div>
-      <div class="crow"><div class="cell lab">경계</div><div class="cell">하이퍼바이저</div><div class="cell">커널의 격리(<code>namespace</code>·<code>cgroup</code>)</div></div>
-      <div class="crow"><div class="cell lab">하나가 뚫리면</div><div class="cell">그 VM 안에서 멈추는 게 기본</div><div class="cell">설정에 따라 <b>호스트까지</b> 갈 수 있음</div></div>
-    </div>
-  </section>
 
-  <section class="ref">
-    <h2>관제에서 내가 챙길 것</h2>
-    <p>컨테이너 자체보다, 격리를 얇게 만드는 설정이 켜져 있는지가 사고 범위를 정한다.</p>
-    <ul class="check">
-      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-        <span><b><code>--privileged</code>가 켜진 컨테이너가 없는지 본다.</b> 호스트 장치가 거의 다 열려서, 컨테이너를 뚫으면 호스트까지 바로 닿는다.</span></li>
-      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-        <span><b>컨테이너 안에 <code>docker.sock</code>을 넣지 않는다.</b> 엔진에 명령을 보낼 수 있으면 새 컨테이너를 마음대로 만들 수 있어 사실상 호스트 권한과 같다.</span></li>
-      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-        <span><b><code>docker</code> 그룹 계정은 최소로 둔다.</b> 호스트에서 Docker 명령을 쓸 수 있는 계정은 <code>root</code>와 다름없이 취급한다.</span></li>
-      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-        <span><b>CPU·메모리 제한을 건다.</b> 제한이 없으면 컨테이너 하나가 자원을 다 써서 옆 컨테이너까지 느려진다.</span></li>
-      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-        <span><b>호스트 커널도 같이 업데이트한다.</b> 컨테이너 이미지만 새로 올려도, 같이 쓰는 커널이 옛것이면 그 구멍은 그대로 남는다.</span></li>
-      <li><span class="mark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-        <span><b>로그는 앱·컨테이너·호스트 세 층을 같이 모은다.</b> 컨테이너가 지워지면 그 안의 로그도 같이 사라질 수 있어, 밖으로 보내 두는 쪽이 낫다.</span></li>
-    </ul>
-  </section>
 
-  <footer>
-    이름과 로그는 설명용 예시다. 실제 점검은 <code>docker inspect</code>로 각 컨테이너의
-    <code>Privileged</code> 값과 마운트 목록부터 확인하면 된다.
-  </footer>
 </div>
 
 <script>

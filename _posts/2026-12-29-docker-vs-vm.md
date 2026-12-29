@@ -28,7 +28,27 @@ AWS에 서버를 띄우면서 Docker로 앱을 실행했다. 그때는 컨테이
 
 VM과 Docker 구조를 나란히 놓고 구조 차이, 커널 공유, privileged·docker.sock·docker 그룹, 하나가 뚫렸을 때 번지는 범위, 앱·컨테이너·호스트 로그 세 층까지 5개 상황을 단계별로 본다.
 
-<iframe src="{{ '/assets/posts/docker-vs-vm-animation.html' | relative_url }}" title="Docker와 VM 차이 애니메이션" style="display:block;width:100%;height:900px;max-height:85dvh;min-height:640px;border:1px solid #2a303a;border-radius:6px;background:#0f1216;" loading="lazy"></iframe>
+<iframe id="docker-vm-animation" src="{{ '/assets/posts/docker-vs-vm-animation.html' | relative_url }}" title="Docker와 VM 차이 애니메이션" style="display:block;width:100%;height:980px;border:1px solid #2a303a;border-radius:6px;background:#0f1216;" loading="lazy"></iframe>
+<script>
+(function () {
+  var frame = document.getElementById('docker-vm-animation');
+  if (!frame) return;
+  function fit() {
+    try {
+      var doc = frame.contentDocument;
+      if (doc && doc.documentElement) frame.style.height = doc.documentElement.scrollHeight + 'px';
+    } catch (e) {}
+  }
+  frame.addEventListener('load', function () {
+    fit();
+    try {
+      var doc = frame.contentDocument;
+      if (doc && doc.body && window.ResizeObserver) new ResizeObserver(fit).observe(doc.body);
+    } catch (e) {}
+  });
+  window.addEventListener('resize', fit);
+})();
+</script>
 
 ## 구조가 다르다
 
@@ -53,6 +73,18 @@ flowchart TB
 ```
 
 그래서 컨테이너가 가볍고 빨리 뜬다. 운영체제를 매번 켜지 않기 때문이다. 대신 경계가 VM보다 얇다. 커널에 빈틈이 있으면 그 커널을 쓰는 컨테이너 전체가 같은 빈틈을 공유한다.
+
+### 한눈에 비교하면
+
+어느 쪽이 무조건 낫다는 얘기가 아니다. 나누는 단위가 달라서 경계의 두께와 봐야 할 로그가 달라진다.
+
+|  | VM | Docker 컨테이너 |
+| --- | --- | --- |
+| 나누는 단위 | 컴퓨터 한 대를 통째로 | 앱 실행 환경만 |
+| 커널 | VM마다 따로 가짐 | 호스트 커널 하나를 같이 씀 |
+| 무게와 시작 | 게스트 OS까지 떠서 무겁고 느림 | 앱만 떠서 가볍고 빠름 |
+| 경계 | 하이퍼바이저 | 커널의 격리(네임스페이스·cgroup) |
+| 하나가 뚫리면 | 그 VM 안에서 멈추는 게 기본 | 설정에 따라 호스트까지 갈 수 있음 |
 
 ## 뚫렸을 때 번지는 범위가 다르다
 
@@ -165,5 +197,7 @@ VM 안의 앱이 뚫리면 공격자는 그 VM 안에 들어온 것이다. 다�
 - 로그는 컨테이너 밖으로 내보낸다. 컨테이너가 사라져도 기록은 남아야 한다.
 - 이상 신호는 앱, 컨테이너, 호스트 세 층을 이어서 본다. 한 층만으로 판단하지 않는다.
 - 이미지가 어디서 왔고 바뀐 적이 있는지 확인한다.
+- CPU·메모리 제한을 건다. 제한이 없으면 컨테이너 하나가 자원을 다 써서 옆 컨테이너까지 느려진다.
+- 호스트 커널도 같이 업데이트한다. 이미지만 새로 올려도 같이 쓰는 커널이 옛것이면 그 구멍은 그대로 남는다.
 
 컨테이너가 나쁘다는 이야기가 아니다. 구조를 알면 어디가 얇은지 보이고, 얇은 곳을 설정으로 보완하고 기록으로 지켜보면 된다. AWS 글에서 Docker를 실행하면서 지나쳤던 부분을 이번에 따로 정리한 이유다.
