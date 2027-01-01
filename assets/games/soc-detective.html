@@ -335,32 +335,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .order-card.locked{border-color:var(--green);background:rgba(63,185,124,.1)}
 .order-card.locked .num{background:var(--green);border-color:var(--green);color:#fff;font-weight:900}
 
-/* password */
-.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:480px){.pw-grid{grid-template-columns:1fr}}
-.pw-chip{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);
-  border-radius:var(--radius);padding:14px 16px;font-size:14.5px;font-weight:700;line-height:1.45}
-.pw-chip small{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:3px}
-.pw-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft)}
-.meter{height:14px;background:#0b1018;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:16px}
-.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .4s,background .4s}
-.meter-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:7px}
-.endure{margin-top:18px;display:none}
-.endure.show{display:block}
-.endure .bar{height:16px;background:#0b1018;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.endure .bar i{display:block;height:100%;width:0;background:var(--green)}
-
-/* rule */
-.rule-chart{background:#0b1018;border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px}
-.rule-chart svg{width:100%;height:auto;display:block}
-.rule-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
-.rule-legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:6px 0 0}
-.rule-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.rule-stats div{background:var(--panel2);border:1px solid var(--line-soft);border-radius:var(--radius);padding:12px;text-align:center}
-.rule-stats b{display:block;font-size:22px;font-family:var(--mono)}
-.rule-stats span{font-size:12px;color:var(--muted)}
-
 /* triage */
 .triage-stage{position:relative;min-height:230px}
 .triage-card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
@@ -447,6 +422,77 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:6px 0 0
   max-width:560px;margin-left:auto;margin-right:auto}
 .result .btn-row .btn{width:100%}
 .hud .stat{justify-content:center;min-height:40px}
+/* combo (D2) */
+.combo-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.combo-num{font-family:var(--mono);font-weight:600;color:var(--blue);line-height:1;transition:font-size .18s,color .18s}
+.combo-num.lv2{color:var(--green)} .combo-num.lv3{color:var(--amber)} .combo-num.lv4{color:var(--amber)}
+.combo-track{flex:1;min-width:120px;height:8px;background:#0b1018;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.combo-track i{display:block;height:100%;background:var(--blue);width:0}
+.combo-label{color:var(--muted);font-size:13px}
+/* live defense (C1) */
+.defense-gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:520px){.defense-gauges{grid-template-columns:1fr}}
+.gauge-box{background:var(--panel2);border:1px solid var(--line-soft);border-radius:var(--radius);padding:12px 14px}
+.gauge-box .g-head{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.gauge-box .g-head b{color:var(--text);font-family:var(--mono)}
+.gauge-track{height:16px;background:#0b1018;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.gauge-track i{display:block;height:100%;width:0;transition:width .18s}
+.gauge-track i.fatigue{background:var(--amber)} .gauge-track i.health{background:var(--green)}
+.defense-time{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.defense-time .t-num{font-family:var(--mono);font-size:20px;font-weight:600}
+.defense-time .t-track{flex:1;min-width:120px;height:8px;background:#0b1018;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.defense-time .t-track i{display:block;height:100%;background:var(--blue);width:100%}
+.defense-feed{display:flex;flex-direction:column;gap:7px;margin-top:14px;min-height:44px}
+.feed-item{font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:8px 11px;border-radius:var(--radius);
+  border:1px solid var(--line-soft);background:#0b1018;color:#c9d6ea;word-break:keep-all}
+.feed-item.good{border-color:rgba(63,185,124,.5)} .feed-item.bad{border-color:rgba(229,83,75,.55)}
+.feed-item.shift{border-color:rgba(224,166,60,.6);color:#f0d9a8;font-family:var(--sans);font-weight:700}
+.threshold-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.threshold-val{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--amber);min-width:86px;text-align:right}
+.threshold-row input[type=range]{flex:1;min-width:160px;width:auto}
+.threshold-labels{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;margin-top:2px}
+/* attack/defense cards (C2) */
+.attack-row{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+.attack-row.pair{grid-template-columns:1fr 1fr}
+@media(max-width:480px){.attack-row.pair{grid-template-columns:1fr 1fr;gap:8px}}
+.attack-card{text-align:left;background:#241a1e;border:1px solid rgba(229,83,75,.5);color:var(--text);
+  border-radius:var(--radius);padding:16px;font-size:15px;line-height:1.55;width:100%}
+.attack-card b{display:block;font-size:17px;margin-bottom:5px}
+.attack-card span{color:var(--muted);font-size:13.5px}
+.attack-card.selected{outline:2px solid var(--amber);outline-offset:1px}
+.attack-card.blocked{opacity:.45;border-color:rgba(63,185,124,.6);background:rgba(63,185,124,.08)}
+.shape-badge{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--panel);vertical-align:middle;margin-left:8px}
+.shape-badge svg{width:18px;height:18px}
+.defense-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:620px){.defense-grid{grid-template-columns:1fr}}
+.defense-card{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:var(--radius);padding:16px;font-size:15px;font-weight:800;line-height:1.5;min-height:76px}
+.defense-card small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:4px}
+.defense-card:hover{border-color:var(--blue)}
+/* consequence response (C3) */
+.response-log{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.response-log div{border:1px solid var(--line-soft);border-radius:var(--radius);padding:11px 14px;
+  background:#0b1018;color:var(--muted);font-size:14px;line-height:1.6}
+.response-log b{color:var(--text)}
+.response-log div.warn{border-color:rgba(224,166,60,.55)}
+/* so close (D1) */
+.so-close{max-width:560px;margin:22px auto 0;text-align:left;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.so-close h3{margin:0 0 6px;font-family:var(--serif);font-size:18px}
+.so-close p{color:var(--muted);line-height:1.65;font-size:14px;margin:0 0 16px}
+.so-track{position:relative;height:12px;background:#0b1018;border:1px solid var(--line);border-radius:999px;margin:26px 4px 30px}
+.so-fill{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:999px}
+.so-marker{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);
+  background:var(--panel);border:3px solid var(--blue)}
+.so-marker.best{border-color:var(--amber);width:14px;height:14px}
+.so-marker.goal{border-color:var(--green)}
+.so-marker span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;color:var(--muted)}
+.so-marker .above{bottom:16px}.so-marker .below{top:16px}
+.so-close .btn{width:100%}
+.slot-wrap{white-space:nowrap}
+.clue-assistant{color:#554c3c;font-size:14px;line-height:1.65;margin:0 0 16px}
+.clue-assistant b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -480,7 +526,33 @@ var store={
   clear:function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf("soc-detective:")===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
 };
 var settings=Object.assign({sound:true,bgm:true,bgmVolume:50,vibration:true},store.get("settings",{}));
-var records=store.get("records",{cleared:{},best:{},badges:{},totalScore:0,plays:0,clues:0});
+var records=store.get("records",{cleared:{},best:{},badges:{},bestProgress:{},totalScore:0,plays:0,clues:0});
+/* 기존 저장 진행을 깨지 않게 새 필드만 채운다 */
+records.cleared=records.cleared||{};records.best=records.best||{};records.badges=records.badges||{};
+records.bestProgress=records.bestProgress||{};
+records.totalScore=records.totalScore||0;records.plays=records.plays||0;records.clues=records.clues||0;
+
+/* ================= 튜닝 숫자 (한곳에서 조정) =================
+   인수인계 파일의 시작값이다. 플레이테스트 뒤 이 값만 바꾸면 된다. */
+var TUNING={
+  /* C1 실시간 기준 조절 방어전: 40초, 약 20초에 패턴 변화, 시작 기준선은 틀린 위치 */
+  defense:{durationSec:40,shiftAtSec:20,startThreshold:22,shiftPauseMs:1200,
+    phase1:{normal:[10,50],attack:[62,95]},   /* 맞는 기준선 틈: 51~62 */
+    phase2:{normal:[5,24],attack:[34,62]},    /* 맞는 기준선 틈: 25~34 (낮춰야 한다) */
+    perDiff:{easy:{spawnMs:950,fatiguePerFp:18,healthPerPass:17,fatigueDecayPerSec:0.5},
+             normal:{spawnMs:850,fatiguePerFp:17,healthPerPass:15,fatigueDecayPerSec:0.4},
+             hard:{spawnMs:700,fatiguePerFp:16,healthPerPass:14,fatigueDecayPerSec:0.3}}},
+  /* C2 공격·방어 카드 맞대기 */
+  cards:{rounds:{easy:4,normal:6,hard:6},pointsPerBlock:15,solvePoints:60},
+  /* C3 결과가 남는 대응 */
+  response:{basePoints:70,preserveBonus:25,notifyBonus:25,
+    extraAlertScorePenalty:30,extraAlertTimePenaltySec:{easy:15,normal:20,hard:25}},
+  /* D2 경보 분류 콤보 */
+  combo:{timerSec:6,maxMult:4,pointsPerCorrect:6,solveBasePoints:80},
+  /* D3 긴장과 쉼: 차분 → 바쁨 교차, 마지막 단서가 가장 급박한 방어전 */
+  puzzleOrder:["logs","triage","order","timing","password","rule"],
+  intenseTypes:["triage","timing","rule"]
+};
 
 /* ================= sound, BGM & vibration ================= */
 var audioCtx=null;
@@ -808,16 +880,16 @@ function sceneSVG(kind,h){
    보통과 어려움에 다시 나오지 않고, 보통에서 본 것도 어려움에 나오지 않는다. */
 var DIFF={
   easy:{label:"쉬움",time:480,mult:1,wrong:15,hint:10,logs:6,triage:5,zone:26,speed:55,distract:2,desc:"시간 8분 · 기초 단서로 풀어요. 차단 구간이 넓고 경보가 또렷해요. 처음이라면 여기서 시작해요."},
-  normal:{label:"보통",time:360,mult:1.3,wrong:25,hint:25,logs:7,triage:6,zone:18,speed:78,distract:3,desc:"시간 6분 · 쉬움과 다른 단서와 대응 순서로 풀어요. 맥락을 같이 봐야 하는 경보가 나와요."},
+  normal:{label:"보통",time:360,mult:1.3,wrong:25,hint:25,logs:7,triage:6,zone:18,speed:78,distract:3,desc:"시간 6분 · 쉬움과 다른 단서와 대응 선택으로 풀어요. 맥락을 같이 봐야 하는 경보가 나와요."},
   hard:{label:"어려움",time:270,mult:1.7,wrong:40,hint:50,logs:8,triage:8,zone:12,speed:88,distract:4,desc:"시간 4분 30초 · 앞 난이도와 겹치지 않는 심화 단서예요. 함정이 많고 차단 속도가 빨라지는 대신 점수가 1.7배예요."}
 };
 var PUZZLE_META={
   logs:{name:"로그 속 침입자 찾기",clueIcon:"eye"},
   triage:{name:"SOC 야간 근무",clueIcon:"bell"},
   timing:{name:"패킷 차단 타이밍",clueIcon:"shield"},
-  order:{name:"인시던트 대응 순서",clueIcon:"doc"},
-  rule:{name:"탐지 룰 깨기",clueIcon:"eye"},
-  password:{name:"비밀번호 버티기",clueIcon:"lock"}
+  order:{name:"결과가 남는 대응",clueIcon:"doc"},
+  rule:{name:"실시간 탐지 방어전",clueIcon:"eye"},
+  password:{name:"공격·방어 카드 맞대기",clueIcon:"lock"}
 };
 var SCENARIOS=[
 {
@@ -825,12 +897,12 @@ var SCENARIOS=[
  sub:"비 오는 밤, 아무도 없는 사무실에서 관리자 계정이 움직였다. 문은 잠겨 있었는데, 누가 들어온 걸까?",
  place:"야간 사무실 · 관제실",timeLabel:"새벽 2시 13분",
  badge:"비 오는 밤의 열쇠",badgeIcon:"key",
- brief:"출입 기록은 깨끗한데 관리자 세션만 새벽에 살아 움직였다. 세션은 로그인한 상태를 이어 주는 출입증 같은 것이다.",
+ brief:"출입 기록은 깨끗한데 관리자 계정만 새벽에 살아 움직였다. 어떻게 들어왔는지는 단서가 말해 줄 것이다.",
  intro:[
   {who:"narrator",text:"비 오는 새벽 2시. 사무실 문은 잠겨 있고, 출입 기록에도 아무도 없다."},
   {who:"assistant",text:"탐정님, 그런데 관리자 계정이 지금도 일하고 있어요. 사람은 없는데 말이에요."},
-  {who:"detective",text:"문으로 들어온 게 아니야. 로그인한 상태를 이어 주는 출입증, 세션을 훔쳐 쓴 거지."},
-  {who:"assistant",text:"세션을 훔치면 비밀번호를 몰라도 본인인 척할 수 있겠네요. 단서를 모아 보고서까지 완성해요!"}
+  {who:"detective",text:"문으로 들어온 흔적은 없어. 그런데 계정은 움직였지. 어떻게 들어왔는지 단서로 밝혀야 해."},
+  {who:"assistant",text:"비밀번호를 몰라도 본인인 척할 방법이 있는 걸까요? 단서를 모아 보고서까지 완성해요!"}
  ],
  logPrompt:"새벽 로그 중에서 <b>평소와 다른 한 줄</b>을 눌러요. 시간, 장소, 계정을 같이 봐요.",
  logBad:"admin 세션이 평소와 다른 해외 IP에서 재사용됨 · 기기 정보 없음",
@@ -847,9 +919,9 @@ var SCENARIOS=[
  clueNames:{logs:["해외에서 온 출입증","새벽에 재사용된 관리자 세션. 비밀번호가 아니라 세션이 도둑맞았다."],
   triage:["야간 경보 분류표","정상 경보와 진짜 이상 신호를 가려낸 기록."],
   timing:["차단막의 흔적","훔친 세션 패킷을 막아 세운 차단 지점."],
-  order:["대응 순서 메모","확인, 잠금, 종료, 변경, 보관. 순서가 피해를 줄인다."],
-  rule:["새벽 접속 기준선","평소와 다른 접속을 잡아내는 탐지 기준."],
-  password:["새 자물쇠","길고 다르게 만든 새 비밀번호."]},
+  order:["대응 선택 메모","고른 순서가 증거와 추가 경보에 남긴 결과 기록."],
+  rule:["새벽 접속 방어 기록","기준선을 실시간으로 조절해 오탐과 공격 통과를 함께 막은 기록."],
+  password:["방어 카드 기록","공격마다 맞는 방어가 따로 있다는 기록."]},
  outro:[
   {who:"assistant",text:"문이 잠겨 있어도 세션이 열려 있으면 들어올 수 있네요."},
   {who:"detective",text:"그래서 이상하면 비밀번호만 바꾸지 말고, 살아 있는 세션부터 끊어야 해."},
@@ -884,9 +956,9 @@ var SCENARIOS=[
  clueNames:{logs:["링크 뒤의 설치 기록","문자 링크 직후 출처 모를 앱이 설치됐다."],
   triage:["아침 경보 분류표","정상 알림 속 진짜 위험 신호를 골라낸 기록."],
   timing:["끊어 낸 전송선","정보가 빠져나가기 전에 막은 지점."],
-  order:["스미싱 대응 메모","캡처, 차단, 삭제, 변경, 확인의 순서."],
-  rule:["전송량 기준선","평소보다 많은 외부 전송을 잡는 기준."],
-  password:["새 자물쇠","은행 앱에 새로 건 길고 다른 비밀번호."]},
+  order:["스미싱 대응 메모","고른 순서가 증거와 추가 경보에 남긴 결과 기록."],
+  rule:["전송량 방어 기록","기준선을 실시간으로 조절해 오탐과 공격 통과를 함께 막은 기록."],
+  password:["방어 카드 기록","은행 앱 계정을 노린 공격을 각각 맞는 방어로 막은 기록."]},
  outro:[
   {who:"assistant",text:"택배 문자는 공식 앱에서 직접 확인하는 게 안전하겠네요."},
   {who:"detective",text:"맞아. 급하게 만들수록 일단 멈추는 게 첫 번째 대응이야."},
@@ -921,9 +993,9 @@ var SCENARIOS=[
  clueNames:{logs:["퇴사자의 발자국","석 달 전 떠난 계정이 새벽에 고객 DB를 조회했다."],
   triage:["서버 경보 분류표","정상 점검과 이상 조회를 가려낸 기록."],
   timing:["막아 낸 조회 결과","밖으로 나가기 전에 차단한 전송 지점."],
-  order:["권한 정리 메모","비활성화, 확인, 회수, 보고, 절차 개선."],
-  rule:["조회 건수 기준선","새벽 대량 조회를 잡아내는 기준."],
-  password:["새 자물쇠","DB 계정에 새로 건 길고 다른 비밀번호."]},
+  order:["권한 정리 메모","고른 순서가 증거와 추가 경보에 남긴 결과 기록."],
+  rule:["조회 건수 방어 기록","기준선을 실시간으로 조절해 오탐과 공격 통과를 함께 막은 기록."],
+  password:["방어 카드 기록","DB 계정을 노린 공격을 각각 맞는 방어로 막은 기록."]},
  outro:[
   {who:"assistant",text:"계정을 지우는 것도 보안의 일부네요."},
   {who:"detective",text:"입사할 때 주는 것만큼, 떠날 때 거두는 것도 중요해."},
@@ -958,9 +1030,9 @@ var SCENARIOS=[
  clueNames:{logs:["두 개의 이름","같은 이름의 가짜 AP와 무시된 인증서 경고."],
   triage:["카페 경보 분류표","정상 접속과 가로채기 신호를 가려낸 기록."],
   timing:["가로채기 차단 지점","로그인 정보가 넘어가기 전에 막은 곳."],
-  order:["와이파이 대응 메모","끊기, 바꾸기, 변경, 확인, 알리기."],
-  rule:["신호 변화 기준선","갑자기 세진 가짜 신호를 잡는 기준."],
-  password:["새 자물쇠","메일 계정에 새로 건 길고 다른 비밀번호."]},
+  order:["와이파이 대응 메모","고른 순서가 증거와 추가 경보에 남긴 결과 기록."],
+  rule:["신호 변화 방어 기록","기준선을 실시간으로 조절해 오탐과 공격 통과를 함께 막은 기록."],
+  password:["방어 카드 기록","메일 계정을 노린 공격을 각각 맞는 방어로 막은 기록."]},
  outro:[
   {who:"assistant",text:"신호가 세다고 진짜는 아니네요. 경고는 꼭 읽을게요."},
   {who:"detective",text:"중요한 일은 데이터나 VPN으로. 그게 카페에서의 규칙이야."},
@@ -995,9 +1067,9 @@ var SCENARIOS=[
  clueNames:{logs:["폭풍 속의 한 줄","수많은 오탐 사이에서 찾은 진짜 공격 기록."],
   triage:["경보 분류표","오탐과 진짜를 가려낸 야간 근무 기록."],
   timing:["정확한 차단 지점","오탐 사이 진짜 패킷만 막아 낸 곳."],
-  order:["폭풍 대응 메모","묶기, 분리, 조정, 테스트, 배포."],
-  rule:["새 탐지 기준선","오탐은 줄이고 진짜는 잡는 기준."],
-  password:["새 자물쇠","관제 계정에 새로 건 길고 다른 비밀번호."]},
+  order:["폭풍 대응 메모","고른 순서가 증거와 추가 경보에 남긴 결과 기록."],
+  rule:["탐지 방어 기록","기준선을 실시간으로 조절해 오탐과 공격 통과를 함께 막은 기록."],
+  password:["방어 카드 기록","관제 계정을 노린 공격을 각각 맞는 방어로 막은 기록."]},
  outro:[
   {who:"assistant",text:"경보가 많다고 다 위험한 건 아니고, 적다고 안전한 것도 아니네요."},
   {who:"detective",text:"룰은 만들고 끝이 아니야. 계속 다듬어야 진짜를 놓치지 않아."},
@@ -1297,13 +1369,13 @@ function effectiveScenario(idx,diff){
       ?"맥락을 같이 봐서 정상 경보와 진짜 이상 신호를 가려낸 기록."
       :"승인 기록과 만료일 같은 결정 단서로 가려낸 심화 분류 기록."],
     timing:[v.theme+" 차단 지점",v.timingLabel],
-    order:[v.theme+" 대응 메모",v.orderHint],
-    rule:[v.ruleLabel+" 기준선",diff==="normal"
-      ?"공격은 모두 잡고 오탐은 줄인 탐지 기준."
-      :"좁은 간격에서도 공격만 골라 잡은 심화 탐지 기준."],
-    password:[v.account+"의 새 자물쇠",diff==="normal"
-      ?"길고 다르게 만들고 2단계 인증까지 켠 새 비밀번호."
-      :"패스키와 복구 코드까지 챙긴 심화 잠금 장치."]
+    order:[v.theme+" 대응 메모","선택한 순서가 증거와 추가 경보에 남긴 결과 기록."],
+    rule:[v.ruleLabel+" 방어 기록",diff==="normal"
+      ?"기준선을 실시간으로 조절해 오탐과 공격 통과를 함께 막은 기록."
+      :"패턴이 바뀐 뒤에도 기준선을 다시 맞춰 버틴 심화 방어 기록."],
+    password:[v.account+" 방어 카드 기록",diff==="normal"
+      ?"공격마다 맞는 방어를 골라 막은 기록."
+      :"동시에 온 공격 두 개를 나눠 막은 심화 기록."]
   };
   return sc;
 }
@@ -1327,7 +1399,7 @@ var TRIAGE_POOL=[
  {tier:"normal",src:"웹 경보",title:"같은 IP가 로그인 페이지를 초당 수십 번 호출",desc:"서로 다른 아이디로 계속 시도하고 있다.",bad:true,why:"계정을 바꿔 가며 시도하는 공격 패턴이에요."},
  {tier:"normal",src:"기기 경보",title:"직원이 새 노트북을 등록하고 로그인",desc:"기기 교체 신청이 승인된 상태다.",bad:false,why:"승인된 교체라 정상이에요."},
  {tier:"normal",src:"파일 경보",title:"퇴사 예정 직원이 새벽에 파일 대량 다운로드",desc:"평소 보지 않던 고객 자료까지 포함됐다.",bad:true,why:"떠나기 전 대량 반출은 내부 유출 신호예요. 차단하고 확인해요."},
- {tier:"normal",src:"클라우드 경보",title:"공유 링크가 외부 공개로 바뀜",desc:"내부 문서 링크를 링크만 있으면 누구나 볼 수 있게 됐다.",bad:true,why:"권한이 갑자기 넓어졌어요. 되돌리고 경위를 확인해요."},
+ {tier:"normal",src:"클라우드 경보",title:"공유 링크가 외부 공개로 바뀜",desc:"내부 문서가 '링크가 있으면 누구나 보기'로 공유됐다.",bad:true,why:"권한이 갑자기 넓어졌어요. 되돌리고 경위를 확인해요."},
  /* 어려움 전용 */
  {tier:"hard",src:"로그인 경보",title:"관리자 계정이 새벽에 로그인",desc:"승인된 점검표의 시간·작업자와 정확히 일치한다.",bad:false,why:"새벽이어도 승인 기록과 일치하면 정상 점검이에요."},
  {tier:"hard",src:"네트워크 경보",title:"백업 전송량이 평소의 3배",desc:"전송 대상이 사내 백업 서버에서 외부 저장소로 바뀌었다.",bad:true,why:"양보다 대상 변경이 결정 단서예요. 반출을 의심해야 해요."},
@@ -1338,37 +1410,6 @@ var TRIAGE_POOL=[
  {tier:"hard",src:"메일 경보",title:"전 직원에게 대량 메일 발송",desc:"공지 메일 승인 기록이 있고 발신 주소가 공식 도메인이다.",bad:false,why:"승인 기록과 공식 발신이면 정상 공지예요."},
  {tier:"hard",src:"접근 경보",title:"권한 상승 직후 로그 삭제 시도",desc:"관리자 권한을 얻은 계정이 자기 기록을 지우려 했다.",bad:true,why:"권한 상승과 기록 삭제가 겹치면 침입 은폐 신호예요."}
 ];
-/* 비밀번호 재료도 난이도 전용 풀에서만 뽑는다. 풀끼리 겹치지 않는다. */
-var PW_POOL=[
- /* 쉬움 전용: 또렷하게 좋은 재료와 또렷하게 나쁜 재료 */
- {tier:"easy",label:"긴 문장으로 만들기",sub:"예: 비오는밤의커피한잔",pts:34},
- {tier:"easy",label:"사이트마다 다르게",sub:"한 곳이 뚫려도 다른 곳은 안전",pts:30},
- {tier:"easy",label:"무작위 단어 4개 조합",sub:"외우기 쉽고 길게 만들 수 있어요",pts:32},
- {tier:"easy",label:"대문자·숫자·기호 섞기",sub:"종류를 섞으면 추측이 어려워져요",pts:22},
- {tier:"easy",label:"비밀번호 관리자에 보관",sub:"길게 만들어도 외울 필요가 없어요",pts:26},
- {tier:"easy",label:"생일 넣기",sub:"알기 쉬운 정보예요",pts:-26,fatal:true},
- {tier:"easy",label:"1234 붙이기",sub:"가장 먼저 시도되는 패턴이에요",pts:-30,fatal:true},
- {tier:"easy",label:"이름과 회사명 넣기",sub:"검색하면 알 수 있는 정보예요",pts:-20,fatal:true},
- /* 보통 전용: 맥락을 봐야 하는 재료 */
- {tier:"normal",label:"문장 첫 글자만 모아 길게",sub:"외우기 쉬운 문장을 줄여 길게 만들어요",pts:26},
- {tier:"normal",label:"숫자를 중간에 끼워 넣기",sub:"끝에만 붙이지 않아요",pts:20},
- {tier:"normal",label:"자주 바꾸기보다 길게 유지",sub:"억지 변경은 패턴을 만들어요",pts:22},
- {tier:"normal",label:"복구 이메일도 강하게",sub:"복구 경로가 약하면 같이 뚫려요",pts:24},
- {tier:"normal",label:"2단계 인증 함께 켜기",sub:"비밀번호가 새어도 한 번 더 막아요",pts:30},
- {tier:"normal",label:"계절과 연도 넣기",sub:"예: 봄2026 — 추측하기 쉬워요",pts:-22,fatal:true},
- {tier:"normal",label:"키보드 순서 쓰기",sub:"qwerty 같은 순서는 먼저 시도돼요",pts:-28,fatal:true},
- {tier:"normal",label:"반려동물 이름 넣기",sub:"SNS에서 알 수 있는 정보예요",pts:-20,fatal:true},
- /* 어려움 전용: 심화 재료와 은근히 나쁜 재료 */
- {tier:"hard",label:"패스키 등록하기",sub:"비밀번호 대신 기기 인증으로 로그인해요",pts:34},
- {tier:"hard",label:"하드웨어 보안 키 쓰기",sub:"물리 키가 있어야 로그인돼요",pts:32},
- {tier:"hard",label:"복구 코드를 오프라인 보관",sub:"종이에 적어 안전한 곳에 둬요",pts:26},
- {tier:"hard",label:"관리자 계정 분리하기",sub:"일상 계정과 권한 계정을 나눠요",pts:24},
- {tier:"hard",label:"로그인 알림 켜기",sub:"낯선 로그인을 바로 알아채요",pts:20},
- {tier:"hard",label:"다른 사이트와 한 글자만 다르게",sub:"하나가 새면 나머지도 추측돼요",pts:-26,fatal:true},
- {tier:"hard",label:"예전 비밀번호 뒤 숫자만 올리기",sub:"바꾼 척하는 패턴이에요",pts:-24,fatal:true},
- {tier:"hard",label:"공용 PC에 저장하기",sub:"다음 사용자가 그대로 쓸 수 있어요",pts:-22,fatal:true}
-];
-
 /* ================= state ================= */
 var G=null;
 var titleTab="cases", titleDiff="normal";
@@ -1386,7 +1427,7 @@ function transitionTo(fn){
 
 /* ================= title screen ================= */
 function renderTitle(){
-  stopTimer();G=null;
+  runCleanups();stopTimer();G=null;
   $("#hud").className="hud";$("#progressTrack").style.display="none";
   document.body.classList.remove("urgent");
   setBgmMood("title");
@@ -1437,8 +1478,8 @@ function renderTitleBody(){
   html+='<button class="case-card random" data-case="random" aria-label="랜덤 사건 시작">'
    +'<span class="scene">'+sceneSVG("random")+'</span><span class="body">'
    +'<span class="no">랜덤 사건 · 매번 다른 문제</span><h3>봉인된 사건 봉투</h3>'
-   +'<span class="sub">다섯 사건 중 하나가 무작위로 열리고, 로그·순서·수치가 매번 달라져요. 익숙해졌다면 이쪽으로요.</span>'
-   +'<span class="meta"><span>문제 순서도 무작위</span><span class="start">봉투 열기 →</span></span></span></button>';
+   +'<span class="sub">다섯 사건 중 하나가 무작위로 열리고, 로그·IP·수치가 매번 달라져요. 익숙해졌다면 이쪽으로요.</span>'
+   +'<span class="meta"><span>사건은 무작위</span><span class="start">봉투 열기 →</span></span></span></button>';
   html+='</div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-diff]").forEach(function(b){
@@ -1490,7 +1531,7 @@ function bindSettings(root){
   });
   var r=root.querySelector("#resetRecords");
   if(r)r.addEventListener("click",function(){
-    records={cleared:{},best:{},badges:{},totalScore:0,plays:0,clues:0};
+    records={cleared:{},best:{},badges:{},bestProgress:{},totalScore:0,plays:0,clues:0};
     store.set("records",records);sfx.bad();toast("기록을 지웠어요");
     if($("#overlay").classList.contains("on"))closeOverlay();
     renderTitle();
@@ -1511,11 +1552,13 @@ function bindCollection(){}
 function howtoHTML(){
   return '<div class="howto fade-up"><h3>게임 방법</h3><ul>'
    +'<li><b>사건 파일</b>을 고르고 난이도(쉬움·보통·어려움)를 정해요.</li>'
-   +'<li>난이도를 바꾸면 <b>단서 내용도 바뀌어요</b>. 쉬움에서 본 로그·경보·대응 순서·보고서는 보통과 어려움에 다시 나오지 않고, 보통에서 본 것도 어려움에 나오지 않아요.</li>'
-   +'<li>탐정과 조수의 대화를 읽고, <b>단서 퍼즐 6개</b>를 풀어요. 로그 찾기, 경보 분류(스와이프), 패킷 차단(길게 눌렀다 놓기), 대응 순서, 탐지 룰 조정(슬라이더), 비밀번호 만들기가 한 사건에 섞여 나와요.</li>'
+   +'<li>난이도를 바꾸면 <b>단서 내용도 바뀌어요</b>. 쉬움에서 본 로그·경보·보고서는 보통과 어려움에 다시 나오지 않고, 보통에서 본 것도 어려움에 나오지 않아요.</li>'
+   +'<li>탐정과 조수의 대화를 읽고, <b>단서 1/6부터 6/6까지</b> 풀어요. 차분한 퍼즐과 손이 바쁜 퍼즐이 번갈아 나와요: 로그 찾기, 경보 분류(스와이프, 연속 정답 콤보), 결과가 남는 대응 선택, 패킷 차단(길게 눌렀다 놓기), 공격·방어 카드 맞대기, 마지막은 40초 실시간 탐지 방어전이에요.</li>'
+   +'<li>대응 선택은 순서에 따라 결과가 달라져요. 기록을 보존하기 전에 격리하면 보고서 증거가 줄고, 팀에 알리기 전에 계정을 초기화하면 추가 경보가 생겨요. 맞는 순서는 하나가 아니에요.</li>'
+   +'<li>실시간 방어전에서는 기준선(임계값, 경보로 잡을지 정하는 선)을 계속 조절해요. 너무 낮으면 오탐(정상인데 경보가 울리는 것)이 쌓여 피로도가 차고, 너무 높으면 공격이 통과해 서버 체력이 줄어요. 중간에 공격 패턴이 바뀌니 다시 조절해야 해요.</li>'
    +'<li>단서마다 <b>재시도 5번</b>이 있고, 다 쓰면 <b>목숨 1개</b>를 잃어요. 목숨은 3개예요.</li>'
    +'<li>막히면 조수 미루의 <b>힌트</b>를 쓸 수 있어요. 대신 추리 점수가 조금 줄어요.</li>'
-   +'<li>단서를 다 모으면 <b>단어 블록</b>을 배치해 보고서를 완성하고 점수를 받아요.</li>'
+   +'<li>단서 6개를 다 모으면 마지막 단계인 <b>보고서</b>에서 단어 블록을 배치해 완성하고 점수를 받아요.</li>'
    +'<li>오른쪽 위 <b>수첩</b>을 열면 모은 단서를 볼 수 있고, 보는 동안 타이머는 멈춰요.</li>'
    +'<li>배경음악은 사건 분위기마다 바뀌고, 시간이 1분 아래로 줄면 긴박해져요. <b>설정</b>에서 효과음·배경음악·진동을 따로 켜고 끌 수 있어요.</li>'
    +'<li>결과는 텍스트로 복사하거나 공유할 수 있어요. 기록은 이 브라우저에만 남아요.</li>'
@@ -1523,15 +1566,29 @@ function howtoHTML(){
 }
 
 /* ================= game flow ================= */
+/* 퍼즐별 타이머·인터벌 정리 (방어전·콤보 등) */
+function registerCleanup(fn){if(G){G._cleanups=G._cleanups||[];G._cleanups.push(fn)}}
+function runCleanups(){
+  if(G&&G._cleanups){var list=G._cleanups;G._cleanups=[];list.forEach(function(fn){try{fn()}catch(e){}})}
+  if(G&&G.raf){cancelAnimationFrame(G.raf);G.raf=null}
+}
+/* D1: 사건별 최고 진행(단서 단계 0~6, 6=보고서)만 실제 값으로 저장한다 */
+function recordBestProgress(){
+  if(!G)return;
+  var prev=records.bestProgress[G.sc.id]||0;
+  if(G.step>prev){records.bestProgress[G.sc.id]=G.step;store.set("records",records)}
+}
 function startCase(idx,isRandom){
+  runCleanups();
   var sc=effectiveScenario(idx,titleDiff),d=DIFF[titleDiff];
-  var types=["logs","triage","timing","order","rule","password"];
-  if(isRandom)types=shuffle(types);
-  else types=types.slice(idx%types.length).concat(types.slice(0,idx%types.length));
+  /* D3 긴장과 쉼: 차분(logs) → 바쁨(triage) → 차분(order) → 바쁨(timing)
+     → 차분(password 카드) → 가장 급박한 마지막 단서(rule 방어전) → 보고서 */
+  var types=TUNING.puzzleOrder.slice();
   G={sc:sc,idx:idx,isRandom:isRandom,seed:isRandom?rnd(1000,9999):null,
      diff:titleDiff,d:d,types:types,step:0,lives:3,retries:5,score:0,
      clues:[],timeLeft:d.time,paused:false,playing:false,lastTick:0,
-     wrongCount:0,hintCount:0,solvedCount:0,reportCorrect:0,dialogue:null,raf:null};
+     wrongCount:0,hintCount:0,solvedCount:0,reportCorrect:0,dialogue:null,raf:null,
+     evidenceLost:false,extraAlerts:false,responseLog:[],responsePoints:0,_cleanups:[]};
   records.plays++;store.set("records",records);
   setBgmMood(sc.scene);
   transitionTo(function(){renderIntro()});
@@ -1697,7 +1754,7 @@ function openSettings(){
 
 /* ================= puzzle engine ================= */
 function puzzleShell(type,title,prompt,inner){
-  return '<div class="fade-up"><div class="puzzle-head"><span class="kicker">단서 '+(G.step+1)+' / '+(G.types.length+1)
+  return '<div class="fade-up"><div class="puzzle-head"><span class="kicker">단서 '+(G.step+1)+' / '+G.types.length
    +' · '+PUZZLE_META[type].name+' · '+G.d.label+' 전용</span><h2>'+title+'</h2></div>'
    +'<p class="puzzle-prompt">'+prompt+'</p><div id="assistantLine"></div>'
    +'<div class="panel" id="puzzlePanel">'+inner+'</div>'
@@ -1739,7 +1796,7 @@ function failAttempt(msg){
     feedback(false,"아직 아니에요",msg+" 재시도가 "+G.retries+"번 남았어요.");
     renderRetry();return false;
   }
-  G.lives--;renderHUD();
+  G.lives--;renderHUD();renderRetry();
   if(G.lives<=0){
     feedback(false,"목숨을 모두 잃었어요",msg);
     setTimeout(function(){gameOver("목숨 3개를 모두 잃었어요. 단서를 다시 읽고 천천히 도전해 봐요.")},1100);
@@ -1751,7 +1808,7 @@ function failAttempt(msg){
 }
 function solvePuzzle(explain,points){
   if(G._solved)return;G._solved=true;
-  if(G.raf)cancelAnimationFrame(G.raf);
+  runCleanups();
   addScore(points==null?120:points);
   G.solvedCount++;
   sfx.good();vibrate([25,40,25]);
@@ -1762,7 +1819,7 @@ function solvePuzzle(explain,points){
 }
 function forceFinish(explain){
   if(G._solved)return;G._solved=true;
-  if(G.raf)cancelAnimationFrame(G.raf);
+  runCleanups();
   var type=G.types[G.step];
   G.clues[G.step]=true;
   setTimeout(function(){showCluePop(type,explain)},1300);
@@ -1771,20 +1828,29 @@ function showCluePop(type,note){
   if(!G||G.lives<=0)return;
   var meta=G.sc.clueNames[type];
   var pop=$("#cluePop");
-  pop.innerHTML='<div class="clue-card"><div class="tag">CLUE '+(G.step+1)+' · 단서 수집</div>'
+  var intense=TUNING.intenseTypes.indexOf(type)>=0;
+  var restLine=intense
+    ?'<div class="clue-assistant"><b>미루</b> · 잠깐 숨 돌려요. 단서를 수첩에 적어 둘게요. 준비되면 다음으로 가요.</div>'
+    :"";
+  pop.innerHTML='<div class="clue-card"><div class="tag">CLUE '+(G.step+1)+' / '+G.types.length+' · 단서 수집</div>'
    +'<div style="color:#b07d2b">'+iconSVG(PUZZLE_META[type].clueIcon)+'</div>'
-   +'<h3>'+esc(meta[0])+'</h3><p>'+esc(note||meta[1])+'</p>'
+   +'<h3>'+esc(meta[0])+'</h3><p>'+esc(note||meta[1])+'</p>'+restLine
    +'<button class="btn" id="clueNext">'+(G.step>=G.types.length-1?"보고서 작성하러 가기":"다음 단서로")+' →</button></div>';
   pop.classList.add("on");sfx.clue();vibrate(30);
+  /* 단서 카드를 보는 동안은 쉼: 타이머 정지, 배경음악은 잔잔하게 */
+  G.paused=true;duckBgm(true);
   $("#clueNext").addEventListener("click",function(){
     pop.classList.remove("on");pop.innerHTML="";sfx.click();
+    duckBgm(false);G.paused=false;G.lastTick=Date.now();
     G.step++;G.retries=5;G._solved=false;
+    recordBestProgress();
     renderHUD();
     if(G.step>=G.types.length)renderReport();else renderPuzzle();
     window.scrollTo(0,0);
   });
 }
 function renderPuzzle(){
+  runCleanups();
   G._solved=false;G.retries=5;
   renderHUD();
   var type=G.types[G.step];
@@ -1793,7 +1859,13 @@ function renderPuzzle(){
   renderRetry();
 }
 function fillTemplate(t){
-  return t.replace("{n}",rnd(3,940)).replace("{user}",pick(["minji","junho","sora","taewoo","hana"]));
+  var n;
+  if(t.indexOf("임계치 근접")>=0)n=rnd(82,96);
+  else if(t.indexOf("사용률")>=0)n=rnd(12,88);
+  else if(t.indexOf("온도")>=0)n=rnd(18,27);
+  else if(t.indexOf("만료 시간")>=0)n=rnd(15,60);
+  else n=rnd(3,940);
+  return t.replace("{n}",n).replace("{user}",pick(["minji","junho","sora","taewoo","hana"]));
 }
 function randomTime(){
   return String(rnd(0,5)).padStart(2,"0")+":"+String(rnd(0,59)).padStart(2,"0")+":"+String(rnd(0,59)).padStart(2,"0");
@@ -1828,19 +1900,30 @@ function renderLogs(){
   });
 }
 
-/* ---- 2. triage (swipe) ---- */
+/* ---- 2. triage (swipe) + D2 combo ---- */
 function renderTriage(){
-  /* 이 난이도 전용 경보 풀에서만 뽑는다 */
+  /* 이 난이도 전용 경보 풀에서만 뽑되, 정상과 차단을 반드시 섞는다 */
   var tierPool=TRIAGE_POOL.filter(function(a){return a.tier===G.diff});
-  var queue=shuffle(tierPool).slice(0,G.d.triage);
-  var idx=0,correct=0;
+  function buildQueue(){
+    var bad=shuffle(tierPool.filter(function(a){return a.bad}));
+    var good=shuffle(tierPool.filter(function(a){return !a.bad}));
+    var needBad=Math.max(2,Math.floor(G.d.triage/2));
+    var q=bad.slice(0,needBad).concat(good.slice(0,G.d.triage-needBad));
+    return shuffle(q);
+  }
+  var queue=buildQueue();
+  var idx=0,correct=0,locked=false;
+  var streak=0,comboLeft=0,comboTimer=null,lastComboTick=0;
   var prompt=G.diff==="easy"
-    ?"야간 근무 중 경보가 하나씩 와요. <b>정상</b>이면 왼쪽, <b>차단</b>이면 오른쪽으로 밀거나 버튼을 눌러요."
+    ?"야간 근무 중 경보가 하나씩 와요. <b>정상</b>이면 왼쪽, <b>차단</b>이면 오른쪽으로 밀거나 버튼을 눌러요. 연속으로 맞히면 콤보 배수가 올라가요."
     :G.diff==="normal"
-    ?"맥락을 같이 봐야 하는 경보예요. 승인 기록과 평소 패턴을 보고 <b>정상</b>은 왼쪽, <b>차단</b>은 오른쪽으로 밀어요."
-    :"결정 단서가 숨어 있는 경보예요. 승인 기록·만료일·대상 변경을 확인하고 <b>정상</b>은 왼쪽, <b>차단</b>은 오른쪽으로 밀어요.";
+    ?"맥락을 같이 봐야 하는 경보예요. 승인 기록과 평소 패턴을 보고 <b>정상</b>은 왼쪽, <b>차단</b>은 오른쪽으로 밀어요. 연속 정답이면 콤보 배수가 올라가요."
+    :"결정 단서가 숨어 있는 경보예요. 승인 기록·만료일·대상 변경을 확인하고 <b>정상</b>은 왼쪽, <b>차단</b>은 오른쪽으로 밀어요. 연속 정답이면 콤보 배수가 올라가요.";
   $("#view").innerHTML=puzzleShell("triage","경보를 분류해요",prompt,
-    '<div class="triage-stage" id="triageStage"></div>'
+    '<div class="combo-row"><span class="combo-num" id="comboNum" style="font-size:20px">×1</span>'
+    +'<span class="combo-track"><i id="comboBar"></i></span>'
+    +'<span class="combo-label" id="comboLabel">연속 정답 콤보</span></div>'
+    +'<div class="triage-stage" id="triageStage"></div>'
     +'<div class="triage-btns"><button class="ok" id="triOk">← 정상</button>'
     +'<button class="block" id="triBlock">차단 →</button></div>'
     +'<div class="triage-count" id="triCount"></div>');
@@ -1849,13 +1932,39 @@ function renderTriage(){
     :G.diff==="normal"
     ?"승인 기록이 있고 평소 패턴과 같으면 정상이에요. 권한이 갑자기 넓어지거나 대량으로 나가면 차단이에요."
     :"겉모습이 아니라 결정 단서를 봐요. 승인·신고·만료일이 맞으면 정상, 대상이 바뀌거나 기록을 지우려 하면 차단이에요.");
+  function comboMult(){return Math.min(TUNING.combo.maxMult,Math.max(1,streak))}
+  function renderCombo(){
+    var num=$("#comboNum"),bar=$("#comboBar"),label=$("#comboLabel");
+    if(!num)return;
+    var mult=comboMult();
+    num.textContent="×"+mult;
+    num.className="combo-num"+(mult>1?" lv"+mult:"");
+    num.style.fontSize=(20+(mult-1)*7)+"px";
+    if(bar)bar.style.width=Math.max(0,Math.min(100,comboLeft/TUNING.combo.timerSec*100))+"%";
+    if(label)label.textContent=streak>0?"연속 "+streak+"개 정답":"연속 정답 콤보";
+  }
+  function resetCombo(){
+    streak=0;comboLeft=0;renderCombo();
+  }
+  comboTimer=setInterval(function(){
+    var now=Date.now(),dt=(now-lastComboTick)/1000;lastComboTick=now;
+    if(!G||G._solved||G.paused||comboLeft<=0)return;
+    comboLeft-=dt;
+    if(comboLeft<=0){comboLeft=0;if(streak>0){streak=0;toast("콤보가 끊겼어요")}}
+    renderCombo();
+  },100);
+  lastComboTick=Date.now();
+  registerCleanup(function(){if(comboTimer)clearInterval(comboTimer);comboTimer=null});
   function showCard(){
+    locked=false;
+    /* B3: 다음 경보로 넘어갈 때 이전 경보의 피드백을 지운다 */
+    var f=$("#feedback");if(f){f.className="feedback";f.innerHTML=""}
     var stage=$("#triageStage");if(!stage)return;
     if(idx>=queue.length){
-      var pts=Math.round(120*correct/queue.length);
+      var pts=Math.round(TUNING.combo.solveBasePoints*correct/queue.length);
       if(correct>=Math.ceil(queue.length/2))solvePuzzle(queue.length+"개 중 "+correct+"개를 맞혔어요. 야간 근무, 통과예요.",pts);
       else if(failAttempt("분류가 많이 어긋났어요."))forceFinish("미루가 경보를 대신 분류했어요. 반복과 평소와 다른 장소를 같이 보는 게 핵심이에요.");
-      else{idx=0;correct=0;queue=shuffle(tierPool).slice(0,G.d.triage);showCard()}
+      else{idx=0;correct=0;resetCombo();queue=buildQueue();showCard()}
       return;
     }
     var a=queue[idx];
@@ -1878,16 +1987,26 @@ function renderTriage(){
     card.addEventListener("pointercancel",function(){startX=null;card.style.transform=""});
   }
   function judge(block){
-    if(G._solved||idx>=queue.length)return;
+    if(G._solved||locked||idx>=queue.length)return;
+    locked=true;
     var a=queue[idx];sfx.swipe();vibrate(18);
-    if(block===a.bad){correct++;addScore(12);feedback(true,"맞게 분류했어요",a.why)}
-    else{
+    if(block===a.bad){
+      correct++;streak++;comboLeft=TUNING.combo.timerSec;
+      var mult=comboMult();
+      addScore(TUNING.combo.pointsPerCorrect*mult);
+      /* 콤보 단계마다 정답 소리 음높이가 올라간다 */
+      tone(520+mult*130,.14,0,"triangle",.1);
+      renderCombo();
+      feedback(true,"맞게 분류했어요"+(mult>1?" · 콤보 ×"+mult:""),a.why);
+    }else{
+      resetCombo();
       if(failAttempt(a.why)){idx=queue.length;forceFinish("미루가 남은 경보를 대신 분류했어요.");return}
     }
     idx++;setTimeout(showCard,block===a.bad?650:1050);
   }
   $("#triOk").addEventListener("click",function(){judge(false)});
   $("#triBlock").addEventListener("click",function(){judge(true)});
+  renderCombo();
   showCard();
 }
 
@@ -1950,221 +2069,403 @@ function renderTiming(){
   btn.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter")release(false)});
 }
 
-/* ---- 4. order ---- */
+/* ---- 4. order → C3 결과가 남는 대응 선택 ----
+   정해진 한 가지 순서만 정답이 아니다. 네 가지 조치를 어떤 순서로 해도
+   단서는 얻을 수 있지만, 순서가 증거와 추가 경보와 보고서 등급에 남는다. */
+var RESPONSE_ACTIONS={
+  "open-door":[
+    {id:"isolate",label:"서버 격리하기",desc:"이상한 접속이 닿는 길을 먼저 끊어요."},
+    {id:"preserve",label:"로그 보존하기",desc:"접속 기록을 지워지기 전에 따로 보관해요."},
+    {id:"reset",label:"계정 초기화하기",desc:"비밀번호와 로그인 상태를 새로 만들어요."},
+    {id:"notify",label:"팀에 알리기",desc:"같이 대응할 사람들에게 상황을 전해요."}],
+  "parcel":[
+    {id:"isolate",label:"휴대폰 통신 끊기",desc:"악성 앱이 밖과 주고받는 길을 끊어요."},
+    {id:"preserve",label:"문자와 화면 보존하기",desc:"문자와 화면을 캡처해 증거로 남겨요."},
+    {id:"reset",label:"계정 초기화하기",desc:"주요 계정 비밀번호를 새로 만들어요."},
+    {id:"notify",label:"은행·통신사에 알리기",desc:"피해가 번지지 않게 먼저 전해요."}],
+  "server-room":[
+    {id:"isolate",label:"서버 격리하기",desc:"의심 계정이 닿는 길을 먼저 끊어요."},
+    {id:"preserve",label:"조회 로그 보존하기",desc:"언제 무엇을 봤는지 기록을 보관해요."},
+    {id:"reset",label:"계정 초기화하기",desc:"남은 계정과 권한을 새로 정리해요."},
+    {id:"notify",label:"팀에 알리기",desc:"영향 범위를 같이 확인할 사람들에게 전해요."}],
+  "cafe-wifi":[
+    {id:"isolate",label:"연결 격리하기",desc:"의심스러운 와이파이 길에서 벗어나요."},
+    {id:"preserve",label:"접속 기록 보존하기",desc:"어떤 망에 붙었는지 기록을 남겨요."},
+    {id:"reset",label:"계정 초기화하기",desc:"중요 계정 비밀번호를 새로 만들어요."},
+    {id:"notify",label:"카페와 팀에 알리기",desc:"다른 손님도 같은 길을 쓰지 않게 전해요."}],
+  "alert-storm":[
+    {id:"isolate",label:"의심 출처 격리하기",desc:"진짜 공격으로 보이는 출처를 먼저 끊어요."},
+    {id:"preserve",label:"경보 로그 보존하기",desc:"폭풍 속 기록을 지워지기 전에 보관해요."},
+    {id:"reset",label:"계정 초기화하기",desc:"노려진 계정의 비밀번호를 새로 만들어요."},
+    {id:"notify",label:"팀에 알리기",desc:"야간 근무자 전원이 같은 그림을 보게 전해요."}]
+};
 function renderOrder(){
-  var steps=G.sc.orderSteps,display=shuffle(steps.map(function(s,i){return{text:s,idx:i}}));
-  var next=0;
-  $("#view").innerHTML=puzzleShell("order","대응 순서를 맞춰요",
-    esc(G.sc.orderTitle)+" <b>먼저 할 일부터</b> 차례로 눌러요.",
-    '<div class="order-grid">'+display.map(function(s){
-      return '<button class="order-card" data-idx="'+s.idx+'"><span class="num">?</span><span>'+esc(s.text)+'</span></button>'}).join("")+'</div>');
-  bindHint(G.sc.orderHint);
+  var actions=(RESPONSE_ACTIONS[G.sc.id]||RESPONSE_ACTIONS["open-door"]).slice();
+  var display=shuffle(actions);
+  var chosen=[]; /* action id 순서 */
+  G.evidenceLost=false;G.extraAlerts=false;G.responseLog=[];
+  $("#view").innerHTML=puzzleShell("order","대응을 고르면 결과가 남아요",
+    esc(G.sc.orderTitle)+" 네 가지 조치를 <b>어떤 순서로 할지</b> 직접 골라요. "
+    +"순서는 하나만 맞는 게 아니에요. 다만 고른 순서가 <b>증거와 추가 경보, 보고서 등급</b>에 그대로 남아요.",
+    '<div class="order-grid">'+display.map(function(a){
+      return '<button class="order-card" data-action="'+a.id+'"><span class="num">?</span>'
+       +'<span>'+esc(a.label)+'<small style="display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:3px">'
+       +esc(a.desc)+'</small></span></button>'}).join("")+'</div>'
+    +'<div class="response-log" id="responseLog" aria-live="polite"></div>');
+  bindHint("증거가 사라지기 전에 남기는 일과, 사람들이 놀라지 않게 먼저 알리는 일을 생각해 봐요. 격리와 초기화는 그다음에 해도 늦지 않을 때가 많아요.");
+  function logLine(warn,title,text){
+    G.responseLog.push(text);
+    var box=$("#responseLog");
+    if(box)box.innerHTML+='<div'+(warn?' class="warn"':'')+'><b>'+esc(title)+'</b> · '+esc(text)+'</div>';
+  }
   document.querySelectorAll(".order-card").forEach(function(btn){
     btn.addEventListener("click",function(){
       if(G._solved||btn.disabled)return;
-      var idx=parseInt(btn.dataset.idx,10);
-      if(idx===next){
-        btn.disabled=true;btn.classList.add("locked");
-        btn.querySelector(".num").textContent=next+1;
-        next++;sfx.click();vibrate(15);addScore(10);
-        if(next>=steps.length)solvePuzzle("순서가 맞아요. "+G.sc.orderHint,90);
-        else feedback(true,"좋아요","다음 순서를 골라 봐요. ("+next+" / "+steps.length+")");
+      var id=btn.dataset.action;
+      var action=actions.filter(function(a){return a.id===id})[0];
+      btn.disabled=true;btn.classList.add("locked");
+      btn.querySelector(".num").textContent=chosen.length+1;
+      chosen.push(id);
+      sfx.click();vibrate(15);
+      var has=function(x){return chosen.indexOf(x)>=0};
+      if(id==="isolate"&&!has("preserve")){
+        G.evidenceLost=true;
+        logLine(true,action.label,"기록을 보존하기 전에 격리해서 증거 일부가 사라졌어요. 마지막 보고서에서 증거 한 칸이 비게 돼요.");
+        feedback(false,"증거가 일부 사라졌어요","격리가 빨랐지만, 보존 전이라 기록 일부를 잃었어요. 그래도 대응은 계속할 수 있어요.");
+      }else if(id==="reset"&&!has("notify")){
+        G.extraAlerts=true;
+        var penalty=TUNING.response.extraAlertTimePenaltySec[G.diff];
+        G.timeLeft=Math.max(5,G.timeLeft-penalty);
+        addScore(-TUNING.response.extraAlertScorePenalty);
+        renderHUD();
+        logLine(true,action.label,"팀에 알리기 전에 초기화해서 놀란 사람들이 추가 경보를 만들었어요. 시간 "+penalty+"초와 점수가 줄었어요.");
+        feedback(false,"추가 경보가 생겼어요","알리기 전에 바꿔서 문의와 경보가 몰렸어요. 그래도 대응은 계속할 수 있어요.");
+      }else if(id==="preserve"&&!has("isolate")){
+        logLine(false,action.label,"격리 전에 기록을 남겼어요. 보고서 증거가 온전히 남아요.");
+        feedback(true,"증거를 지켰어요","기록이 남아 있어 보고서에서 그대로 쓸 수 있어요.");
+      }else if(id==="notify"&&!has("reset")){
+        logLine(false,action.label,"초기화 전에 알렸어요. 사람들이 놀라지 않고 같이 대응해요.");
+        feedback(true,"팀이 준비됐어요","먼저 알려서 추가 경보 없이 바꿀 수 있어요.");
       }else{
-        if(failAttempt("그 일은 아직 순서가 아니에요. 피해를 먼저 멈추는 쪽을 생각해 봐요."))
-          forceFinish("미루가 순서를 정리했어요: "+steps.join(" → "));
+        logLine(false,action.label,"조치를 마쳤어요. 남은 조치를 골라 봐요.");
+        feedback(true,"좋아요","다음 조치를 골라 봐요. ("+chosen.length+" / "+actions.length+")");
+      }
+      if(chosen.length>=actions.length){
+        var pts=TUNING.response.basePoints
+          +(G.evidenceLost?0:TUNING.response.preserveBonus)
+          +(G.extraAlerts?0:TUNING.response.notifyBonus);
+        G.responsePoints=pts;
+        var summary=(G.evidenceLost?"증거 일부를 잃었지만":"증거를 지키고")
+          +" "+(G.extraAlerts?"추가 경보까지 정리했어요.":"추가 경보 없이 정리했어요.");
+        solvePuzzle("대응을 마쳤어요. "+summary+" 고른 순서의 결과는 보고서와 등급에 남아요.",pts);
       }
     });
   });
 }
 
-/* ---- 5. rule threshold ---- */
+/* ---- 5. rule → C1 실시간 기준 조절 방어전 ----
+   경보가 계속 흘러오고 기준선(임계값)을 실시간으로 조절한다.
+   낮으면 오탐이 쌓여 관제사 피로도가 차고, 높으면 공격이 통과해 서버 체력이 준다.
+   시작 기준선은 틀린 위치이고, 약 20초에 공격 패턴이 바뀌어 다시 조절해야 한다. */
 function renderRule(){
-  /* 난이도마다 막대 수와 정상·공격 간격이 다르다.
-     쉬움은 간격이 넓고, 어려움은 간격이 좁아 오탐 0개가 목표다.
-     어느 난이도든 정답 기준선이 존재하도록 간격을 보장한다. */
-  var cfg=G.diff==="easy"?{n:7,a:3,nMax:35,aMin:70,fp:1}
-    :G.diff==="normal"?{n:9,a:4,nMax:48,aMin:56,fp:1}
-    :{n:11,a:5,nMax:rnd(46,54),fp:0};
-  if(G.diff==="hard")cfg.aMin=cfg.nMax+4;
-  var normals=[],attacks=[],i;
-  for(i=0;i<cfg.n;i++)normals.push(rnd(6,cfg.nMax));
-  for(i=0;i<cfg.a;i++)attacks.push(rnd(cfg.aMin,96));
-  normals[0]=cfg.nMax;attacks[0]=cfg.aMin;
-  var all=shuffle(normals.map(function(v){return{v:v,bad:false}}).concat(attacks.map(function(v){return{v:v,bad:true}})));
-  var maxV=100,threshold=50;
-  function stats(t){
-    var caught=attacks.filter(function(v){return v>=t}).length;
-    var fp=normals.filter(function(v){return v>=t}).length;
-    return{caught:caught,fp:fp};
+  var cfg=TUNING.defense,per=cfg.perDiff[G.diff];
+  var threshold=cfg.startThreshold;
+  var elapsed=0,spawnAcc=0,shifted=false,running=false,finished=false;
+  var fatigue=0,health=100,spawned=0,blocked=0,fpCount=0,passed=0;
+  var bag=[];
+  var timer=null,lastTick=0;
+  $("#view").innerHTML=puzzleShell("rule","40초 실시간 탐지 방어전",
+    "<b>"+esc(G.sc.ruleLabel)+"</b> 경보가 계속 흘러와요. 슬라이더로 <b>기준선</b>(임계값, 경보로 잡을지 정하는 선)을 실시간으로 조절해요. "
+    +"기준선이 낮으면 <b>오탐</b>(정상인데 경보가 울리는 것)이 쌓여 관제사 피로도가 차고, "
+    +"높으면 진짜 공격이 통과해 서버 체력이 줄어요. 둘 중 하나라도 한계에 닿으면 이 단서는 실패예요. "
+    +"중간에 공격 패턴이 바뀌니 기준선을 다시 맞춰야 해요.",
+    '<div class="defense-time"><span class="t-num" id="defTime">'+cfg.durationSec+'초</span>'
+     +'<span class="t-track"><i id="defTimeBar"></i></span>'
+     +'<span style="color:var(--muted);font-size:13px" id="defPhase">방어 시작 전이에요. 시작하면 경보가 흘러와요.</span></div>'
+    +'<div class="defense-gauges">'
+     +'<div class="gauge-box"><div class="g-head"><span>관제사 피로도 (오탐이 쌓이면 차요)</span><b id="fatigueVal">0%</b></div>'
+     +'<div class="gauge-track"><i class="fatigue" id="fatigueBar"></i></div></div>'
+     +'<div class="gauge-box"><div class="g-head"><span>서버 체력 (공격이 통과하면 줄어요)</span><b id="healthVal">100%</b></div>'
+     +'<div class="gauge-track"><i class="health" id="healthBar"></i></div></div></div>'
+    +'<div class="threshold-row"><label for="defRange" style="font-weight:800">기준선</label>'
+     +'<input type="range" id="defRange" min="5" max="98" step="1" value="'+threshold+'" disabled aria-label="탐지 기준선">'
+     +'<span class="threshold-val" id="defThresholdVal">'+threshold+'</span></div>'
+    +'<div class="threshold-labels"><span>낮음 · 오탐이 많아요</span><span>높음 · 공격이 통과해요</span></div>'
+    +'<div class="btn-row"><button class="btn" id="defStart">방어 시작</button></div>'
+    +'<div class="defense-feed" id="defFeed" aria-live="polite">'
+     +'<div class="feed-item">경보 점수를 보고 기준선을 옮겨요. 정상 점수보다 높고 공격 점수보다 낮은 틈이 좋아요.</div></div>');
+  bindHint("흘러오는 경보 점수를 봐요. 정상 점수들의 위, 공격 점수들의 아래에 기준선을 두면 둘 다 막을 수 있어요. 패턴이 바뀌면 그 틈도 움직여요.");
+  var range=$("#defRange"),startBtn=$("#defStart");
+  function renderGauges(){
+    var fb=$("#fatigueBar"),hb=$("#healthBar");
+    if(fb)fb.style.width=Math.max(0,Math.min(100,fatigue))+"%";
+    if(hb)hb.style.width=Math.max(0,Math.min(100,health))+"%";
+    var fv=$("#fatigueVal"),hv=$("#healthVal");
+    if(fv)fv.textContent=Math.round(Math.max(0,Math.min(100,fatigue)))+"%";
+    if(hv)hv.textContent=Math.round(Math.max(0,Math.min(100,health)))+"%";
+    var remain=Math.max(0,cfg.durationSec-elapsed);
+    var t=$("#defTime");if(t)t.textContent=Math.ceil(remain)+"초";
+    var tb=$("#defTimeBar");if(tb)tb.style.width=(remain/cfg.durationSec*100)+"%";
   }
-  function chart(t){
-    var w=640,h=190,bw=w/all.length;
-    var s='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="탐지 룰 그래프">';
-    all.forEach(function(d,i){
-      var bh=d.v/maxV*(h-34),x=i*bw+bw*0.18,y=h-24-bh;
-      var hit=d.v>=t;
-      s+='<rect x="'+x+'" y="'+y+'" width="'+(bw*0.64)+'" height="'+bh+'" rx="3" fill="'
-       +(d.bad?"#e5534b":"#4c8dff")+'" opacity="'+(hit?1:0.32)+'"/>';
-    });
-    var ty=h-24-t/maxV*(h-34);
-    s+='<line x1="0" y1="'+ty+'" x2="'+w+'" y2="'+ty+'" stroke="#e0a63c" stroke-width="3" stroke-dasharray="8 5"/>';
-    s+='<text x="8" y="'+(ty-8)+'" fill="#e0a63c" font-size="15" font-weight="700">기준선 '+t+'</text>';
-    s+='<line x1="0" y1="'+(h-24)+'" x2="'+w+'" y2="'+(h-24)+'" stroke="#2b3850" stroke-width="2"/></svg>';
-    return s;
+  function feed(cls,text){
+    var box=$("#defFeed");if(!box)return;
+    var div=document.createElement("div");
+    div.className="feed-item "+cls;div.textContent=text;
+    box.insertBefore(div,box.firstChild);
+    while(box.children.length>5)box.removeChild(box.lastChild);
   }
-  var fpGoal=cfg.fp;
-  $("#view").innerHTML=puzzleShell("rule","탐지 룰의 기준선을 정해요",
-    "<b>"+esc(G.sc.ruleLabel)+"</b> 그래프예요. 슬라이더로 기준선을 움직여 <b>공격 "+cfg.a+"개를 모두 잡고</b>, "
-    +"정상인데 울리는 오탐은 <b>"+fpGoal+"개 이하</b>로 만들어요."
-    +(G.diff==="hard"?" 정상과 공격의 간격이 좁으니 한 칸씩 움직여 봐요.":""),
-    '<div class="rule-chart" id="ruleChart"></div>'
-    +'<div class="rule-legend"><span><i style="background:#4c8dff"></i>정상</span>'
-    +'<span><i style="background:#e5534b"></i>공격</span><span>흐린 막대는 기준선 아래라 탐지되지 않아요</span></div>'
-    +'<input type="range" id="ruleRange" min="5" max="98" value="50" aria-label="탐지 기준선">'
-    +'<div class="rule-stats"><div><b id="rsCaught">-</b><span>잡은 공격 / '+cfg.a+'</span></div>'
-    +'<div><b id="rsFp">-</b><span>오탐 개수</span></div>'
-    +'<div><b id="rsTh">50</b><span>현재 기준선</span></div></div>'
-    +'<div class="btn-row"><button class="btn" id="ruleSubmit">이 기준선으로 확정</button></div>');
-  bindHint(G.diff==="hard"
-    ?"가장 높은 파란 막대와 가장 낮은 빨간 막대 사이, 좁은 틈에 기준선을 넣어요."
-    :"기준선이 낮으면 오탐이 늘고, 높으면 공격을 놓쳐요. 빨간 막대 중 가장 낮은 것 바로 아래가 좋아요.");
-  function update(){
-    threshold=parseInt($("#ruleRange").value,10);
-    $("#ruleChart").innerHTML=chart(threshold);
-    var st=stats(threshold);
-    $("#rsCaught").textContent=st.caught;$("#rsFp").textContent=st.fp;$("#rsTh").textContent=threshold;
-    $("#rsCaught").style.color=st.caught===cfg.a?"var(--green)":"var(--red)";
-    $("#rsFp").style.color=st.fp<=fpGoal?"var(--green)":"var(--amber)";
-  }
-  $("#ruleRange").addEventListener("input",update);update();
-  $("#ruleSubmit").addEventListener("click",function(){
-    if(G._solved)return;
-    var st=stats(threshold);
-    if(st.caught===cfg.a&&st.fp<=fpGoal)
-      solvePuzzle("기준선 "+threshold+"에서 공격을 모두 잡고 오탐은 "+st.fp+"개예요. 좋은 룰이에요.");
-    else{
-      var msg=st.caught<cfg.a?"공격 "+(cfg.a-st.caught)+"개를 놓쳤어요. 기준선을 낮춰 봐요."
-        :"오탐이 "+st.fp+"개예요. 기준선을 조금 높여 봐요.";
-      if(failAttempt(msg))forceFinish("미루가 기준선을 조정했어요. 공격은 다 잡고 오탐은 줄이는 지점이 핵심이에요.");
+  function stopRound(){running=false;if(timer){clearInterval(timer);timer=null}}
+  registerCleanup(stopRound);
+  function failRound(reason){
+    if(finished)return;finished=true;stopRound();
+    range.disabled=true;
+    if(failAttempt(reason)){
+      forceFinish("미루가 기준선을 대신 맞췄어요. 오탐과 공격 통과를 함께 보는 게 핵심이에요.");
+    }else{
+      /* 재시도가 남으면 처음 상태로 되돌려 다시 방어한다 */
+      elapsed=0;spawnAcc=0;shifted=false;fatigue=0;health=100;
+      spawned=0;blocked=0;fpCount=0;passed=0;bag=[];
+      threshold=cfg.startThreshold;range.value=threshold;
+      $("#defThresholdVal").textContent=threshold;
+      $("#defPhase").textContent="다시 방어해요. 시작 기준선은 또 틀린 위치예요.";
+      $("#defFeed").innerHTML='<div class="feed-item">게이지를 비웠어요. 준비되면 다시 시작해요.</div>';
+      startBtn.disabled=false;startBtn.textContent="다시 방어 시작";
+      finished=false;
+      renderGauges();
     }
+  }
+  function succeedRound(){
+    if(finished)return;finished=true;stopRound();
+    range.disabled=true;startBtn.disabled=true;
+    var pts=90+Math.round((health+(100-fatigue))/4);
+    solvePuzzle(cfg.durationSec+"초를 버텼어요. 막은 공격 "+blocked+"개, 오탐 "+fpCount+"개, 통과한 공격 "+passed+"개예요.",pts);
+  }
+  function spawnAlert(){
+    if(!bag.length)bag=shuffle([false,true]);
+    var bad=bag.pop();
+    var phase=shifted?cfg.phase2:cfg.phase1;
+    var rangePair=bad?phase.attack:phase.normal;
+    var score=rnd(rangePair[0],rangePair[1]);
+    spawned++;
+    if(bad&&score>=threshold){
+      blocked++;
+      feed("good","경보 점수 "+score+" · 공격을 차단했어요");
+    }else if(bad){
+      passed++;health-=per.healthPerPass;
+      feed("bad","경보 점수 "+score+" · 공격이 통과했어요. 서버 체력이 줄어요");
+      tone(196,.16,0,"sawtooth",.06);vibrate(35);
+    }else if(score>=threshold){
+      fpCount++;fatigue+=per.fatiguePerFp;
+      feed("bad","경보 점수 "+score+" · 정상인데 차단했어요 (오탐). 피로도가 차요");
+      tone(330,.12,0,"triangle",.06);
+    }else{
+      feed("good","경보 점수 "+score+" · 정상 경보를 통과시켰어요");
+    }
+    renderGauges();
+    if(fatigue>=100)failRound("오탐이 너무 쌓여 관제사 피로도가 한계에 닿았어요. 기준선을 조금 높여 봐요.");
+    else if(health<=0)failRound("공격이 계속 통과해 서버 체력이 바닥났어요. 기준선을 조금 낮춰 봐요.");
+  }
+  function tick(){
+    var now=Date.now(),dt=(now-lastTick)/1000;lastTick=now;
+    if(!running||finished||!G||G._solved)return;
+    if(G.paused)return; /* 수첩·설정을 보는 동안 방어전도 멈춘다 */
+    elapsed+=dt;
+    fatigue=Math.max(0,fatigue-per.fatigueDecayPerSec*dt);
+    if(!shifted&&elapsed>=cfg.shiftAtSec){
+      shifted=true;spawnAcc=-cfg.shiftPauseMs;
+      $("#defPhase").textContent="공격 패턴이 바뀌었어요. 기준선을 다시 맞춰요.";
+      feed("shift","공격 패턴이 바뀌었어요. 공격 점수가 낮아졌으니 기준선도 낮춰야 잡을 수 있어요.");
+      feedback(false,"공격 패턴이 바뀌었어요","이제 공격이 낮은 점수로 숨어 들어와요. 기준선을 낮춰 다시 맞춰 봐요.");
+      sfx.bad();vibrate([50,40,50]);
+    }
+    spawnAcc+=dt*1000;
+    while(spawnAcc>=per.spawnMs&&!finished){
+      spawnAcc-=per.spawnMs;
+      spawnAlert();
+    }
+    renderGauges();
+    if(elapsed>=cfg.durationSec&&!finished)succeedRound();
+  }
+  range.addEventListener("input",function(){
+    threshold=parseInt(range.value,10);
+    $("#defThresholdVal").textContent=threshold;
   });
+  startBtn.addEventListener("click",function(){
+    if(running||finished)return;
+    running=true;startBtn.disabled=true;startBtn.textContent="방어 중…";
+    range.disabled=false;
+    $("#defPhase").textContent="경보가 흘러오고 있어요. 기준선을 조절해요.";
+    $("#defFeed").innerHTML="";
+    sfx.click();vibrate(15);
+    lastTick=Date.now();
+    timer=setInterval(tick,100);
+  });
+  renderGauges();
 }
 
-/* ---- 6. password ---- */
+/* ---- 6. password → C2 공격·방어 카드 맞대기 ----
+   방어 하나가 공격 하나만 막는다. 카드 설명에는 정답을 적지 않고,
+   짝 아이콘(도형)은 답한 뒤에만 양쪽 카드에 보여 준다.
+   어려움에서는 공격 2개가 동시에 와서 먼저 막을 것을 골라야 한다. */
+var CARD_ATTACKS=[
+  {id:"brute",label:"무차별 대입",desc:"비밀번호를 수없이 바꿔 가며 계속 시도해요.",shape:"circle",color:"#4c8dff"},
+  {id:"phishing",label:"피싱",desc:"가짜 화면으로 비밀번호를 직접 입력하게 해요.",shape:"triangle",color:"#e0a63c"},
+  {id:"session",label:"세션 탈취",desc:"로그인 상태를 이어 주는 출입증을 훔쳐 써요.",shape:"square",color:"#3fb97c"}
+];
+var CARD_DEFENSES=[
+  {id:"lockout",label:"로그인 잠금",desc:"계정 접근을 잠시 멈추는 카드예요.",stops:"brute"},
+  {id:"mfa",label:"2단계 인증",desc:"로그인할 때 한 번 더 확인하는 카드예요.",stops:"phishing"},
+  {id:"expiry",label:"세션 만료",desc:"로그인 상태를 일정 시간 뒤 끝내는 카드예요.",stops:"session"}
+];
+function shapeSVG(shape,color){
+  if(shape==="circle")return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="'+color+'"/></svg>';
+  if(shape==="triangle")return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z" fill="'+color+'"/></svg>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="'+color+'"/></svg>';
+}
 function renderPassword(){
-  var need=G.diff==="easy"?3:4;
-  /* 이 난이도 전용 재료 풀에서만 뽑는다 */
-  var tierPool=PW_POOL.filter(function(p){return p.tier===G.diff});
-  var pool=shuffle(tierPool).slice(0,G.diff==="easy"?6:8);
-  /* guarantee a solvable set */
-  if(pool.filter(function(p){return p.pts>0}).length<need)
-    pool=shuffle(tierPool.filter(function(p){return p.pts>0}).slice(0,need)
-      .concat(shuffle(tierPool.filter(function(p){return p.pts<=0})).slice(0,pool.length-need)));
-  var selected={},goal=need*24;
-  $("#view").innerHTML=puzzleShell("password","비밀번호를 버티게 만들어요",
-    "<b>"+esc(G.sc.account)+"</b>의 새 비밀번호 재료 <b>"+need+"개</b>를 골라요. 강도 "+goal+" 이상이면 공격을 버틸 수 있어요.",
-    '<div class="pw-grid">'+pool.map(function(p,i){
-      return '<button class="pw-chip" data-i="'+i+'" aria-pressed="false">'+esc(p.label)
-       +'<small>'+esc(p.sub)+'</small></button>'}).join("")+'</div>'
-    +'<div class="meter"><i id="pwMeter"></i></div>'
-    +'<div class="meter-label"><span id="pwLabel">재료를 골라 봐요</span><span id="pwCount">0 / '+need+'</span></div>'
-    +'<div class="btn-row"><button class="btn" id="pwSubmit">이 조합으로 잠그기</button></div>'
-    +'<div class="endure" id="endureBox"><p style="color:var(--muted);line-height:1.65;margin:0 0 10px">'
-    +'공격이 몰려와요. <b style="color:var(--text)">버튼을 길게 눌러</b> 비밀번호가 버티는 동안 막아 봐요.</p>'
-    +'<div class="bar"><i id="endureBar"></i></div>'
-    +'<button class="hold-btn" id="endureBtn">길게 눌러 버티기</button></div>');
-  bindHint(G.diff==="easy"
-    ?"길게, 다르게, 외우기 쉽게가 핵심이에요. 생일이나 1234 같은 재료는 강도를 깎아요."
-    :G.diff==="normal"
-    ?"복구 경로와 2단계 인증까지 챙기면 강해져요. 계절·연도·키보드 순서 같은 재료는 피하세요."
-    :"패스키와 보안 키 같은 심화 재료가 강해요. 한 글자만 바꾸는 재료는 은근히 약해요.");
-  function strength(){
-    return Object.keys(selected).reduce(function(sum,k){return sum+pool[k].pts},0);
+  var total=TUNING.cards.rounds[G.diff];
+  var pairMode=G.diff==="hard";
+  /* 세 공격이 모두 나오게 섞은 뒤 필요한 만큼 뽑는다 */
+  var seq=[];
+  while(seq.length<total)seq=seq.concat(shuffle(CARD_ATTACKS.map(function(a){return a.id})));
+  seq=seq.slice(0,total);
+  var waveSize=pairMode?2:1;
+  var waveIndex=0,blockedCount=0,selectedTarget=0;
+  var learned={}; /* 답한 뒤에만 짝 도형을 보여 준다 */
+  var current=[]; /* {attack, blocked} */
+  $("#view").innerHTML=puzzleShell("password","공격 카드에 맞는 방어를 내요",
+    "<b>"+esc(G.sc.account)+"</b>을 노린 공격 카드가 와요. 공격마다 맞는 방어 카드가 따로 있어요. "
+    +"방어 하나는 공격 하나만 막아요."
+    +(pairMode?" 어려움에서는 <b>공격 2개가 동시에</b> 와요. 먼저 막을 공격 카드를 눌러 고르고, 방어 카드를 내요.":""),
+    '<div class="attack-row'+(pairMode?" pair":"")+'" id="attackRow"></div>'
+    +'<div class="defense-grid" id="defenseGrid">'
+    +shuffle(CARD_DEFENSES).map(function(d){
+      return '<button class="defense-card" data-defense="'+d.id+'">'+esc(d.label)
+       +'<span data-shape-slot="'+d.stops+'"></span>'
+       +'<small>'+esc(d.desc)+'</small></button>'}).join("")
+    +'</div><div class="triage-count" id="cardCount"></div>');
+  bindHint("공격이 무엇을 노리는지 나눠 봐요. 비밀번호를 맞히려는 공격, 속여서 입력받는 공격, 출입증을 훔치는 공격은 막는 방법이 서로 달라요.");
+  function attackOf(id){return CARD_ATTACKS.filter(function(a){return a.id===id})[0]}
+  function shapeBadge(attackId){
+    if(!learned[attackId])return "";
+    var a=attackOf(attackId);
+    return '<span class="shape-badge" aria-label="짝 도형">'+shapeSVG(a.shape,a.color)+'</span>';
   }
-  function update(){
-    var s=Math.max(0,strength()),n=Object.keys(selected).length;
-    var m=$("#pwMeter");m.style.width=Math.min(100,s)+"%";
-    m.style.background=s>=goal?"var(--green)":s>=goal*0.6?"var(--amber)":"var(--red)";
-    $("#pwCount").textContent=n+" / "+need;
-    $("#pwLabel").textContent=n===0?"재료를 골라 봐요":"현재 강도 "+s+" / 목표 "+goal;
+  function renderWave(){
+    var row=$("#attackRow");if(!row)return;
+    row.innerHTML=current.map(function(item,i){
+      var a=attackOf(item.attack);
+      return '<button class="attack-card'+(item.blocked?" blocked":i===selectedTarget?" selected":"")+'"'
+       +' data-target="'+i+'" '+(item.blocked?"disabled":"")+' aria-label="공격 카드 '+esc(a.label)+'">'
+       +'<b>'+esc(a.label)+shapeBadge(a.id)+'</b><span>'+esc(a.desc)+'</span>'
+       +(item.blocked?'<span style="display:block;color:var(--green);font-weight:800;margin-top:6px">막았어요</span>'
+         :pairMode?'<span style="display:block;color:var(--faint);font-size:12.5px;margin-top:6px">'
+           +(i===selectedTarget?"이 공격을 먼저 막아요":"눌러서 먼저 막을 공격으로 고르기")+'</span>':"")
+       +'</button>'}).join("");
+    row.querySelectorAll("[data-target]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        selectedTarget=parseInt(btn.dataset.target,10);
+        sfx.click();renderWave();
+      });
+    });
+    /* 답한 짝만 방어 카드에도 도형을 보여 준다 */
+    document.querySelectorAll("[data-shape-slot]").forEach(function(slot){
+      slot.innerHTML=shapeBadge(slot.dataset.shapeSlot);
+    });
+    $("#cardCount").textContent="막은 공격 "+blockedCount+" / "+total;
   }
-  document.querySelectorAll(".pw-chip").forEach(function(btn){
+  function nextWave(){
+    if(blockedCount>=total){
+      solvePuzzle("공격을 모두 막았어요. 공격마다 맞는 방어가 따로 있다는 게 핵심이에요.",TUNING.cards.solvePoints);
+      return;
+    }
+    var ids=seq.slice(waveIndex*waveSize,(waveIndex+1)*waveSize);
+    /* 동시 공격은 서로 다른 종류로 온다 */
+    if(pairMode&&ids.length===2&&ids[0]===ids[1]){
+      var other=CARD_ATTACKS.filter(function(a){return a.id!==ids[0]})[0];
+      ids[1]=other.id;
+    }
+    current=ids.map(function(id){return{attack:id,blocked:false}});
+    selectedTarget=0;
+    waveIndex++;
+    renderWave();
+  }
+  document.querySelectorAll(".defense-card").forEach(function(btn){
     btn.addEventListener("click",function(){
       if(G._solved)return;
-      var i=btn.dataset.i;
-      if(selected[i]){delete selected[i];btn.setAttribute("aria-pressed","false")}
-      else{
-        if(Object.keys(selected).length>=need){toast("재료는 "+need+"개까지예요. 하나를 빼고 골라 봐요");return}
-        selected[i]=true;btn.setAttribute("aria-pressed","true");
+      var defense=CARD_DEFENSES.filter(function(d){return d.id===btn.dataset.defense})[0];
+      var item=current[selectedTarget];
+      if(!item||item.blocked){
+        item=current.filter(function(x){return !x.blocked})[0];
+        if(!item)return;
+        selectedTarget=current.indexOf(item);
       }
-      sfx.click();vibrate(10);update();
+      var attack=attackOf(item.attack);
+      learned[attack.id]=true; /* 답한 뒤에야 짝 도형이 보인다 */
+      if(defense.stops===attack.id){
+        item.blocked=true;blockedCount++;
+        addScore(TUNING.cards.pointsPerBlock);
+        sfx.good();vibrate(20);
+        feedback(true,"막았어요",attack.label+" 공격은 "+defense.label+" 카드로 막아요. 짝 도형이 양쪽 카드에 나타났어요.");
+        var next=current.findIndex(function(x){return !x.blocked});
+        if(next>=0)selectedTarget=next;
+        renderWave();
+        if(current.every(function(x){return x.blocked}))setTimeout(nextWave,750);
+      }else{
+        renderWave();
+        var correct=CARD_DEFENSES.filter(function(d){return d.stops===attack.id})[0];
+        if(failAttempt(defense.label+" 카드는 "+attack.label+" 공격을 막지 못해요. 짝 도형을 보고 다시 골라 봐요."))
+          forceFinish("미루가 카드를 대신 맞췄어요. "+attack.label+" 공격은 "+correct.label+"로 막아요.");
+      }
     });
   });
-  update();
-  $("#pwSubmit").addEventListener("click",function(){
-    if(G._solved)return;
-    var keys=Object.keys(selected);
-    if(keys.length<need){toast("재료를 "+need+"개 골라야 해요");return}
-    var fatal=keys.some(function(k){return pool[k].fatal});
-    var s=strength();
-    if(!fatal&&s>=goal){
-      feedback(true,"강한 조합이에요","이제 공격을 버티는 단계예요. 아래 버튼을 길게 눌러 봐요.");
-      sfx.good();vibrate(25);
-      $("#pwSubmit").disabled=true;
-      document.querySelectorAll(".pw-chip").forEach(function(b){b.disabled=true});
-      startEndure();
-    }else{
-      var msg=fatal?"약한 재료가 섞여 있어요. 추측하기 쉬운 재료는 빼 봐요."
-        :"강도가 "+s+"라 목표 "+goal+"에 못 미쳐요. 더 긴 재료를 골라 봐요.";
-      if(failAttempt(msg))forceFinish("미루가 새 비밀번호를 만들었어요. 길게, 다르게, 외우기 쉽게가 핵심이에요.");
-    }
-  });
-  function startEndure(){
-    var box=$("#endureBox");box.classList.add("show");
-    box.scrollIntoView({behavior:"smooth",block:"center"});
-    var btn=$("#endureBtn"),bar=$("#endureBar"),prog=0,holding=false,last=0,wave=0;
-    function loop(ts){
-      if(!holding)return;
-      if(last){prog+=(ts-last)/(G.diff==="easy"?2000:G.diff==="normal"?2800:3600)*100;
-        if(Math.floor(prog/25)>wave){wave=Math.floor(prog/25);tone(330+wave*110,.12,0,"triangle",.09);vibrate(20)}}
-      last=ts;bar.style.width=Math.min(100,prog)+"%";
-      if(prog>=100){holding=false;btn.disabled=true;btn.textContent="버텨 냈어요!";
-        solvePuzzle("공격이 비밀번호를 뚫지 못했어요. 길고 다른 비밀번호의 힘이에요.");return}
-      G.raf=requestAnimationFrame(loop);
-    }
-    btn.addEventListener("pointerdown",function(e){e.preventDefault();holding=true;last=0;
-      btn.classList.add("holding");G.raf=requestAnimationFrame(loop)});
-    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
-      btn.addEventListener(ev,function(){holding=false;btn.classList.remove("holding")});
-    });
-  }
+  nextWave();
 }
 
 /* ================= report (word blocks) ================= */
 function renderReport(){
+  runCleanups();
   G._solved=false;G.retries=5;
+  recordBestProgress();
   renderHUD();
   var sc=G.sc,answers=sc.reportAnswers;
+  /* C3 결과 반영: 기록 보존 전에 격리했으면 증거 한 칸이 비어 있다 */
+  var evidenceSlot=G.evidenceLost?1:-1;
+  var required=answers.map(function(_,i){return i}).filter(function(i){return i!==evidenceSlot});
   /* 함정 블록도 난이도 전용 풀에서 뽑고, 정답과 겹치는 블록은 제외한다 */
   var distractPool=G.diff==="easy"?sc.reportDistract
     :REPORT_DISTRACT_TIER[G.diff].filter(function(b){return answers.indexOf(b)<0});
-  var blocks=shuffle(answers.concat(shuffle(distractPool).slice(0,G.d.distract)));
-  var placed=answers.map(function(){return null});
-  var locked=answers.map(function(){return false});
+  var usableAnswers=answers.filter(function(_,i){return i!==evidenceSlot});
+  var blocks=shuffle(usableAnswers.concat(shuffle(distractPool).slice(0,G.d.distract)));
+  var placed=answers.map(function(_,i){return i===evidenceSlot?"기록 없음":null});
+  var locked=answers.map(function(_,i){return i===evidenceSlot});
   var selectedSlot=null;
-  var textHTML=sc.reportParts.map(function(part){
-    if(part===null){
-      var i=renderReport._slot=(renderReport._slot||0);
-      renderReport._slot++;
-      return '<button class="slot" data-slot="'+i+'" aria-label="빈칸 '+(i+1)+'">빈칸</button>';
+  /* B7: 단어 블록과 뒤의 조사가 줄바꿈으로 갈라지지 않게 한 덩어리로 묶는다 */
+  var textHTML="",slotIdx=0;
+  for(var pi=0;pi<sc.reportParts.length;pi++){
+    var part=sc.reportParts[pi];
+    if(part!==null){textHTML+=esc(part);continue}
+    var i=slotIdx++;
+    var slotHTML='<button class="slot" data-slot="'+i+'" aria-label="빈칸 '+(i+1)+'">빈칸</button>';
+    var nextPart=sc.reportParts[pi+1];
+    var particle="";
+    if(typeof nextPart==="string"){
+      var m=nextPart.match(/^(으로|와|과|을|를|이|가|은|는|로|에|의|만|도)(?=[\s.,]|$)/);
+      if(m){particle=m[1];
+        textHTML+='<span class="slot-wrap">'+slotHTML+esc(particle)+'</span>';
+        textHTML+=esc(nextPart.slice(particle.length));
+        pi++;
+        continue;
+      }
     }
-    return esc(part);
-  }).join("");
-  renderReport._slot=0;
+    textHTML+=slotHTML;
+  }
   $("#view").innerHTML='<div class="fade-up"><div class="puzzle-head"><span class="kicker">마지막 단계 · 보고서 작성</span>'
    +'<h2>단어 블록으로 보고서를 완성해요</h2></div>'
    +'<p class="puzzle-prompt">모은 단서를 근거로 빈칸을 채워요. 블록을 <b>눌러서</b> 넣거나, <b>끌어다</b> 놓을 수 있어요. '
-   +'채운 칸을 누르면 블록이 돌아와요. 함정 블록도 섞여 있어요.</p><div id="assistantLine"></div>'
+   +'채운 칸을 누르면 블록이 돌아와요. 함정 블록도 섞여 있어요.'
+   +(G.evidenceLost?' <b>기록을 보존하기 전에 격리해서 증거 한 칸이 비어 있어요.</b> 그 칸은 채울 수 없고 등급에도 반영돼요.':"")
+   +'</p><div id="assistantLine"></div>'
    +'<div class="report-paper" id="puzzlePanel"><h3>'+esc(sc.title)+' — 수사 보고서</h3>'
    +'<div class="sub">관제 탐정 한도윤 · 조수 미루 · '+esc(sc.place)+'</div>'
    +'<div class="report-text">'+textHTML+'</div></div>'
@@ -2226,22 +2527,25 @@ function renderReport(){
   refresh();
   $("#reportSubmit").addEventListener("click",function(){
     if(G._solved)return;
-    if(placed.some(function(p){return !p})){toast("빈칸을 모두 채워야 제출할 수 있어요");return}
+    if(required.some(function(i){return !placed[i]})){toast("빈칸을 모두 채워야 제출할 수 있어요");return}
     var correct=0;
-    placed.forEach(function(p,i){if(p===answers[i]){correct++;locked[i]=true}});
+    required.forEach(function(i){if(placed[i]===answers[i]){correct++;locked[i]=true}});
     G.reportCorrect=Math.max(G.reportCorrect,correct);
-    if(correct===answers.length){
+    if(correct===required.length){
       G._solved=true;refresh();
-      addScore(280);sfx.stamp();vibrate([40,60,40]);
-      feedback(true,"보고서 완성!","빈칸 "+answers.length+"개를 모두 맞혔어요.");
+      addScore(G.evidenceLost?200:280);sfx.stamp();vibrate([40,60,40]);
+      feedback(true,"보고서 완성!",G.evidenceLost
+        ?"채울 수 있는 빈칸을 모두 맞혔어요. 비어 있는 증거 칸은 등급에 반영돼요."
+        :"빈칸 "+answers.length+"개를 모두 맞혔어요.");
       setTimeout(function(){finishCase(true)},1300);
     }else{
       placed=placed.map(function(p,i){return locked[i]?p:null});
       refresh();
-      var msg=answers.length+"개 중 "+correct+"개가 맞아요. 맞은 칸은 고정했으니 나머지를 다시 생각해 봐요.";
+      var msg=required.length+"개 중 "+correct+"개가 맞아요. 맞은 칸은 고정했으니 나머지를 다시 생각해 봐요.";
       if(failAttempt(msg)){
         if(G.lives>0){
-          placed=answers.slice();locked=answers.map(function(){return true});refresh();
+          placed=answers.map(function(a,i){return i===evidenceSlot?"기록 없음":a});
+          locked=answers.map(function(){return true});refresh();
           G._solved=true;
           setTimeout(function(){finishCase(true)},1500);
         }
@@ -2256,13 +2560,22 @@ function gradeOf(total){
   if(total>=750)return"B";if(total>=480)return"C";return"D";
 }
 function finishCase(success){
+  runCleanups();
   G.playing=false;stopTimer();
+  if(success){G.step=G.types.length;recordBestProgress()}
   document.body.classList.remove("urgent");
   var timeBonus=success?Math.min(240,Math.round(G.timeLeft*(G.diff==="easy"?0.5:G.diff==="normal"?0.8:1.2))):0;
   var livesBonus=success?G.lives*60:0;
   var subtotal=G.score+timeBonus+livesBonus;
   var total=Math.round(subtotal*G.d.mult);
   var grade=success?gradeOf(total):"-";
+  /* C3: 대응 선택의 결과가 보고서 등급에 남는다 */
+  var gradeCapNote="";
+  if(success&&G.evidenceLost&&(grade==="S"||grade==="A")){
+    grade="B";gradeCapNote="증거 한 칸이 비어 등급이 B까지만 올라갔어요.";
+  }else if(success&&G.extraAlerts&&grade==="S"){
+    grade="A";gradeCapNote="추가 경보 때문에 등급이 A까지만 올라갔어요.";
+  }
   var isNewBest=false,newBadge=false;
   if(success){
     if(!records.badges[G.sc.id]){records.badges[G.sc.id]=true;newBadge=true}
@@ -2272,21 +2585,30 @@ function finishCase(success){
     store.set("records",records);
   }
   var result={success:success,total:total,grade:grade,timeBonus:timeBonus,
-    livesBonus:livesBonus,isNewBest:isNewBest,newBadge:newBadge};
+    livesBonus:livesBonus,isNewBest:isNewBest,newBadge:newBadge,gradeCapNote:gradeCapNote};
   transitionTo(function(){renderResult(result)});
 }
 function gameOver(reason){
   if(!G||G._over)return;G._over=true;
+  var prevBest=records.bestProgress[G.sc.id]||0;
+  var stoppedStep=Math.min(G.step,G.types.length);
+  recordBestProgress();
+  var bestStep=Math.max(prevBest,stoppedStep);
+  runCleanups();
   G.playing=false;stopTimer();
   document.body.classList.remove("urgent");
-  if(G.raf)cancelAnimationFrame(G.raf);
   $("#cluePop").classList.remove("on");
+  duckBgm(false);
   sfx.bad();vibrate([90,60,90]);
   var total=Math.round(G.score*G.d.mult*0.5);
   transitionTo(function(){
     renderResult({success:false,total:total,grade:"-",reason:reason,
-      timeBonus:0,livesBonus:0,isNewBest:false,newBadge:false});
+      timeBonus:0,livesBonus:0,isNewBest:false,newBadge:false,
+      stoppedStep:stoppedStep,bestStep:bestStep});
   });
+}
+function progressLabel(step){
+  return step>=6?"보고서":"단서 "+(step+1)+"/6";
 }
 function shareText(r){
   var lines=["관제 탐정 게임 — "+G.sc.title+" ("+G.d.label+(G.isRandom?", 랜덤 No."+G.seed:"")+")"];
@@ -2312,10 +2634,26 @@ function renderResult(r){
   if(r.success){
     html+='<h2>보고서가 접수됐어요</h2><div class="grade" aria-label="등급 '+r.grade+'">'+r.grade+'</div>'
      +(r.newBadge?'<p style="color:var(--amber);font-weight:900">새 배지 획득 · '+esc(sc.badge)+'</p>':'')
-     +(r.isNewBest?'<p style="color:var(--blue);font-weight:900">이 사건의 최고 기록을 새로 썼어요</p>':'');
+     +(r.isNewBest?'<p style="color:var(--blue);font-weight:900">이 사건의 최고 기록을 새로 썼어요</p>':'')
+     +(r.gradeCapNote?'<p style="color:var(--amber);font-weight:700">'+esc(r.gradeCapNote)+'</p>':'');
   }else{
     html+='<h2>사건은 아직 봉인 중이에요</h2><p style="color:var(--muted);line-height:1.7">'
      +esc(r.reason||"")+'</p>';
+    /* D1 So Close: 실제 진행만 표시한다. 멈춘 지점, 이 사건 최고 기록, 목표(보고서) */
+    var stopped=(r.stoppedStep==null?Math.min(G.step,6):r.stoppedStep);
+    var best=(r.bestStep==null?stopped:r.bestStep);
+    var pct=function(step){return Math.round(step/6*100)};
+    html+='<div class="so-close"><h3>여기까지 왔어요</h3>'
+     +'<p>'+progressLabel(stopped)+'에서 멈췄어요. 이 사건의 최고 기록은 '
+     +(best>=6?"보고서까지":progressLabel(best)+"까지")+'예요. 목표는 보고서 완성이에요.</p>'
+     +'<div class="so-track" role="img" aria-label="진행 막대: '+progressLabel(stopped)+'에서 멈춤, 최고 기록 '
+     +progressLabel(best)+', 목표 보고서">'
+     +'<div class="so-fill" style="width:'+pct(stopped)+'%"></div>'
+     +'<span class="so-marker" style="left:'+pct(stopped)+'%"><span class="above">멈춘 곳</span></span>'
+     +(best!==stopped?'<span class="so-marker best" style="left:'+pct(best)+'%"><span class="below">최고 기록</span></span>':"")
+     +'<span class="so-marker goal" style="left:100%"><span class="above">보고서</span></span>'
+     +'</div>'
+     +'<button class="btn" id="retryBtn">같은 사건 다시</button></div>';
   }
   html+='<div class="score-table">'
    +'<div class="row"><span>단서·보고서 점수</span><b>'+G.score.toLocaleString()+'</b></div>'
@@ -2323,13 +2661,19 @@ function renderResult(r){
    +'<div class="row"><span>목숨 보너스</span><b>+'+r.livesBonus.toLocaleString()+'</b></div>'
    +'<div class="row"><span>난이도 배율</span><b>×'+G.d.mult+'</b></div>'
    +'<div class="row"><span>틀린 횟수 / 힌트</span><b>'+G.wrongCount+'회 / '+G.hintCount+'회</b></div>'
+   +((G.evidenceLost||G.extraAlerts)
+     ?'<div class="row"><span>대응 선택의 결과</span><b style="font-family:var(--sans);text-align:right">'
+      +esc([G.evidenceLost?"증거 한 칸이 비었어요":"",G.extraAlerts?"추가 경보가 생겼어요":""].filter(Boolean).join(" · "))
+      +'</b></div>'
+     :(G.responseLog&&G.responseLog.length
+       ?'<div class="row"><span>대응 선택의 결과</span><b style="font-family:var(--sans)">증거를 지키고 추가 경보 없이 정리했어요</b></div>':""))
    +'<div class="row"><span>최종 추리 점수</span><b>'+r.total.toLocaleString()+'점</b></div></div>'
    +'<div class="lesson">'+sc.lesson+'</div>'
    +'<div id="outroBox" style="text-align:left;max-width:640px;margin:0 auto"></div>'
    +'<div class="btn-row">'
    +'<button class="btn" id="shareBtn">결과 공유하기</button>'
    +'<button class="btn ghost" id="copyBtn">결과 복사</button>'
-   +'<button class="btn ghost" id="retryBtn">같은 사건 다시</button>'
+   +(r.success?'<button class="btn ghost" id="retryBtn">같은 사건 다시</button>':"")
    +(G.idx<SCENARIOS.length-1&&!G.isRandom?'<button class="btn ghost" id="nextBtn">다음 사건 →</button>':'')
    +'<button class="btn ghost" id="homeBtn">사건 파일로</button></div>'
    +'<p style="color:var(--faint);font-size:12.5px;margin-top:16px">기록은 이 브라우저에만 저장돼요. 공유는 결과 텍스트만 보내요.</p></div>';
