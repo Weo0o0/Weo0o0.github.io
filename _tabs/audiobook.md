@@ -396,6 +396,151 @@ order: 1
   @keyframes shakeX{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 @media (prefers-reduced-motion: reduce){.ab-visual.ab-score .subscene.on,.ab-visual.ab-score .anim{animation:none!important;opacity:1!important;transform:none!important}}
+  /* 목적 편: 초안 B 채팅 입력·응답을 그대로 옮긴 장면 (초안 CSS 값 유지) */
+  .pb-chat{display:flex;flex-direction:column;background:#191d26;border:1px solid #323a4a;border-radius:6px;overflow:hidden}
+  .pb-chat-head{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #262c38;font-size:.85rem;color:#9aa3b4}
+  .pb-cdot{width:8px;height:8px;border-radius:50%;background:#3fae6a;flex:none}
+  .pb-chat-body{padding:18px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+  .pb-bubble{max-width:78%;padding:11px 15px;border-radius:12px;font-size:.94rem;line-height:1.55}
+  .pb-bubble.pb-user{align-self:flex-end;background:#4c8dff;color:#fff;border-bottom-right-radius:4px}
+  .pb-bubble.pb-user mark{background:rgba(255,255,255,.28);color:#fff;border-radius:3px;padding:0 3px}
+  .pb-bubble.pb-ai{align-self:flex-start;background:#1f242f;border:1px solid #323a4a;border-bottom-left-radius:4px;width:min(78%,560px)}
+  .pb-ai-title{font-weight:700;margin-bottom:8px}
+  .pb-bubble.pb-ai ol,.pb-bubble.pb-ai ul{margin:0;padding-left:1.25em;color:#9aa3b4}
+  .pb-bubble.pb-ai li{margin:3px 0}
+  .pb-bubble.pb-ai li b{color:#e9ecf2;font-weight:600}
+  .pb-ai-note{margin-top:10px;font-size:.85rem;color:#ecc27e;border-top:1px solid #323a4a;padding-top:9px}
+  .pb-ai-note.pb-muted{color:#9aa3b4}
+  .pb-ai-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+  .pb-ai-card{border:1px solid #323a4a;border-radius:6px;padding:10px 12px;background:#191d26}
+  .pb-ai-card b{display:block;font-size:.88rem;margin-bottom:3px}
+  .pb-ai-card span{font-size:.8rem;color:#9aa3b4;line-height:1.45;display:block}
+  .pb-ai-rows{display:flex;flex-direction:column;gap:8px}
+  .pb-ai-row{display:flex;gap:10px;align-items:baseline;font-size:.9rem}
+  .pb-ai-row .pb-tag{flex:none;font-size:.78rem;font-weight:700;color:#4c8dff;border:1px solid #1c2c4a;background:#16233c;border-radius:4px;padding:2px 7px}
+  .pb-ai-row span{color:#9aa3b4}
+  @keyframes pbRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes pbSlide{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  .ab-visual.ab-purpose .pb-anim{animation:pbRise .65s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+  .ab-visual.ab-purpose .pb-anim-r{animation:pbSlide .65s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+  #player:not(.is-playing) .ab-visual.ab-purpose .pb-anim,
+  #player:not(.is-playing) .ab-visual.ab-purpose .pb-anim-r{animation-play-state:paused}
+  @media (max-width:640px){
+    .pb-bubble{max-width:94%;font-size:.88rem;padding:9px 12px}
+    .pb-bubble.pb-ai{width:94%}
+    .pb-chat-body{padding:12px;gap:10px}
+    .pb-ai-cards{grid-template-columns:repeat(3,1fr);gap:6px}
+    .pb-ai-card{padding:8px}
+    .pb-ai-card b{font-size:.8rem}
+    .pb-ai-card span{font-size:.72rem}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ab-visual.ab-purpose .pb-anim,.ab-visual.ab-purpose .pb-anim-r{animation:none}
+  }
+  /* Jev 편: 확률 게이지·선택지 분포·판단 카드 */
+  .bar-track{fill:#12161c;stroke:#2a303a;stroke-width:1.5}
+  .bar-fill{fill:var(--accent)}
+  .bar-fill-amber{fill:var(--amber)} .bar-fill-red{fill:var(--red)} .bar-fill-green{fill:var(--green)}
+  .thresh{stroke:var(--amber);stroke-width:3;stroke-dasharray:6 5;stroke-linecap:round}
+  .player-summary{white-space:pre-line}
+
+
+.ab-player.ab-paused .ab-visual.ab-purpose .pb-anim,.ab-player.ab-paused .ab-visual.ab-purpose .pb-anim-r{animation-play-state:paused}
+.ab-visual.ab-purpose .subscene.on{animation:sceneFade .3s ease both}
+.ab-visual.ab-jev .subscene.on{animation:sceneFade .3s ease both}
+.ab-visual.ab-jev .subscene .anim{animation-duration:.55s}
+.ab-visual.ab-jev{--accent:#6ea8fe;--red:#e5736b;--amber:#d9a441;--green:#6fbf73;--text:#e6e8eb;--muted:#8b93a1}
+.ab-visual.ab-jev .sc-scene{width:100%;height:auto;display:block}
+.ab-visual.ab-jev .sc-titlecard{text-align:center;padding:20px 8px}
+.ab-visual.ab-jev .sc-titlecard .sc-big{font-size:clamp(20px,5vw,27px);font-weight:600;line-height:1.45;color:#6ea8fe;position:relative;display:inline-block;padding-bottom:8px}
+.ab-visual.ab-jev.j-final svg *{animation:none!important}
+.ab-visual.ab-jev.j-final .anim{opacity:1;transform:none}
+.ab-current .hl{color:#6ea8fe}
+  /* 장비 장면: 선과 면으로 그린 장비, 포트·케이블·상태등 */
+.ab-visual.ab-jev .sc-scene{width:100%;height:auto;display:block}
+.ab-visual.ab-jev .sc-scene text{font-family:inherit}
+.ab-visual.ab-jev .sc-dev-body{fill:#1c2129;stroke:#3d4655;stroke-width:1.5}
+.ab-visual.ab-jev .sc-dev-face{fill:#10141a;stroke:#2a303a;stroke-width:1}
+.ab-visual.ab-jev .sc-dev-line{stroke:#39424f;stroke-width:1.5}
+.ab-visual.ab-jev .sc-port{fill:#0a0d11;stroke:#4c5768;stroke-width:1.5}
+.ab-visual.ab-jev .sc-port-hot{fill:none;stroke:var(--accent);stroke-width:2}
+.ab-visual.ab-jev .sc-led{fill:#39414e}
+.ab-visual.ab-jev .sc-led-on{fill:var(--green)} .sc-led-amber{fill:var(--amber)} .sc-led-red{fill:var(--red)} .sc-led-blue{fill:var(--accent)}
+.ab-visual.ab-jev .sc-txt{fill:var(--text);font-size:22px;font-weight:600}
+.ab-visual.ab-jev .sc-txt-s{fill:var(--text);font-size:19px;font-weight:600}
+.ab-visual.ab-jev .sc-chip-t{fill:var(--text);font-size:18.5px;font-weight:600}
+.ab-visual.ab-jev .sc-sub{fill:var(--muted);font-size:17px}
+.ab-visual.ab-jev .sc-mono{fill:#b7bdc7;font-family:ui-monospace,Menlo,monospace;font-size:18px}
+.ab-visual.ab-jev .sc-big-t{font-size:46px;font-weight:700;fill:var(--text)}
+.ab-visual.ab-jev .sc-hot-t{fill:var(--accent)} .sc-bad-t{fill:var(--red)} .sc-ok-t{fill:var(--green)}
+.ab-visual.ab-jev .sc-amber-t{fill:var(--amber)} .sc-dim-t{fill:var(--muted)}
+.ab-visual.ab-jev .sc-cable{stroke:var(--accent);stroke-width:5;fill:none;stroke-linecap:round}
+.ab-visual.ab-jev .sc-plug{fill:#2a303a;stroke:var(--accent);stroke-width:1.5}
+.ab-visual.ab-jev .sc-link{stroke:#4c5768;stroke-width:2.5;fill:none}
+.ab-visual.ab-jev .sc-gate{stroke:var(--red);stroke-width:3;stroke-linecap:round}
+.ab-visual.ab-jev .sc-chip-r{fill:#161a20;stroke:#3d4655;stroke-width:1.5}
+.ab-visual.ab-jev .sc-chip-hot{stroke:var(--accent)} .sc-chip-bad{stroke:var(--red)}
+.ab-visual.ab-jev .sc-chip-ok{stroke:var(--green)} .sc-chip-amber{stroke:var(--amber)}
+.ab-visual.ab-jev .sc-zone{fill:rgba(255,255,255,.015);stroke:#39424f;stroke-width:1.5;stroke-dasharray:6 5}
+.ab-visual.ab-jev .sc-zone-bad{stroke:var(--red)}
+.ab-visual.ab-jev .sc-panel{fill:#12161c;stroke:#2a303a;stroke-width:1.5}
+.ab-visual.ab-jev .sc-panel-hot{stroke:var(--accent)}
+.ab-visual.ab-jev .sc-shield{fill:rgba(110,168,254,.12);stroke:var(--accent);stroke-width:2}
+.ab-visual.ab-jev .sc-bell{fill:rgba(217,164,65,.14);stroke:var(--amber);stroke-width:2}
+.ab-visual.ab-jev .sc-underline{fill:var(--accent)}
+.ab-visual.ab-jev .sc-scanbar{fill:var(--accent);opacity:0}
+.ab-visual.ab-jev .sc-gap-row{fill:rgba(217,164,65,.08);stroke:var(--amber);stroke-width:1}
+.ab-visual.ab-jev .anim{transform-box:fill-box}
+.ab-visual.ab-jev .a-sweep{transform-origin:left center}
+.ab-visual.ab-jev .a-gate,.ab-visual.ab-jev .a-bell{transform-origin:top center}
+
+.ab-visual.ab-jev .a-rise{animation:riseIn .55s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-slide-l{animation:slideL .7s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-slide-r{animation:slideR .7s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-drop{animation:dropIn .6s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-pop{animation:popIn .5s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-packet{animation:packet calc(.95s/var(--speed,1)) ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-packet-slow{animation:packet calc(3.1s/var(--speed,1)) ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-bar{transform-origin:bottom center}
+.ab-visual.ab-jev .a-bar{animation:barGrow calc(.8s/var(--speed,1)) ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-wait{animation:waitPulse 1.1s ease 3;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+  @keyframes barGrow{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
+  @keyframes waitPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.ab-visual.ab-jev .a-packet-y{animation:packetY calc(.95s/var(--speed,1)) ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-bounce{animation:bounceBack calc(1.5s/var(--speed,1)) ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-plug{animation:plugIn calc(1.05s/var(--speed,1)) cubic-bezier(.25,.8,.3,1) both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-led{animation:ledOn .35s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-blink{animation:ledBlink .55s ease 3;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-scan{animation:scanMove calc(1.5s/var(--speed,1)) ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-dim{animation:dimOut .85s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-sweep{animation:sweepX .7s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-draw{animation:drawLine calc(1s/var(--speed,1)) ease both;animation-delay:calc(var(--d,0s)/var(--speed,1));stroke-dasharray:700}
+.ab-visual.ab-jev .a-gate{animation:gateIn .6s ease both;animation-delay:calc(var(--d,0s)/var(--speed,1))}
+.ab-visual.ab-jev .a-bell{animation:popIn .5s ease both,bellShake .55s ease 2;
+    animation-delay:calc(var(--d,0s)/var(--speed,1)),calc((var(--d,0s) + .5s)/var(--speed,1))}
+.ab-visual.ab-jev .a-alarm{animation:popIn .5s ease both,shakeX .45s ease 2;
+    animation-delay:calc(var(--d,0s)/var(--speed,1)),calc((var(--d,0s) + .5s)/var(--speed,1))}
+.ab-visual.ab-jev .a-check{animation:popIn .5s ease both,dimOut .85s ease both;
+    animation-delay:calc(var(--d,0s)/var(--speed,1)),calc((var(--d,0s) + 1.75s)/var(--speed,1))}
+  @keyframes slideL{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
+  @keyframes slideR{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+  @keyframes dropIn{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
+  @keyframes packet{from{opacity:0;transform:translateX(var(--dx,-180px))}18%{opacity:1}to{opacity:1;transform:none}}
+  @keyframes packetY{from{opacity:0;transform:translateY(var(--dy,-90px))}18%{opacity:1}to{opacity:1;transform:none}}
+  @keyframes bounceBack{0%{opacity:0;transform:none}15%{opacity:1}52%{transform:translateX(var(--dx,60px))}
+    68%{transform:translateX(calc(var(--dx,60px) - 16px))}100%{opacity:1;transform:none}}
+  @keyframes plugIn{from{transform:translateX(-74px)}72%{transform:translateX(5px)}to{transform:none}}
+  @keyframes ledOn{from{fill:#39414e}to{fill:var(--green)}}
+  @keyframes ledBlink{0%,100%{fill:var(--green)}50%{fill:#39414e}}
+  @keyframes scanMove{0%{opacity:0;transform:translateY(0)}15%,85%{opacity:.9}100%{opacity:0;transform:translateY(var(--dy,64px))}}
+  @keyframes sweepX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes drawLine{from{stroke-dashoffset:700}to{stroke-dashoffset:0}}
+  @keyframes gateIn{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
+  @keyframes bellShake{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
+  @keyframes shakeX{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+@media (prefers-reduced-motion: reduce){.ab-visual.ab-jev .subscene.on,.ab-visual.ab-jev .anim{animation:none!important;opacity:1!important;transform:none!important}}
+.ab-visual.ab-jev .bar-track{fill:#12161c;stroke:#2a303a;stroke-width:1.5}.ab-visual.ab-jev .bar-fill{fill:var(--accent)}.ab-visual.ab-jev .bar-fill-amber{fill:var(--amber)}.ab-visual.ab-jev .bar-fill-red{fill:var(--red)}.ab-visual.ab-jev .bar-fill-green{fill:var(--green)}.ab-visual.ab-jev .thresh{stroke:var(--amber);stroke-width:3;stroke-dasharray:6 5;stroke-linecap:round}.ab-visual.ab-jev .gate{stroke:var(--red);stroke-width:3;stroke-linecap:round}.ab-visual.ab-jev .strike{stroke:var(--red);stroke-width:3;stroke-linecap:round}
 </style>
 
 <div class="ab-wrap" id="ab-wrap">
@@ -447,7 +592,7 @@ order: 1
 
 <script>
 (function(){
-var TRACKS=[{"id": "score-evidence-vim", "title": "점수는 쌓고, 증거는 남기고, 파일은 함부로 열지 않기", "summary": "리스크 스코어로 나눠 대응하기, 장애 대응에서 증거 남기기, Vim modeline 취약점 확인하기", "date": "2027-01-01", "topic": "탐지와 대응", "audio": "/assets/audio/score-evidence-vim.mp3.b64", "duration_seconds": 60.88, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "오늘은 세 가지를 이야기할게요. 점수는 쌓고, 증거는 남기고, 파일은 함부로 열지 않기예요.", "start": 0, "end": 6.63, "duration": 6.63, "visual": {"type": "title_card", "title": "오늘의 세 가지", "description": "내레이션 구간마다 장면이 바뀐다", "content": "점수는 쌓고, 증거는 남기고, 파일은 함부로 열지 않기", "scenes": [{"title": "세 가지 제목"}, {"title": "세 가지 한눈에", "at": 3.2}]}}, {"index": 1, "text": "먼저 리스크 스코어예요. 한 번 틀렸다고 바로 막지 않고, 이상한 신호를 하나씩 점수로 쌓아요.", "start": 6.98, "end": 12.83, "duration": 5.85, "visual": {"type": "diagram", "title": "리스크 스코어, 신호를 쌓는다", "description": "내레이션 구간마다 장면이 바뀐다", "content": "신호 → 점수", "scenes": [{"title": "한 번 틀려도 바로 막지 않기"}, {"title": "신호가 쌓여 점수가 오른다", "at": 2.92}]}}, {"index": 2, "text": "점수가 낮으면 통과, 중간이면 추가 확인, 높으면 지연과 제한, 아주 높으면 차단으로 나눠요.", "start": 13.18, "end": 19.54, "duration": 6.36, "visual": {"type": "diagram", "title": "점수 구간마다 대응이 다르다", "description": "내레이션 구간마다 장면이 바뀐다", "content": "통과 · 추가 확인 · 지연과 제한 · 차단", "scenes": [{"title": "낮으면 통과, 중간이면 추가 확인"}, {"title": "높으면 제한, 아주 높으면 차단", "at": 3.18}]}}, {"index": 3, "text": "다음은 장애 대응이에요. 급할수록 먼저 지금 상태를 기록하고, 영향 범위를 확인해요.", "start": 19.89, "end": 25.85, "duration": 5.96, "visual": {"type": "diagram", "title": "장애 대응, 먼저 기록하고 범위 확인", "description": "내레이션 구간마다 장면이 바뀐다", "content": "상태 기록 → 영향 범위", "scenes": [{"title": "장애 순간, 지금 상태 기록"}, {"title": "영향 범위 확인", "at": 3.0}]}}, {"index": 4, "text": "고친 뒤에는 무엇을 언제 바꿨는지 남겨야 해요. 증거가 없으면 같은 장애를 또 겪어요.", "start": 26.2, "end": 33.81, "duration": 7.61, "visual": {"type": "diagram", "title": "무엇을 언제 바꿨는지 남기기", "description": "내레이션 구간마다 장면이 바뀐다", "content": "변경 기록 = 증거", "scenes": [{"title": "언제 무엇을 바꿨나"}, {"title": "증거를 남겨 반복 막기", "at": 3.8}]}}, {"index": 5, "text": "대응 순서를 미리 적어 두면, 당황한 순간에도 빠뜨리지 않고 움직일 수 있어요.", "start": 34.16, "end": 41.13, "duration": 6.97, "visual": {"type": "diagram", "title": "대응 순서를 미리 적어 두기", "description": "내레이션 구간마다 장면이 바뀐다", "content": "체크리스트", "scenes": [{"title": "미리 적어 둔 대응 순서"}, {"title": "단계대로 빠뜨리지 않기", "at": 3.5}]}}, {"index": 6, "text": "마지막은 Vim이에요. 모르는 파일을 터미널 Vim으로 열면, 파일 안 설정이 명령을 실행할 수 있어요.", "start": 41.48, "end": 45.09, "duration": 3.61, "visual": {"type": "diagram", "title": "모르는 파일을 Vim으로 열면", "description": "내레이션 구간마다 장면이 바뀐다", "content": "파일 열기 → 명령 실행", "scenes": [{"title": "모르는 파일을 Vim으로 열면 명령 실행"}]}}, {"index": 7, "text": "modeline이 켜져 있으면 README 같은 이름이어도 안심할 수 없어요.", "start": 45.44, "end": 49.61, "duration": 4.17, "visual": {"type": "diagram", "title": "modeline이 켜져 있으면", "description": "내레이션 구간마다 장면이 바뀐다", "content": "README여도 안심 금지", "scenes": [{"title": "modeline이 켜져 있으면 README도 안심 금지"}]}}, {"index": 8, "text": ":set modeline? 로 확인하고, 켜져 있으면 set nomodeline으로 꺼 두세요.", "start": 49.96, "end": 54.82, "duration": 4.86, "visual": {"type": "diagram", "title": "modeline 확인하고 끄기", "description": "내레이션 구간마다 장면이 바뀐다", "content": ":set modeline? → set nomodeline", "scenes": [{"title": "확인하고 nomodeline으로 끄기"}]}}, {"index": 9, "text": "정리하면, 점수는 쌓고 증거는 남기고 파일은 함부로 열지 않기예요.", "start": 55.17, "end": 60.7, "duration": 5.53, "visual": {"type": "title_card", "title": "오늘 핵심 정리", "description": "내레이션 구간마다 장면이 바뀐다", "content": "점수 · 증거 · 파일", "scenes": [{"title": "점수 · 증거 · 파일 한눈에 정리"}]}}], "related": "", "related_title": ""},{"id": "slow-hidden-erased", "title": "느린 요청, 가려진 숫자, 지워진 이름", "summary": "슬로우로리스의 느린 연결, 헬스 체크가 가린 p95 숫자, sudo 뒤에 지워지는 원래 사용자 이름", "date": "2026-12-28", "topic": "탐지와 대응", "audio": "/assets/audio/slow-hidden-erased.mp3.b64", "duration_seconds": 88.05, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 느린 요청, 가려진 숫자, 지워진 이름, 세 가지를 이야기할게요. 전부 눈에 잘 안 보여서 놓치기 쉬워요.", "keywords": ["느린 요청", "가려진 숫자", "지워진 이름"], "start": 0.0, "end": 9.4, "duration": 9.4, "visual": {"type": "title_card", "title": "느린 요청, 가려진 숫자, 지워진 이름", "description": "세 패널이 순서대로 등장한다", "content": "느린 요청 · 가려진 숫자 · 지워진 이름"}}, {"index": 1, "text": "먼저 슬로우로리스예요. 연결만 열어 두고 요청 헤더를 아주 천천히 한 줄씩 보내요. 요청이 안 끝나니 서버는 계속 기다려요.", "keywords": ["슬로우로리스", "요청 헤더", "계속 기다려요"], "start": 9.75, "end": 19.39, "duration": 9.64, "visual": {"type": "diagram", "title": "슬로우로리스, 헤더를 천천히 보낸다", "description": "헤더 칩이 느린 패킷으로 이동하고 서버가 기다린다", "content": "헤더 한 줄씩 → 서버 대기"}}, {"index": 2, "text": "이런 연결이 쌓이면 서버 자리가 차서 정상 사용자가 못 들어와요. 오래 열려 있는데 끝나지 않은 연결 수를 봐야 해요.", "keywords": ["정상 사용자", "오래 열려 있는데 끝나지 않은 연결"], "start": 19.74, "end": 27.18, "duration": 7.44, "visual": {"type": "diagram", "title": "느린 연결이 서버 자리를 채운다", "description": "연결 슬롯이 차고 정상 사용자가 튕긴다", "content": "느린 연결 누적 → 자리 없음"}}, {"index": 3, "text": "다음은 숫자예요. p95는 응답 시간을 줄 세웠을 때 95% 지점의 값인데, 빠른 헬스 체크 요청이 자주 섞여 들어와요.", "keywords": ["p95", "헬스 체크"], "start": 27.53, "end": 36.73, "duration": 9.2, "visual": {"type": "diagram", "title": "헬스 체크가 p95에 섞인다", "description": "빠른 헬스 체크 막대 사이에 느린 사용자 막대", "content": "헬스 체크 반복 + 사용자 요청"}}, {"index": 4, "text": "그러면 p95는 괜찮아 보여도 실제 사용자의 느린 요청은 가려져요. 헬스 체크는 빼고 따로 재야 해요.", "keywords": ["p95", "가려져요", "따로 재야"], "start": 37.08, "end": 44.56, "duration": 7.48, "visual": {"type": "diagram", "title": "p95는 괜찮아 보여도 사용자는 느리다", "description": "포함과 실제 사용자 패널 비교", "content": "헬스 체크 빼고 따로 재기"}}, {"index": 5, "text": "마지막은 이름이에요. sudo su -로 root 셸을 열면 원래 사용자 이름이 지워지고, sudo -i로 열면 이름이 남아요.", "keywords": ["sudo su -", "sudo -i", "원래 사용자 이름"], "start": 44.91, "end": 53.55, "duration": 8.64, "visual": {"type": "diagram", "title": "sudo su -와 sudo -i, 이름이 남는가", "description": "SUDO_USER가 지워지는 쪽과 남는 쪽", "content": "sudo su - 지워짐 / sudo -i 남음"}}, {"index": 6, "text": "그런데 둘 다 root 셸 안에서 친 명령은 하나씩 로그에 남지 않아요. 셸을 열었다는 기록만 남아요.", "keywords": ["root 셸", "로그에 남지 않아요"], "start": 53.9, "end": 61.18, "duration": 7.28, "visual": {"type": "log_screen", "title": "root 셸 안 명령은 로그에 없다", "description": "셸 열림 기록과 명령 기록 없음 구간", "content": "셸 열림 기록만 남음"}}, {"index": 7, "text": "명령까지 남기려면 sudo 뒤에 명령을 붙여 쓰는 편이 나아요. root 셸이 꼭 필요하면 이름이 남는 sudo -i가 나아요.", "keywords": ["sudo 뒤에 명령", "sudo -i"], "start": 61.53, "end": 69.53, "duration": 8.0, "visual": {"type": "diagram", "title": "sudo 뒤에 명령을 붙이면 남는다", "description": "명령마다 로그 체크가 쌓인다", "content": "sudo + 명령 → 명령마다 기록"}}, {"index": 8, "text": "정리하면 세 가지 다 같은 문제예요. 느려서, 숫자에 가려서, 이름이 지워져서 안 보여요. 안 보이는 구간부터 찾아야 해요.", "keywords": ["안 보이는 구간"], "start": 69.88, "end": 78.84, "duration": 8.96, "visual": {"type": "diagram", "title": "안 보이는 구간이 어디인지 찾기", "description": "느려서, 가려서, 지워져서 안 보이는 세 패널", "content": "안 보이는 구간부터 찾기"}}, {"index": 9, "text": "오늘 핵심은 하나예요. 경보가 조용하다고 안전한 게 아니에요. 느린 연결, 가려진 숫자, 지워진 이름을 확인해 보세요.", "keywords": ["느린 연결", "가려진 숫자", "지워진 이름"], "start": 79.19, "end": 87.83, "duration": 8.64, "visual": {"type": "title_card", "title": "조용하다고 안전한 게 아니다", "description": "세 가지 확인 칩과 종", "content": "느린 연결 · p95 · sudo 이름 확인"}}], "related": "", "related_title": ""},{"id": "seen-and-left", "title": "보이는 것과 남는 것", "summary": "IDS와 IPS가 무엇을 보고 막는지, 그리고 HTTPS 주소에 넣은 토큰이 왜 로그에 남는지 짧게 정리한다.", "date": "2026-12-25", "topic": "탐지와 대응", "audio": "/assets/audio/seen-and-left.mp3.b64", "duration_seconds": 83.21, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 보이는 것과 남는 것, 두 가지를 이야기할게요. 경보를 보는 장비와, 로그에 남는 토큰 이야기예요.", "keywords": ["보이는 것", "남는 것", "경보", "토큰"], "start": 0.0, "end": 8.56, "duration": 8.56, "visual": {"type": "title_card", "title": "보이는 것과 남는 것", "description": "제목 카드 아래 왼쪽에는 관제 모니터와 경보 종, 오른쪽에는 터미널 로그 화면이 나란히 rise로 등장한다. 가운데 보이는 것 칩과 남는 것 칩이 순서대로 pop으로 뜨고 밑줄이 sweep으로 그어진다. 작은 원형 흐름 점은 쓰지 않는다.", "content": "보이는 것과 남는 것"}}, {"index": 1, "text": "먼저 아이디에스예요. 네트워크를 지나가는 트래픽을 복사해서 보고, 이상한 패턴이 있으면 경보를 울려요. 직접 막지는 않아요.", "keywords": ["아이디에스", "복사해서 보고", "경보", "직접 막지는 않아요"], "start": 8.91, "end": 17.35, "duration": 8.44, "visual": {"type": "diagram", "title": "IDS는 보고 경보를 울린다", "description": "왼쪽 노트북에서 서버로 가는 연결선 옆에 IDS 장비 박스가 붙고, 복사된 트래픽 칩이 packet으로 IDS 화면으로 이동한다. 탐지 룰 칩이 뜨고 종이 bell 애니메이션으로 흔들리며 경보 칩이 pop으로 등장한다. 원래 연결선은 그대로 이어진다.", "content": "트래픽 복사 → 패턴 확인 → 경보"}}, {"index": 2, "text": "아이피에스는 다릅니다. 트래픽이 지나가는 길목에 서서, 공격으로 판단하면 그 자리에서 바로 차단해요.", "keywords": ["아이피에스", "길목", "바로 차단"], "start": 17.7, "end": 24.98, "duration": 7.28, "visual": {"type": "diagram", "title": "IPS는 길목에서 차단한다", "description": "노트북과 웹 서버 사이 길목에 IPS 방패 장비가 서 있다. 침입 시도 칩이 packet으로 IPS 쪽으로 이동하다가 bounce로 튕겨 돌아오고, 차단 칩이 빨갛게 pop으로 뜬다. 정상 요청 칩은 게이트를 지나 서버로 통과한다.", "content": "침입 시도 → IPS 판단 → 차단"}}, {"index": 3, "text": "그래서 아이피에스는 잘못 판단하면 정상 업무까지 끊을 수 있어요. 어디에 두고, 얼마나 엄격하게 막을지가 중요해요.", "keywords": ["잘못 판단", "정상 업무", "엄격하게"], "start": 25.33, "end": 33.29, "duration": 7.96, "visual": {"type": "diagram", "title": "잘못 막으면 업무도 끊긴다", "description": "IPS 게이트 앞에서 정상 업무 칩과 침입 시도 칩이 나란히 멈춘다. 기준선 슬라이더가 엄격 쪽으로 이동하자 정상 업무 칩까지 빨간 X와 함께 막히고, 업무 중단 칩이 amber로 뜬다. 슬라이더를 되돌리면 정상 칩만 초록 체크와 함께 통과한다.", "content": "너무 엄격하면 정상 업무도 차단"}}, {"index": 4, "text": "야간 근무 중인 관제 분석가는 이 경보를 보고 판단해요. 진짜 공격인지, 평소와 다른 정상인지 맥락을 같이 확인하죠.", "keywords": ["야간 근무", "관제 분석가", "맥락"], "start": 33.64, "end": 41.92, "duration": 8.28, "visual": {"type": "log_screen", "title": "야간 근무와 경보 판단", "description": "어두운 관제 모니터 화면에 경보 로그 줄이 차례로 쌓이고, 분석가 자리 옆 시계 칩이 새벽 시간을 가리킨다. 경보 줄 아래 평소 접속 기록 줄이 나타나 두 줄이 나란히 강조되며, 맥락 확인 칩이 pop으로 뜬다.", "content": "02:13 경보 발생\n평소 접속 기록과 비교"}}, {"index": 5, "text": "이제 남는 것 이야기예요. 에이치티티피에스 주소 뒤에 붙는 쿼리스트링은, 오가는 동안에는 암호화돼서 중간에서 읽을 수 없어요.", "keywords": ["쿼리스트링", "암호화", "중간에서 읽을 수 없어요"], "start": 42.27, "end": 50.75, "duration": 8.48, "visual": {"type": "diagram", "title": "오가는 동안은 암호화된다", "description": "브라우저 노트북에서 웹 서버로 주소 칩이 packet 이동하고, 연결선 위에 자물쇠 방패가 pop으로 뜬다. 중간 지점의 눈 모양 대신 읽기 불가 칩이 회색으로 흐려지며 dim 처리되고, 주소 칩은 그대로 서버에 도착한다.", "content": "브라우저 → 암호화된 연결 → 웹 서버"}}, {"index": 6, "text": "그런데 주소 전체는 서버 접근 로그와 브라우저 기록에 그대로 남아요. 암호화는 오가는 동안만 지켜 주거든요.", "keywords": ["접근 로그", "브라우저 기록", "그대로 남아요"], "start": 51.1, "end": 58.42, "duration": 7.32, "visual": {"type": "log_screen", "title": "주소는 로그에 남는다", "description": "웹 서버 터미널 로그 화면에 접근 로그 줄이 mono로 나타나고, 주소 전체가 들어간 부분이 파란 밑줄 sweep으로 강조된다. 아래 브라우저 기록 패널에도 같은 주소 줄이 복사되어 쌓인다.", "content": "GET /callback?token=... 200\n브라우저 기록에도 같은 주소"}}, {"index": 7, "text": "그래서 토큰을 쿼리에 넣으면, 로그를 볼 수 있는 사람에게는 토큰이 그대로 보여요. 암호화와 상관없는 문제예요.", "keywords": ["토큰을 쿼리", "그대로 보여요", "암호화와 상관없는"], "start": 58.77, "end": 66.21, "duration": 7.44, "visual": {"type": "log_screen", "title": "토큰이 로그에 보인다", "description": "터미널 접근 로그 줄에서 token 뒤 값이 빨갛게 강조되고 확대 칩으로 pop 등장한다. 옆 관제 모니터의 로그 조회 화면에도 같은 토큰 값이 그대로 표시되며, 토큰 노출 칩이 amber로 뜬다.", "content": "?token=abc123... → 로그에서 그대로 보임"}}, {"index": 8, "text": "토큰은 주소가 아니라 헤더에 넣는 편이 나아요. 로그에 주소를 남길 때도 토큰 부분은 가려서 기록해야 해요.", "keywords": ["헤더", "가려서 기록"], "start": 66.56, "end": 73.92, "duration": 7.36, "visual": {"type": "diagram", "title": "토큰은 헤더에, 로그는 가려서", "description": "요청 패널이 주소 줄과 헤더 줄로 나뉘어 등장한다. 토큰 칩이 주소 줄에서 헤더 줄로 slide 이동하고, 아래 로그 줄의 토큰 값은 별표로 바뀌며 가려짐 칩이 초록으로 뜬다.", "content": "Authorization 헤더에 토큰 / 로그에서는 마스킹"}}, {"index": 9, "text": "정리하면, 경보가 무엇을 봤는지와 로그에 무엇이 남았는지를 같이 봐야 해요. 보이는 것과 남는 것, 둘 다 확인해 보세요.", "keywords": ["무엇을 봤는지", "무엇이 남았는지", "둘 다 확인"], "start": 74.27, "end": 82.99, "duration": 8.72, "visual": {"type": "title_card", "title": "보이는 것과 남는 것, 둘 다 보기", "description": "관제 모니터 왼쪽에는 경보 목록, 오른쪽에는 접근 로그가 나란히 뜨고 두 패널 사이 연결선이 draw로 그어진다. 마지막에 보이는 것과 남는 것 칩이 pop으로 등장하고 제목 밑줄이 sweep으로 그어진다.", "content": "경보가 본 것 + 로그에 남은 것"}}], "related": "", "related_title": ""},{"id": "christmas-share-link", "title": "크리스마스 특집: 사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까", "summary": "가족 사진 앨범 링크를 보낼 때 나만 보기, 정한 사람만, 링크가 있는 누구나 설정이 어떻게 다른지 짧게 정리한다.", "date": "2026-12-25", "topic": "탐지와 대응", "audio": "/assets/audio/christmas-share-link.mp3.b64", "duration_seconds": 81.97, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 크리스마스에 가족 사진을 찍고 앨범 링크를 단톡방에 보내는 일, 많죠. 오늘은 그 링크 하나에 숨어 있는 공유 설정을 이야기할게요.", "keywords": ["가족 사진", "앨범 링크", "공유 설정"], "start": 0.0, "end": 9.76, "duration": 9.76, "visual": {"type": "title_card", "title": "크리스마스 가족 사진 링크", "description": "제목 카드 아래 스마트폰 채팅 화면이 뜨고, 가족 사진 앨범 카드와 링크 칩이 순서대로 나타난 뒤 단톡방 말풍선 쪽으로 slideR 이동한다. 작은 원형 점은 쓰지 않고 칩과 말풍선만 움직인다.", "content": "사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까"}}, {"index": 1, "text": "링크를 보냈다는 것과 볼 수 있는 사람을 정했다는 건 다른 일이에요. 공유 권한은 보통 나만 보기, 정한 사람만, 링크가 있는 누구나로 나뉘어요.", "keywords": ["볼 수 있는 사람", "나만 보기", "정한 사람만", "링크가 있는 누구나"], "start": 10.11, "end": 20.31, "duration": 10.2, "visual": {"type": "diagram", "title": "공유 권한 세 가지", "description": "관제 모니터 안에 세 패널이 왼쪽부터 pop으로 등장한다. 나만 보기에는 자물쇠 방패, 정한 사람만에는 초대 계정 칩 두 개, 링크가 있는 누구나에는 링크 칩과 열린 게이트가 그려진다.", "content": "나만 보기 / 정한 사람만 / 링크가 있는 누구나"}}, {"index": 2, "text": "나만 보기는 내 계정으로 로그인해야 열려요. 링크를 다른 사람에게 보내도 그 사람은 막히죠.", "keywords": ["나만 보기", "로그인", "막히죠"], "start": 20.66, "end": 27.42, "duration": 6.76, "visual": {"type": "diagram", "title": "나만 보기에서 막히는 링크", "description": "왼쪽 노트북에서 링크 칩이 packet으로 앨범 서버 쪽으로 이동하다가 빨간 게이트 앞에서 bounce로 튕겨 돌아온다. 서버 화면에는 내 계정만 허용 칩이 뜬다.", "content": "링크 전달 → 로그인 확인 → 차단"}}, {"index": 3, "text": "정한 사람만은 초대받은 계정만 열 수 있어요. 링크가 전달돼도 초대받지 않은 사람은 들어오지 못해요.", "keywords": ["정한 사람만", "초대받은 계정", "들어오지 못해요"], "start": 27.77, "end": 34.89, "duration": 7.12, "visual": {"type": "diagram", "title": "초대 계정만 통과", "description": "앨범 서버 앞에 계정 칩 세 개가 차례로 packet 이동한다. 초대받은 두 칩은 초록 체크와 함께 통과하고, 초대받지 않은 칩은 빨간 게이트에서 멈춘다.", "content": "초대 계정 ✓ / 초대받지 않은 계정 ✕"}}, {"index": 4, "text": "문제는 링크가 있는 누구나예요. 로그인하지 않아도 링크만 있으면 열리고, 전달받은 사람도 그대로 볼 수 있어요.", "keywords": ["링크가 있는 누구나", "로그인하지 않아도", "전달받은 사람"], "start": 35.24, "end": 42.6, "duration": 7.36, "visual": {"type": "diagram", "title": "링크만 있으면 열리는 앨범", "description": "링크 칩이 단톡방 노트북에서 다른 노트북, 또 다른 스마트폰으로 packet 이동하며 각 화면에 같은 가족 사진 앨범이 열린다. 마지막 화면 아래 어디까지 퍼졌는지 알 수 없음 칩이 amber로 뜬다.", "content": "링크 전달 → 로그인 없이 열림 → 또 전달"}}, {"index": 5, "text": "링크 주소가 길고 복잡해도 마찬가지예요. 맞히기 어렵다는 뜻이지, 권한을 확인한다는 뜻은 아니거든요.", "keywords": ["길고 복잡", "권한을 확인"], "start": 42.95, "end": 50.35, "duration": 7.4, "visual": {"type": "log_screen", "title": "긴 링크와 권한 확인은 다르다", "description": "터미널 화면에 긴 공유 주소 줄이 mono로 나타나고, 아래 권한 확인 없음 줄이 빨갛게 강조된다. 주소 줄은 흐려지고 권한 확인 줄 아래 파란 밑줄이 sweep으로 그어진다.", "content": "https://example.com/a/very-long-random-link\n권한 확인: 없음"}}, {"index": 6, "text": "보기 권한과 편집 권한도 나눠야 해요. 필요한 만큼만 여는 최소 권한이 핵심이에요. 볼 사람에게는 보기만 주세요.", "keywords": ["보기 권한", "편집 권한", "최소 권한"], "start": 50.7, "end": 59.1, "duration": 8.4, "visual": {"type": "diagram", "title": "보기와 편집 나누기", "description": "왼쪽 패널에는 눈 모양 대신 보기 칩과 사진 앨범, 오른쪽 패널에는 편집 칩과 삭제 경고가 나뉘어 등장한다. 가운데 최소 권한 칩이 pop으로 뜨고 편집 쪽 게이트가 닫힌다.", "content": "보기만 / 편집은 고칠 사람에게만 / 최소 권한"}}, {"index": 7, "text": "다 쓴 공유는 끄는 게 좋아요. 다만 이미 내려받은 파일은 공유를 꺼도 회수할 수 없어요.", "keywords": ["공유는 끄는", "내려받은 파일", "회수할 수 없어요"], "start": 59.45, "end": 65.45, "duration": 6.0, "visual": {"type": "diagram", "title": "공유를 꺼도 남은 파일", "description": "공유 스위치 칩이 켜짐에서 꺼짐으로 바뀌고 링크 게이트가 gate 애니메이션으로 닫힌다. 오른쪽 노트북 안 내려받은 사진 파일 칩은 그대로 남아 amber 밑줄이 그어진다.", "content": "공유 끄기 → 링크 차단 / 내려받은 파일은 남음"}}, {"index": 8, "text": "누가 언제 열었는지 볼 수 있는 기록을 접근 로그라고 해요. 정한 사람만으로 열면 이 기록을 확인하기 쉬워요.", "keywords": ["접근 로그", "누가 언제"], "start": 65.8, "end": 73.24, "duration": 7.44, "visual": {"type": "log_screen", "title": "접근 로그 확인", "description": "터미널 로그 화면에 계정과 시간 줄이 차례로 쌓인다. 초대 계정 줄은 초록 체크, 알 수 없는 접근 줄은 amber로 강조되고 아래 접근 로그 칩이 뜬다.", "content": "19:02 family-account 열람 ✓\n19:05 family-account 열람 ✓\n19:11 unknown 열람 ⚠"}}, {"index": 9, "text": "관제에서는 외부 공유가 켜진 파일과 접근 기록을 함께 봐요. 크리스마스 사진도 보내기 전에 설정 한 번만 확인해 보세요.", "keywords": ["외부 공유", "접근 기록", "설정 한 번만 확인"], "start": 73.59, "end": 81.75, "duration": 8.16, "visual": {"type": "title_card", "title": "보내기 전에 설정 확인", "description": "관제 모니터 왼쪽에는 외부 공유 파일 목록, 오른쪽에는 접근 로그가 나란히 뜨고 두 패널 사이 연결선이 draw로 그어진다. 마지막에 보내기 전에 설정 확인 칩이 pop으로 등장한다.", "content": "외부 공유 + 접근 기록을 함께 보기"}}], "related": "/security/share-link-permission/", "related_title": "관련 글: 사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까"},{"id": "open-door-is-quiet", "title": "열린 문은 조용하다", "summary": "관리자 경로 로그에서 404 반복보다 200 성공 접근을 먼저 봐야 하는 이유와 NAC 격리, 셀프호스팅 탐지 도구", "date": "2026-12-24", "topic": "탐지와 대응", "audio": "/assets/audio/open-door-is-quiet.mp3.b64", "duration_seconds": 85.73, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 웹 서버 로그를 볼 때, 시끄러운 기록보다 조용한 기록이 더 위험할 수 있다는 이야기를 할게요.", "start": 0.0, "end": 7.32, "duration": 7.32, "visual": {"type": "title_card", "title": "열린 문은 조용하다", "description": "제목 카드와 함께 오늘 주제를 한 줄로 보여준다.", "content": "404 반복보다 200 성공 접근을 먼저 보자"}}, {"index": 1, "text": "공격자는 관리자 페이지를 찾으려고 여러 주소를 두드려요. 없는 주소는 404, 즉 찾을 수 없다는 기록이 남아요.", "start": 7.67, "end": 15.95, "duration": 8.28, "visual": {"type": "log_screen", "title": "관리자 경로 탐색 로그", "description": "실제 웹 로그처럼 관리자 경로 요청과 404 응답이 반복되는 화면을 보여준다.", "content": "GET /admin/ 404\nGET /phpmyadmin/ 404\nGET /wp-admin/ 404\nGET /manager.html 404"}}, {"index": 2, "text": "그런데 그 사이에 200, 즉 성공했다는 기록이 섞여 있으면 이야기가 달라져요. 두드린 문은 울리고, 열린 문은 조용하거든요.", "start": 16.3, "end": 25.18, "duration": 8.88, "visual": {"type": "log_screen", "title": "404 사이에 섞인 200", "description": "404 목록 중간에 200 응답 한 줄을 강조해서 보여준다.", "content": "GET /admin/ 404\nGET /setup.php 200  ← 성공\nGET /wp-admin/ 404\nGET /setup.php 200  ← 또 성공"}}, {"index": 3, "text": "404가 반복되는 것만으로 경보를 만들면, 정작 성공한 접근을 놓칠 수 있어요. 경로와 상태 코드를 같이 봐야 해요.", "start": 25.53, "end": 34.01, "duration": 8.48, "visual": {"type": "table", "title": "경로와 상태 코드를 같이 보기", "description": "상태 코드만 볼 때와 경로까지 같이 볼 때의 차이를 표로 비교한다.", "content": "보는 방식 | 놓치는 것\n404 반복만 | 성공한 200 접근\n경로 + 상태 코드 | 없음"}}, {"index": 4, "text": "비슷한 생각은 회사 네트워크 입구에서도 써요. 랜 포트에 아무 기기나 꽂으면, 그 기기가 누구인지부터 확인하는 거예요.", "start": 34.36, "end": 42.36, "duration": 8.0, "visual": {"type": "diagram", "title": "랜 포트에 기기를 꽂는 순간", "description": "노트북이 랜 포트에 연결되고 확인 절차로 이어지는 그림을 보여준다.", "content": "기기 연결 → 신원 확인 → 허용 또는 격리"}}, {"index": 5, "text": "이 확인을 맡는 게 NAC예요. 직원, 협력사, 방문객을 나눠서, 기준에 못 미치면 격리된 네트워크로 보내요.", "start": 42.71, "end": 50.63, "duration": 7.92, "visual": {"type": "diagram", "title": "NAC가 기기를 나누는 방식", "description": "직원, 협력사, 방문객, 기준 미달 기기를 서로 다른 네트워크로 나누는 도식을 보여준다.", "content": "직원 → 업무 네트워크\n협력사 → 제한 네트워크\n방문객 → 인터넷만\n기준 미달 → 격리"}}, {"index": 6, "text": "미인가 기기가 붙은 것 자체가 탐지의 시작이고, 격리하는 게 곧 대응이에요. 탐지와 대응이 한 자리에서 이어지는 거죠.", "start": 50.98, "end": 59.06, "duration": 8.08, "visual": {"type": "diagram", "title": "탐지에서 대응까지 한 번에", "description": "미인가 기기 발견, 경보, 격리로 이어지는 흐름을 보여준다.", "content": "미인가 기기 발견 → 경보 → 자동 격리"}}, {"index": 7, "text": "이런 탐지 도구를 직접 운영하는 방법도 있어요. Wazuh는 로그를 모아 경보를 만들고, CrowdSec은 침입 시도를 찾아 차단해요.", "start": 59.41, "end": 68.89, "duration": 9.48, "visual": {"type": "table", "title": "Wazuh와 CrowdSec 역할 나누기", "description": "두 도구의 역할을 표로 나눠 보여준다.", "content": "도구 | 역할\nWazuh | 로그 수집, 탐지, 경보\nCrowdSec | 침입 탐지, 차단"}}, {"index": 8, "text": "다만 직접 운영하면 업데이트와 장애 대응까지 내 몫이에요. 테스트할 땐 빌리고, 돈이 되면 소유하라는 말이 그래서 나와요.", "start": 69.24, "end": 77.48, "duration": 8.24, "visual": {"type": "table", "title": "빌리기와 소유하기", "description": "유료 서비스를 빌릴 때와 직접 운영할 때의 부담 차이를 표로 보여준다.", "content": "방식 | 장점 | 부담\n빌리기 | 바로 시작 | 구독 비용\n소유하기 | 비용 절감 | 운영 책임"}}, {"index": 9, "text": "오늘 핵심은 하나예요. 시끄러운 404보다, 조용히 성공한 200을 먼저 보세요. 열린 문은 조용하니까요.", "start": 77.83, "end": 85.51, "duration": 7.68, "visual": {"type": "title_card", "title": "조용히 성공한 200을 먼저 보자", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "열린 문은 조용하다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}, {"id": "detection-rule-prove-it-wrong", "title": "탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기", "summary": "탐지 룰을 오탐, 미탐, 우회라는 반례 세 가지로 일부러 깨보며 검증하는 방법", "date": "2026-12-24", "topic": "탐지 룰", "audio": "/assets/audio/detection-rule-prove-it-wrong.mp3.b64", "duration_seconds": 80.13, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 보안 관제에서 쓰는 탐지 룰을, 만들었다고 끝내지 않고 틀렸다고 증명해보는 방법을 짧게 이야기할게요.", "start": 0.0, "end": 9.32, "duration": 9.32, "visual": {"type": "title_card", "title": "탐지 룰, 틀렸다고 증명해보기", "description": "제목 카드와 함께 탐지 룰이 무엇인지 한 줄로 보여준다.", "content": "탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙"}}, {"index": 1, "text": "탐지 룰은 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙이에요. 예를 들어 로그인 실패가 짧은 시간에 여러 번 반복되면 경보를 울리는 식이죠.", "start": 9.67, "end": 20.47, "duration": 10.8, "visual": {"type": "log_screen", "title": "로그인 실패 로그 예시", "description": "실제 로그 화면처럼 시간, 계정, 실패 기록이 줄줄이 쌓이는 모습을 보여준다.", "content": "09:01:12 login failed user=admin\n09:01:15 login failed user=admin\n09:01:18 login failed user=admin\n→ 경보: 로그인 실패 반복"}}, {"index": 2, "text": "그런데 룰을 만들었다고 바로 믿으면 안 돼요. 먼저 정상적인 행동에도 경보가 울리는지, 오탐부터 확인해야 해요.", "start": 20.82, "end": 29.14, "duration": 8.32, "visual": {"type": "diagram", "title": "오탐이 생기는 흐름", "description": "정상 행동이 룰에 걸려 경보가 울리는 흐름을 화살표 도식으로 보여준다.", "content": "정상 로그인 → 룰 조건 일치 → 경보 (오탐)"}}, {"index": 3, "text": "오탐이 많으면 진짜 경보가 와도 무시하게 돼요. 그래서 정상 로그를 넣어보고, 경보가 울리면 조건을 좁혀야 해요.", "start": 29.49, "end": 36.85, "duration": 7.36, "visual": {"type": "table", "title": "오탐 줄이기 전후", "description": "조건을 좁히기 전과 후의 경보 개수를 표로 비교한다.", "content": "조건 | 하루 경보 수\n실패 3회 이상 | 120건\n실패 10회 이상 + 외부 IP | 4건"}}, {"index": 4, "text": "다음은 반대쪽이에요. 공격이 있었는데 경보가 안 울리는 미탐을 찾아야 해요.", "start": 37.2, "end": 42.6, "duration": 5.4, "visual": {"type": "diagram", "title": "미탐이 생기는 흐름", "description": "공격 로그가 룰을 지나쳐 경보 없이 통과하는 흐름을 보여준다.", "content": "공격 시도 → 룰 조건 불일치 → 경보 없음 (미탐)"}}, {"index": 5, "text": "미탐은 로그가 아예 안 남을 때도 생겨요. 룰이 조용하다고 안전한 게 아니라, 볼 로그 자체가 없을 수도 있어요.", "start": 42.95, "end": 50.31, "duration": 7.36, "visual": {"type": "log_screen", "title": "로그가 비어 있는 구간", "description": "시간 순서 로그에서 중간 구간이 비어 있는 화면을 보여주며 수집 누락을 짚는다.", "content": "09:00 정상 로그\n09:05 (기록 없음)\n09:10 (기록 없음)\n09:15 정상 로그"}}, {"index": 6, "text": "세 번째는 우회예요. 공격자가 모양만 살짝 바꿔서 룰을 피하는 경우죠.", "start": 50.66, "end": 55.98, "duration": 5.32, "visual": {"type": "table", "title": "같은 공격, 다른 모양", "description": "원래 공격 문자열과 대소문자, 인코딩으로 바꾼 변형을 나란히 보여준다.", "content": "원래 | UNION SELECT\n변형 1 | union select\n변형 2 | %55NION %53ELECT"}}, {"index": 7, "text": "대문자만 찾는 룰은 소문자로 바꾸면 그냥 지나가요. 그래서 같은 뜻인데 모양이 다른 입력도 넣어봐야 해요.", "start": 56.33, "end": 63.65, "duration": 7.32, "visual": {"type": "log_screen", "title": "룰을 지나간 변형 입력", "description": "소문자 변형 입력이 경보 없이 통과한 로그 화면을 보여준다.", "content": "GET /search?q=union select ... 200\n경보: 없음"}}, {"index": 8, "text": "정리하면 순서는 세 가지예요. 정상 로그로 오탐을 보고, 공격 로그로 미탐을 보고, 변형 입력으로 우회를 보는 거예요.", "start": 64.0, "end": 72.6, "duration": 8.6, "visual": {"type": "diagram", "title": "검증 순서 세 가지", "description": "오탐, 미탐, 우회 세 단계를 순서 도식으로 한눈에 보여준다.", "content": "1. 정상 로그 → 오탐 확인\n2. 공격 로그 → 미탐 확인\n3. 변형 입력 → 우회 확인"}}, {"index": 9, "text": "이렇게 일부러 깨보면서 고친 룰이, 그냥 만든 룰보다 훨씬 믿을 만해요. 오늘 이야기는 여기까지예요.", "start": 72.95, "end": 79.91, "duration": 6.96, "visual": {"type": "title_card", "title": "깨보면서 고친 룰이 믿을 만하다", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "탐지 룰은 만들었다고 끝이 아니다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}];
+var TRACKS=[{"id": "jev-probability-judgment", "title": "말 대신 확률로 판단하는 AI", "summary": "클로드와 코덱스 시대가 끝났다는 주장과 Jev를, 보안 관제의 경보 분류·리스크 점수 기준으로 보기", "source": "출처: Diogo Almeida ‘What’s next after RLHF’, TypeSafe AI ‘Introducing System One Models & Jev’ (2026-09-15). 속도·비용 수치는 회사 발표이며 독립 검증 전이에요.", "date": "2027-01-01", "topic": "AI 활용", "audio": "/assets/audio/jev-probability-judgment.mp3.b64", "duration_seconds": 70.73, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "오늘은 “클로드와 코덱스의 시대는 끝났다”는 주장과, 말 대신 확률로 판단한다는 AI 이야기를 할게요.", "start": 0, "end": 7.48, "duration": 7.48, "visual": {"type": "title_card", "title": "말 대신 확률로 판단", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "말 대신 확률로 판단", "scenes": [{"title": "시대는 끝났다? 주장"}, {"title": "말 대신 확률 분포", "at": 3.74}]}}, {"index": 1, "text": "전 OpenAI 연구자 Diogo Almeida는, 오늘의 AI가 사람을 기쁘게 하도록 훈련돼 있다고 말해요.", "start": 7.83, "end": 15.07, "duration": 7.24, "visual": {"type": "diagram", "title": "사람을 기쁘게 하도록 훈련", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "사람을 기쁘게 하도록 훈련", "scenes": [{"title": "그럴듯한 답변"}, {"title": "보이는 것과 맞는 것", "at": 3.62}]}}, {"index": 2, "text": "그래서 틀린 답도 맞는 것처럼 그럴듯하게 보여서, 사람 없이 자동으로 맡기기가 어렵다는 거예요.", "start": 15.42, "end": 21.82, "duration": 6.4, "visual": {"type": "diagram", "title": "틀린 답도 그럴듯하게", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "틀린 답도 그럴듯하게", "scenes": [{"title": "맞는 것처럼 보이는 답"}, {"title": "사람 없이 맡기기 어렵다", "at": 3.2}]}}, {"index": 3, "text": "그가 만든 Jev는 문장을 쓰지 않고, 선택지마다 확률을 매겨 판단만 한다고 해요.", "start": 22.17, "end": 28.29, "duration": 6.12, "visual": {"type": "diagram", "title": "Jev, 판단만 한다", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "Jev, 판단만 한다", "scenes": [{"title": "문장 대신 확률 숫자"}, {"title": "선택지마다 확률", "at": 3.06}]}}, {"index": 4, "text": "다만 속도와 비용 수치는 회사인 TypeSafe AI의 발표이고, 독립 검증은 아직 안 됐어요.", "start": 28.64, "end": 35.36, "duration": 6.72, "visual": {"type": "diagram", "title": "회사 발표, 독립 검증 전", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "회사 발표, 독립 검증 전", "scenes": [{"title": "속도·비용 수치는 회사 발표"}, {"title": "독립 검증은 아직", "at": 3.36}]}}, {"index": 5, "text": "보안 관제에 옮기면, 경보가 정상인지 공격인지 확률로 나눠 보는 분류에 어울릴 수 있어요.", "start": 35.71, "end": 41.87, "duration": 6.16, "visual": {"type": "diagram", "title": "경보 분류에 옮기면", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "경보 분류에 옮기면", "scenes": [{"title": "정상·애매·공격 확률"}, {"title": "공격 확률 높은 순으로", "at": 3.08}]}}, {"index": 6, "text": "리스크 점수처럼 숫자로 나오면, 임계값을 넘는 경우만 자동 대응 후보로 좁힐 수 있어요.", "start": 42.22, "end": 48.3, "duration": 6.08, "visual": {"type": "diagram", "title": "리스크 점수와 임계값", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "리스크 점수와 임계값", "scenes": [{"title": "임계값을 넘으면 후보"}, {"title": "구간마다 대응 나누기", "at": 3.04}]}}, {"index": 7, "text": "하지만 확률 숫자가 곧 정답은 아니에요. 어떤 로그를 보고 판단했는지 기록이 남아야 해요.", "start": 48.65, "end": 55.53, "duration": 6.88, "visual": {"type": "diagram", "title": "확률 숫자가 정답은 아니다", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "확률 숫자가 정답은 아니다", "scenes": [{"title": "정답이라는 뜻은 아님"}, {"title": "판단 기록 남기기", "at": 3.44}]}}, {"index": 8, "text": "말로 설명하는 방식과 확률로 판단하는 방식 중 무엇이 나은지는, 실제 경보 데이터로 틀린 비율을 재 봐야 알아요.", "start": 55.88, "end": 64.2, "duration": 8.32, "visual": {"type": "diagram", "title": "실제 경보 데이터로 재 보기", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "실제 경보 데이터로 재 보기", "scenes": [{"title": "정상·공격 경보로 검증"}, {"title": "틀린 비율로 비교", "at": 4.16}]}}, {"index": 9, "text": "정리하면, 그럴듯한 말보다 틀렸을 때 얼마나 틀리는지 숫자로 확인하고 맡기는 거예요.", "start": 64.55, "end": 70.71, "duration": 6.16, "visual": {"type": "title_card", "title": "숫자로 확인하고 맡기기", "description": "확률 게이지·선택지 분포·판단 카드 애니메이션", "content": "숫자로 확인하고 맡기기", "scenes": [{"title": "말·숫자·틀린 비율"}, {"title": "확인하고 맡기기", "at": 3.08}]}}]}, {"id": "purpose-before-task", "title": "작업보다 목적을 먼저 말하기", "summary": "PPT 만들어 줘 대신 왜 만드는지, 누가 보는지, 무엇을 결정할지를 말하면 달라지는 것", "date": "2027-01-01", "topic": "AI 활용", "audio": "/assets/audio/purpose-before-task.mp3.b64", "duration_seconds": 70.69, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "오늘은 AI에게 일을 시킬 때, 작업보다 목적을 먼저 말하는 이야기를 할게요.", "start": 0, "end": 5.88, "duration": 5.88, "visual": {"type": "title_card", "title": "작업보다 목적 먼저", "description": "채팅 입력·응답 애니메이션", "content": "작업보다 목적 먼저", "scenes": [{"title": "입력창에 목적 쓰기"}, {"title": "전송하면 응답이 달라진다", "at": 2.94}]}}, {"index": 1, "text": "“PPT 만들어 줘”라고만 하면 목차와 제목은 나오지만, 누구를 설득해야 하는지는 AI가 몰라요.", "start": 6.23, "end": 13.39, "duration": 7.16, "visual": {"type": "diagram", "title": "PPT 만들어 줘만 말하면", "description": "채팅 입력·응답 애니메이션", "content": "PPT 만들어 줘만 말하면", "scenes": [{"title": "작업만 입력해 전송"}, {"title": "목차만 나오고 목적은 모름", "at": 3.4}]}}, {"index": 2, "text": "그래서 내용은 정리돼 있어도, 정작 필요한 한 장이 빠질 수 있어요.", "start": 13.74, "end": 18.1, "duration": 4.36, "visual": {"type": "diagram", "title": "필요한 한 장이 빠진다", "description": "채팅 입력·응답 애니메이션", "content": "필요한 한 장이 빠진다", "scenes": [{"title": "정리된 목차와 빠진 한 장"}]}}, {"index": 3, "text": "대신 목적까지 말해 보세요. “신규 기능 출시를 결정하는 5분짜리 발표야”처럼요.", "start": 18.45, "end": 24.57, "duration": 6.12, "visual": {"type": "diagram", "title": "목적까지 말하기", "description": "채팅 입력·응답 애니메이션", "content": "목적까지 말하기", "scenes": [{"title": "목적 문장을 입력"}, {"title": "결정에 맞춰 다시 고른다", "at": 3.0}]}}, {"index": 4, "text": "첫 장에는 고객이 겪는 문제를, 마지막 장에는 오늘 결정할 한 가지를 적어 달라고 하면 기준이 생겨요.", "start": 24.92, "end": 32.08, "duration": 7.16, "visual": {"type": "diagram", "title": "첫 장과 마지막 장 기준", "description": "채팅 입력·응답 애니메이션", "content": "첫 장과 마지막 장 기준", "scenes": [{"title": "첫 장은 고객이 겪는 문제"}, {"title": "마지막 장은 오늘 결정할 한 가지", "at": 3.5}]}}, {"index": 5, "text": "목적, 보는 사람, 시간, 결정할 것. 이 네 가지가 AI가 자료를 고르는 기준이 돼요.", "start": 32.43, "end": 39.39, "duration": 6.96, "visual": {"type": "diagram", "title": "자료를 고르는 네 가지 기준", "description": "채팅 입력·응답 애니메이션", "content": "자료를 고르는 네 가지 기준", "scenes": [{"title": "목적·보는 사람·시간·결정할 것"}, {"title": "기준으로 자료를 거른다", "at": 3.4}]}}, {"index": 6, "text": "보안 관제에서도 같아요. 탐지 룰 설명 자료 대신, 운영에 넣을지 결정하는 회의 자료라고 말해 보세요.", "start": 39.74, "end": 46.54, "duration": 6.8, "visual": {"type": "diagram", "title": "탐지 룰 회의 자료로 바꾸기", "description": "채팅 입력·응답 애니메이션", "content": "탐지 룰 회의 자료로 바꾸기", "scenes": [{"title": "설명 자료 요청은 작업만"}, {"title": "결정하는 회의 자료로", "at": 3.3}]}}, {"index": 7, "text": "그러면 오탐, 놓치는 공격, 첫 2주 판단 기준이 앞으로 오고, 승인·보류·거절 중 고를 수 있게 정리돼요.", "start": 46.89, "end": 54.29, "duration": 7.4, "visual": {"type": "diagram", "title": "회의에서 고를 수 있게", "description": "채팅 입력·응답 애니메이션", "content": "회의에서 고를 수 있게", "scenes": [{"title": "판단 카드가 앞으로"}, {"title": "승인·보류·거절 중 고르기", "at": 3.6}]}}, {"index": 8, "text": "인시던트 보고도 경영진이 읽는다고 말하면, 영향과 현재 상태, 결정할 조치가 첫 장으로 와요.", "start": 54.64, "end": 61.72, "duration": 7.08, "visual": {"type": "diagram", "title": "경영진이 읽을 인시던트 보고", "description": "채팅 입력·응답 애니메이션", "content": "경영진이 읽을 인시던트 보고", "scenes": [{"title": "보는 사람을 먼저 말하기"}, {"title": "첫 장 요약이 재배열된다", "at": 3.4}]}}, {"index": 9, "text": "정리하면, 왜 만드는지, 누가 보는지, 무엇을 결정할지를 먼저 말하세요. 결과 형식을 정하는 건 그다음이에요.", "start": 62.07, "end": 70.47, "duration": 8.4, "visual": {"type": "title_card", "title": "목적 먼저, 형식은 그다음", "description": "채팅 입력·응답 애니메이션", "content": "목적 먼저, 형식은 그다음", "scenes": [{"title": "왜·누가·무엇을 결정할지"}, {"title": "형식은 마지막에 정하기", "at": 4.1}]}}]}, {"id": "score-evidence-vim", "title": "점수는 쌓고, 증거는 남기고, 파일은 함부로 열지 않기", "summary": "리스크 스코어로 나눠 대응하기, 장애 대응에서 증거 남기기, Vim modeline 취약점 확인하기", "date": "2027-01-01", "topic": "탐지와 대응", "audio": "/assets/audio/score-evidence-vim.mp3.b64", "duration_seconds": 60.88, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "오늘은 세 가지를 이야기할게요. 점수는 쌓고, 증거는 남기고, 파일은 함부로 열지 않기예요.", "start": 0, "end": 6.63, "duration": 6.63, "visual": {"type": "title_card", "title": "오늘의 세 가지", "description": "내레이션 구간마다 장면이 바뀐다", "content": "점수는 쌓고, 증거는 남기고, 파일은 함부로 열지 않기", "scenes": [{"title": "세 가지 제목"}, {"title": "세 가지 한눈에", "at": 3.2}]}}, {"index": 1, "text": "먼저 리스크 스코어예요. 한 번 틀렸다고 바로 막지 않고, 이상한 신호를 하나씩 점수로 쌓아요.", "start": 6.98, "end": 12.83, "duration": 5.85, "visual": {"type": "diagram", "title": "리스크 스코어, 신호를 쌓는다", "description": "내레이션 구간마다 장면이 바뀐다", "content": "신호 → 점수", "scenes": [{"title": "한 번 틀려도 바로 막지 않기"}, {"title": "신호가 쌓여 점수가 오른다", "at": 2.92}]}}, {"index": 2, "text": "점수가 낮으면 통과, 중간이면 추가 확인, 높으면 지연과 제한, 아주 높으면 차단으로 나눠요.", "start": 13.18, "end": 19.54, "duration": 6.36, "visual": {"type": "diagram", "title": "점수 구간마다 대응이 다르다", "description": "내레이션 구간마다 장면이 바뀐다", "content": "통과 · 추가 확인 · 지연과 제한 · 차단", "scenes": [{"title": "낮으면 통과, 중간이면 추가 확인"}, {"title": "높으면 제한, 아주 높으면 차단", "at": 3.18}]}}, {"index": 3, "text": "다음은 장애 대응이에요. 급할수록 먼저 지금 상태를 기록하고, 영향 범위를 확인해요.", "start": 19.89, "end": 25.85, "duration": 5.96, "visual": {"type": "diagram", "title": "장애 대응, 먼저 기록하고 범위 확인", "description": "내레이션 구간마다 장면이 바뀐다", "content": "상태 기록 → 영향 범위", "scenes": [{"title": "장애 순간, 지금 상태 기록"}, {"title": "영향 범위 확인", "at": 3.0}]}}, {"index": 4, "text": "고친 뒤에는 무엇을 언제 바꿨는지 남겨야 해요. 증거가 없으면 같은 장애를 또 겪어요.", "start": 26.2, "end": 33.81, "duration": 7.61, "visual": {"type": "diagram", "title": "무엇을 언제 바꿨는지 남기기", "description": "내레이션 구간마다 장면이 바뀐다", "content": "변경 기록 = 증거", "scenes": [{"title": "언제 무엇을 바꿨나"}, {"title": "증거를 남겨 반복 막기", "at": 3.8}]}}, {"index": 5, "text": "대응 순서를 미리 적어 두면, 당황한 순간에도 빠뜨리지 않고 움직일 수 있어요.", "start": 34.16, "end": 41.13, "duration": 6.97, "visual": {"type": "diagram", "title": "대응 순서를 미리 적어 두기", "description": "내레이션 구간마다 장면이 바뀐다", "content": "체크리스트", "scenes": [{"title": "미리 적어 둔 대응 순서"}, {"title": "단계대로 빠뜨리지 않기", "at": 3.5}]}}, {"index": 6, "text": "마지막은 Vim이에요. 모르는 파일을 터미널 Vim으로 열면, 파일 안 설정이 명령을 실행할 수 있어요.", "start": 41.48, "end": 45.09, "duration": 3.61, "visual": {"type": "diagram", "title": "모르는 파일을 Vim으로 열면", "description": "내레이션 구간마다 장면이 바뀐다", "content": "파일 열기 → 명령 실행", "scenes": [{"title": "모르는 파일을 Vim으로 열면 명령 실행"}]}}, {"index": 7, "text": "modeline이 켜져 있으면 README 같은 이름이어도 안심할 수 없어요.", "start": 45.44, "end": 49.61, "duration": 4.17, "visual": {"type": "diagram", "title": "modeline이 켜져 있으면", "description": "내레이션 구간마다 장면이 바뀐다", "content": "README여도 안심 금지", "scenes": [{"title": "modeline이 켜져 있으면 README도 안심 금지"}]}}, {"index": 8, "text": ":set modeline? 로 확인하고, 켜져 있으면 set nomodeline으로 꺼 두세요.", "start": 49.96, "end": 54.82, "duration": 4.86, "visual": {"type": "diagram", "title": "modeline 확인하고 끄기", "description": "내레이션 구간마다 장면이 바뀐다", "content": ":set modeline? → set nomodeline", "scenes": [{"title": "확인하고 nomodeline으로 끄기"}]}}, {"index": 9, "text": "정리하면, 점수는 쌓고 증거는 남기고 파일은 함부로 열지 않기예요.", "start": 55.17, "end": 60.7, "duration": 5.53, "visual": {"type": "title_card", "title": "오늘 핵심 정리", "description": "내레이션 구간마다 장면이 바뀐다", "content": "점수 · 증거 · 파일", "scenes": [{"title": "점수 · 증거 · 파일 한눈에 정리"}]}}], "related": "", "related_title": ""}, {"id": "slow-hidden-erased", "title": "느린 요청, 가려진 숫자, 지워진 이름", "summary": "슬로우로리스의 느린 연결, 헬스 체크가 가린 p95 숫자, sudo 뒤에 지워지는 원래 사용자 이름", "date": "2026-12-28", "topic": "탐지와 대응", "audio": "/assets/audio/slow-hidden-erased.mp3.b64", "duration_seconds": 88.05, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 느린 요청, 가려진 숫자, 지워진 이름, 세 가지를 이야기할게요. 전부 눈에 잘 안 보여서 놓치기 쉬워요.", "keywords": ["느린 요청", "가려진 숫자", "지워진 이름"], "start": 0.0, "end": 9.4, "duration": 9.4, "visual": {"type": "title_card", "title": "느린 요청, 가려진 숫자, 지워진 이름", "description": "세 패널이 순서대로 등장한다", "content": "느린 요청 · 가려진 숫자 · 지워진 이름"}}, {"index": 1, "text": "먼저 슬로우로리스예요. 연결만 열어 두고 요청 헤더를 아주 천천히 한 줄씩 보내요. 요청이 안 끝나니 서버는 계속 기다려요.", "keywords": ["슬로우로리스", "요청 헤더", "계속 기다려요"], "start": 9.75, "end": 19.39, "duration": 9.64, "visual": {"type": "diagram", "title": "슬로우로리스, 헤더를 천천히 보낸다", "description": "헤더 칩이 느린 패킷으로 이동하고 서버가 기다린다", "content": "헤더 한 줄씩 → 서버 대기"}}, {"index": 2, "text": "이런 연결이 쌓이면 서버 자리가 차서 정상 사용자가 못 들어와요. 오래 열려 있는데 끝나지 않은 연결 수를 봐야 해요.", "keywords": ["정상 사용자", "오래 열려 있는데 끝나지 않은 연결"], "start": 19.74, "end": 27.18, "duration": 7.44, "visual": {"type": "diagram", "title": "느린 연결이 서버 자리를 채운다", "description": "연결 슬롯이 차고 정상 사용자가 튕긴다", "content": "느린 연결 누적 → 자리 없음"}}, {"index": 3, "text": "다음은 숫자예요. p95는 응답 시간을 줄 세웠을 때 95% 지점의 값인데, 빠른 헬스 체크 요청이 자주 섞여 들어와요.", "keywords": ["p95", "헬스 체크"], "start": 27.53, "end": 36.73, "duration": 9.2, "visual": {"type": "diagram", "title": "헬스 체크가 p95에 섞인다", "description": "빠른 헬스 체크 막대 사이에 느린 사용자 막대", "content": "헬스 체크 반복 + 사용자 요청"}}, {"index": 4, "text": "그러면 p95는 괜찮아 보여도 실제 사용자의 느린 요청은 가려져요. 헬스 체크는 빼고 따로 재야 해요.", "keywords": ["p95", "가려져요", "따로 재야"], "start": 37.08, "end": 44.56, "duration": 7.48, "visual": {"type": "diagram", "title": "p95는 괜찮아 보여도 사용자는 느리다", "description": "포함과 실제 사용자 패널 비교", "content": "헬스 체크 빼고 따로 재기"}}, {"index": 5, "text": "마지막은 이름이에요. sudo su -로 root 셸을 열면 원래 사용자 이름이 지워지고, sudo -i로 열면 이름이 남아요.", "keywords": ["sudo su -", "sudo -i", "원래 사용자 이름"], "start": 44.91, "end": 53.55, "duration": 8.64, "visual": {"type": "diagram", "title": "sudo su -와 sudo -i, 이름이 남는가", "description": "SUDO_USER가 지워지는 쪽과 남는 쪽", "content": "sudo su - 지워짐 / sudo -i 남음"}}, {"index": 6, "text": "그런데 둘 다 root 셸 안에서 친 명령은 하나씩 로그에 남지 않아요. 셸을 열었다는 기록만 남아요.", "keywords": ["root 셸", "로그에 남지 않아요"], "start": 53.9, "end": 61.18, "duration": 7.28, "visual": {"type": "log_screen", "title": "root 셸 안 명령은 로그에 없다", "description": "셸 열림 기록과 명령 기록 없음 구간", "content": "셸 열림 기록만 남음"}}, {"index": 7, "text": "명령까지 남기려면 sudo 뒤에 명령을 붙여 쓰는 편이 나아요. root 셸이 꼭 필요하면 이름이 남는 sudo -i가 나아요.", "keywords": ["sudo 뒤에 명령", "sudo -i"], "start": 61.53, "end": 69.53, "duration": 8.0, "visual": {"type": "diagram", "title": "sudo 뒤에 명령을 붙이면 남는다", "description": "명령마다 로그 체크가 쌓인다", "content": "sudo + 명령 → 명령마다 기록"}}, {"index": 8, "text": "정리하면 세 가지 다 같은 문제예요. 느려서, 숫자에 가려서, 이름이 지워져서 안 보여요. 안 보이는 구간부터 찾아야 해요.", "keywords": ["안 보이는 구간"], "start": 69.88, "end": 78.84, "duration": 8.96, "visual": {"type": "diagram", "title": "안 보이는 구간이 어디인지 찾기", "description": "느려서, 가려서, 지워져서 안 보이는 세 패널", "content": "안 보이는 구간부터 찾기"}}, {"index": 9, "text": "오늘 핵심은 하나예요. 경보가 조용하다고 안전한 게 아니에요. 느린 연결, 가려진 숫자, 지워진 이름을 확인해 보세요.", "keywords": ["느린 연결", "가려진 숫자", "지워진 이름"], "start": 79.19, "end": 87.83, "duration": 8.64, "visual": {"type": "title_card", "title": "조용하다고 안전한 게 아니다", "description": "세 가지 확인 칩과 종", "content": "느린 연결 · p95 · sudo 이름 확인"}}], "related": "", "related_title": ""}, {"id": "seen-and-left", "title": "보이는 것과 남는 것", "summary": "IDS와 IPS가 무엇을 보고 막는지, 그리고 HTTPS 주소에 넣은 토큰이 왜 로그에 남는지 짧게 정리한다.", "date": "2026-12-25", "topic": "탐지와 대응", "audio": "/assets/audio/seen-and-left.mp3.b64", "duration_seconds": 83.21, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 보이는 것과 남는 것, 두 가지를 이야기할게요. 경보를 보는 장비와, 로그에 남는 토큰 이야기예요.", "keywords": ["보이는 것", "남는 것", "경보", "토큰"], "start": 0.0, "end": 8.56, "duration": 8.56, "visual": {"type": "title_card", "title": "보이는 것과 남는 것", "description": "제목 카드 아래 왼쪽에는 관제 모니터와 경보 종, 오른쪽에는 터미널 로그 화면이 나란히 rise로 등장한다. 가운데 보이는 것 칩과 남는 것 칩이 순서대로 pop으로 뜨고 밑줄이 sweep으로 그어진다. 작은 원형 흐름 점은 쓰지 않는다.", "content": "보이는 것과 남는 것"}}, {"index": 1, "text": "먼저 아이디에스예요. 네트워크를 지나가는 트래픽을 복사해서 보고, 이상한 패턴이 있으면 경보를 울려요. 직접 막지는 않아요.", "keywords": ["아이디에스", "복사해서 보고", "경보", "직접 막지는 않아요"], "start": 8.91, "end": 17.35, "duration": 8.44, "visual": {"type": "diagram", "title": "IDS는 보고 경보를 울린다", "description": "왼쪽 노트북에서 서버로 가는 연결선 옆에 IDS 장비 박스가 붙고, 복사된 트래픽 칩이 packet으로 IDS 화면으로 이동한다. 탐지 룰 칩이 뜨고 종이 bell 애니메이션으로 흔들리며 경보 칩이 pop으로 등장한다. 원래 연결선은 그대로 이어진다.", "content": "트래픽 복사 → 패턴 확인 → 경보"}}, {"index": 2, "text": "아이피에스는 다릅니다. 트래픽이 지나가는 길목에 서서, 공격으로 판단하면 그 자리에서 바로 차단해요.", "keywords": ["아이피에스", "길목", "바로 차단"], "start": 17.7, "end": 24.98, "duration": 7.28, "visual": {"type": "diagram", "title": "IPS는 길목에서 차단한다", "description": "노트북과 웹 서버 사이 길목에 IPS 방패 장비가 서 있다. 침입 시도 칩이 packet으로 IPS 쪽으로 이동하다가 bounce로 튕겨 돌아오고, 차단 칩이 빨갛게 pop으로 뜬다. 정상 요청 칩은 게이트를 지나 서버로 통과한다.", "content": "침입 시도 → IPS 판단 → 차단"}}, {"index": 3, "text": "그래서 아이피에스는 잘못 판단하면 정상 업무까지 끊을 수 있어요. 어디에 두고, 얼마나 엄격하게 막을지가 중요해요.", "keywords": ["잘못 판단", "정상 업무", "엄격하게"], "start": 25.33, "end": 33.29, "duration": 7.96, "visual": {"type": "diagram", "title": "잘못 막으면 업무도 끊긴다", "description": "IPS 게이트 앞에서 정상 업무 칩과 침입 시도 칩이 나란히 멈춘다. 기준선 슬라이더가 엄격 쪽으로 이동하자 정상 업무 칩까지 빨간 X와 함께 막히고, 업무 중단 칩이 amber로 뜬다. 슬라이더를 되돌리면 정상 칩만 초록 체크와 함께 통과한다.", "content": "너무 엄격하면 정상 업무도 차단"}}, {"index": 4, "text": "야간 근무 중인 관제 분석가는 이 경보를 보고 판단해요. 진짜 공격인지, 평소와 다른 정상인지 맥락을 같이 확인하죠.", "keywords": ["야간 근무", "관제 분석가", "맥락"], "start": 33.64, "end": 41.92, "duration": 8.28, "visual": {"type": "log_screen", "title": "야간 근무와 경보 판단", "description": "어두운 관제 모니터 화면에 경보 로그 줄이 차례로 쌓이고, 분석가 자리 옆 시계 칩이 새벽 시간을 가리킨다. 경보 줄 아래 평소 접속 기록 줄이 나타나 두 줄이 나란히 강조되며, 맥락 확인 칩이 pop으로 뜬다.", "content": "02:13 경보 발생\n평소 접속 기록과 비교"}}, {"index": 5, "text": "이제 남는 것 이야기예요. 에이치티티피에스 주소 뒤에 붙는 쿼리스트링은, 오가는 동안에는 암호화돼서 중간에서 읽을 수 없어요.", "keywords": ["쿼리스트링", "암호화", "중간에서 읽을 수 없어요"], "start": 42.27, "end": 50.75, "duration": 8.48, "visual": {"type": "diagram", "title": "오가는 동안은 암호화된다", "description": "브라우저 노트북에서 웹 서버로 주소 칩이 packet 이동하고, 연결선 위에 자물쇠 방패가 pop으로 뜬다. 중간 지점의 눈 모양 대신 읽기 불가 칩이 회색으로 흐려지며 dim 처리되고, 주소 칩은 그대로 서버에 도착한다.", "content": "브라우저 → 암호화된 연결 → 웹 서버"}}, {"index": 6, "text": "그런데 주소 전체는 서버 접근 로그와 브라우저 기록에 그대로 남아요. 암호화는 오가는 동안만 지켜 주거든요.", "keywords": ["접근 로그", "브라우저 기록", "그대로 남아요"], "start": 51.1, "end": 58.42, "duration": 7.32, "visual": {"type": "log_screen", "title": "주소는 로그에 남는다", "description": "웹 서버 터미널 로그 화면에 접근 로그 줄이 mono로 나타나고, 주소 전체가 들어간 부분이 파란 밑줄 sweep으로 강조된다. 아래 브라우저 기록 패널에도 같은 주소 줄이 복사되어 쌓인다.", "content": "GET /callback?token=... 200\n브라우저 기록에도 같은 주소"}}, {"index": 7, "text": "그래서 토큰을 쿼리에 넣으면, 로그를 볼 수 있는 사람에게는 토큰이 그대로 보여요. 암호화와 상관없는 문제예요.", "keywords": ["토큰을 쿼리", "그대로 보여요", "암호화와 상관없는"], "start": 58.77, "end": 66.21, "duration": 7.44, "visual": {"type": "log_screen", "title": "토큰이 로그에 보인다", "description": "터미널 접근 로그 줄에서 token 뒤 값이 빨갛게 강조되고 확대 칩으로 pop 등장한다. 옆 관제 모니터의 로그 조회 화면에도 같은 토큰 값이 그대로 표시되며, 토큰 노출 칩이 amber로 뜬다.", "content": "?token=abc123... → 로그에서 그대로 보임"}}, {"index": 8, "text": "토큰은 주소가 아니라 헤더에 넣는 편이 나아요. 로그에 주소를 남길 때도 토큰 부분은 가려서 기록해야 해요.", "keywords": ["헤더", "가려서 기록"], "start": 66.56, "end": 73.92, "duration": 7.36, "visual": {"type": "diagram", "title": "토큰은 헤더에, 로그는 가려서", "description": "요청 패널이 주소 줄과 헤더 줄로 나뉘어 등장한다. 토큰 칩이 주소 줄에서 헤더 줄로 slide 이동하고, 아래 로그 줄의 토큰 값은 별표로 바뀌며 가려짐 칩이 초록으로 뜬다.", "content": "Authorization 헤더에 토큰 / 로그에서는 마스킹"}}, {"index": 9, "text": "정리하면, 경보가 무엇을 봤는지와 로그에 무엇이 남았는지를 같이 봐야 해요. 보이는 것과 남는 것, 둘 다 확인해 보세요.", "keywords": ["무엇을 봤는지", "무엇이 남았는지", "둘 다 확인"], "start": 74.27, "end": 82.99, "duration": 8.72, "visual": {"type": "title_card", "title": "보이는 것과 남는 것, 둘 다 보기", "description": "관제 모니터 왼쪽에는 경보 목록, 오른쪽에는 접근 로그가 나란히 뜨고 두 패널 사이 연결선이 draw로 그어진다. 마지막에 보이는 것과 남는 것 칩이 pop으로 등장하고 제목 밑줄이 sweep으로 그어진다.", "content": "경보가 본 것 + 로그에 남은 것"}}], "related": "", "related_title": ""}, {"id": "christmas-share-link", "title": "크리스마스 특집: 사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까", "summary": "가족 사진 앨범 링크를 보낼 때 나만 보기, 정한 사람만, 링크가 있는 누구나 설정이 어떻게 다른지 짧게 정리한다.", "date": "2026-12-25", "topic": "탐지와 대응", "audio": "/assets/audio/christmas-share-link.mp3.b64", "duration_seconds": 81.97, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 크리스마스에 가족 사진을 찍고 앨범 링크를 단톡방에 보내는 일, 많죠. 오늘은 그 링크 하나에 숨어 있는 공유 설정을 이야기할게요.", "keywords": ["가족 사진", "앨범 링크", "공유 설정"], "start": 0.0, "end": 9.76, "duration": 9.76, "visual": {"type": "title_card", "title": "크리스마스 가족 사진 링크", "description": "제목 카드 아래 스마트폰 채팅 화면이 뜨고, 가족 사진 앨범 카드와 링크 칩이 순서대로 나타난 뒤 단톡방 말풍선 쪽으로 slideR 이동한다. 작은 원형 점은 쓰지 않고 칩과 말풍선만 움직인다.", "content": "사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까"}}, {"index": 1, "text": "링크를 보냈다는 것과 볼 수 있는 사람을 정했다는 건 다른 일이에요. 공유 권한은 보통 나만 보기, 정한 사람만, 링크가 있는 누구나로 나뉘어요.", "keywords": ["볼 수 있는 사람", "나만 보기", "정한 사람만", "링크가 있는 누구나"], "start": 10.11, "end": 20.31, "duration": 10.2, "visual": {"type": "diagram", "title": "공유 권한 세 가지", "description": "관제 모니터 안에 세 패널이 왼쪽부터 pop으로 등장한다. 나만 보기에는 자물쇠 방패, 정한 사람만에는 초대 계정 칩 두 개, 링크가 있는 누구나에는 링크 칩과 열린 게이트가 그려진다.", "content": "나만 보기 / 정한 사람만 / 링크가 있는 누구나"}}, {"index": 2, "text": "나만 보기는 내 계정으로 로그인해야 열려요. 링크를 다른 사람에게 보내도 그 사람은 막히죠.", "keywords": ["나만 보기", "로그인", "막히죠"], "start": 20.66, "end": 27.42, "duration": 6.76, "visual": {"type": "diagram", "title": "나만 보기에서 막히는 링크", "description": "왼쪽 노트북에서 링크 칩이 packet으로 앨범 서버 쪽으로 이동하다가 빨간 게이트 앞에서 bounce로 튕겨 돌아온다. 서버 화면에는 내 계정만 허용 칩이 뜬다.", "content": "링크 전달 → 로그인 확인 → 차단"}}, {"index": 3, "text": "정한 사람만은 초대받은 계정만 열 수 있어요. 링크가 전달돼도 초대받지 않은 사람은 들어오지 못해요.", "keywords": ["정한 사람만", "초대받은 계정", "들어오지 못해요"], "start": 27.77, "end": 34.89, "duration": 7.12, "visual": {"type": "diagram", "title": "초대 계정만 통과", "description": "앨범 서버 앞에 계정 칩 세 개가 차례로 packet 이동한다. 초대받은 두 칩은 초록 체크와 함께 통과하고, 초대받지 않은 칩은 빨간 게이트에서 멈춘다.", "content": "초대 계정 ✓ / 초대받지 않은 계정 ✕"}}, {"index": 4, "text": "문제는 링크가 있는 누구나예요. 로그인하지 않아도 링크만 있으면 열리고, 전달받은 사람도 그대로 볼 수 있어요.", "keywords": ["링크가 있는 누구나", "로그인하지 않아도", "전달받은 사람"], "start": 35.24, "end": 42.6, "duration": 7.36, "visual": {"type": "diagram", "title": "링크만 있으면 열리는 앨범", "description": "링크 칩이 단톡방 노트북에서 다른 노트북, 또 다른 스마트폰으로 packet 이동하며 각 화면에 같은 가족 사진 앨범이 열린다. 마지막 화면 아래 어디까지 퍼졌는지 알 수 없음 칩이 amber로 뜬다.", "content": "링크 전달 → 로그인 없이 열림 → 또 전달"}}, {"index": 5, "text": "링크 주소가 길고 복잡해도 마찬가지예요. 맞히기 어렵다는 뜻이지, 권한을 확인한다는 뜻은 아니거든요.", "keywords": ["길고 복잡", "권한을 확인"], "start": 42.95, "end": 50.35, "duration": 7.4, "visual": {"type": "log_screen", "title": "긴 링크와 권한 확인은 다르다", "description": "터미널 화면에 긴 공유 주소 줄이 mono로 나타나고, 아래 권한 확인 없음 줄이 빨갛게 강조된다. 주소 줄은 흐려지고 권한 확인 줄 아래 파란 밑줄이 sweep으로 그어진다.", "content": "https://example.com/a/very-long-random-link\n권한 확인: 없음"}}, {"index": 6, "text": "보기 권한과 편집 권한도 나눠야 해요. 필요한 만큼만 여는 최소 권한이 핵심이에요. 볼 사람에게는 보기만 주세요.", "keywords": ["보기 권한", "편집 권한", "최소 권한"], "start": 50.7, "end": 59.1, "duration": 8.4, "visual": {"type": "diagram", "title": "보기와 편집 나누기", "description": "왼쪽 패널에는 눈 모양 대신 보기 칩과 사진 앨범, 오른쪽 패널에는 편집 칩과 삭제 경고가 나뉘어 등장한다. 가운데 최소 권한 칩이 pop으로 뜨고 편집 쪽 게이트가 닫힌다.", "content": "보기만 / 편집은 고칠 사람에게만 / 최소 권한"}}, {"index": 7, "text": "다 쓴 공유는 끄는 게 좋아요. 다만 이미 내려받은 파일은 공유를 꺼도 회수할 수 없어요.", "keywords": ["공유는 끄는", "내려받은 파일", "회수할 수 없어요"], "start": 59.45, "end": 65.45, "duration": 6.0, "visual": {"type": "diagram", "title": "공유를 꺼도 남은 파일", "description": "공유 스위치 칩이 켜짐에서 꺼짐으로 바뀌고 링크 게이트가 gate 애니메이션으로 닫힌다. 오른쪽 노트북 안 내려받은 사진 파일 칩은 그대로 남아 amber 밑줄이 그어진다.", "content": "공유 끄기 → 링크 차단 / 내려받은 파일은 남음"}}, {"index": 8, "text": "누가 언제 열었는지 볼 수 있는 기록을 접근 로그라고 해요. 정한 사람만으로 열면 이 기록을 확인하기 쉬워요.", "keywords": ["접근 로그", "누가 언제"], "start": 65.8, "end": 73.24, "duration": 7.44, "visual": {"type": "log_screen", "title": "접근 로그 확인", "description": "터미널 로그 화면에 계정과 시간 줄이 차례로 쌓인다. 초대 계정 줄은 초록 체크, 알 수 없는 접근 줄은 amber로 강조되고 아래 접근 로그 칩이 뜬다.", "content": "19:02 family-account 열람 ✓\n19:05 family-account 열람 ✓\n19:11 unknown 열람 ⚠"}}, {"index": 9, "text": "관제에서는 외부 공유가 켜진 파일과 접근 기록을 함께 봐요. 크리스마스 사진도 보내기 전에 설정 한 번만 확인해 보세요.", "keywords": ["외부 공유", "접근 기록", "설정 한 번만 확인"], "start": 73.59, "end": 81.75, "duration": 8.16, "visual": {"type": "title_card", "title": "보내기 전에 설정 확인", "description": "관제 모니터 왼쪽에는 외부 공유 파일 목록, 오른쪽에는 접근 로그가 나란히 뜨고 두 패널 사이 연결선이 draw로 그어진다. 마지막에 보내기 전에 설정 확인 칩이 pop으로 등장한다.", "content": "외부 공유 + 접근 기록을 함께 보기"}}], "related": "/security/share-link-permission/", "related_title": "관련 글: 사진 공유 링크를 보냈을 뿐인데, 왜 누구나 볼 수 있을까"}, {"id": "open-door-is-quiet", "title": "열린 문은 조용하다", "summary": "관리자 경로 로그에서 404 반복보다 200 성공 접근을 먼저 봐야 하는 이유와 NAC 격리, 셀프호스팅 탐지 도구", "date": "2026-12-24", "topic": "탐지와 대응", "audio": "/assets/audio/open-door-is-quiet.mp3.b64", "duration_seconds": 85.73, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 웹 서버 로그를 볼 때, 시끄러운 기록보다 조용한 기록이 더 위험할 수 있다는 이야기를 할게요.", "start": 0.0, "end": 7.32, "duration": 7.32, "visual": {"type": "title_card", "title": "열린 문은 조용하다", "description": "제목 카드와 함께 오늘 주제를 한 줄로 보여준다.", "content": "404 반복보다 200 성공 접근을 먼저 보자"}}, {"index": 1, "text": "공격자는 관리자 페이지를 찾으려고 여러 주소를 두드려요. 없는 주소는 404, 즉 찾을 수 없다는 기록이 남아요.", "start": 7.67, "end": 15.95, "duration": 8.28, "visual": {"type": "log_screen", "title": "관리자 경로 탐색 로그", "description": "실제 웹 로그처럼 관리자 경로 요청과 404 응답이 반복되는 화면을 보여준다.", "content": "GET /admin/ 404\nGET /phpmyadmin/ 404\nGET /wp-admin/ 404\nGET /manager.html 404"}}, {"index": 2, "text": "그런데 그 사이에 200, 즉 성공했다는 기록이 섞여 있으면 이야기가 달라져요. 두드린 문은 울리고, 열린 문은 조용하거든요.", "start": 16.3, "end": 25.18, "duration": 8.88, "visual": {"type": "log_screen", "title": "404 사이에 섞인 200", "description": "404 목록 중간에 200 응답 한 줄을 강조해서 보여준다.", "content": "GET /admin/ 404\nGET /setup.php 200  ← 성공\nGET /wp-admin/ 404\nGET /setup.php 200  ← 또 성공"}}, {"index": 3, "text": "404가 반복되는 것만으로 경보를 만들면, 정작 성공한 접근을 놓칠 수 있어요. 경로와 상태 코드를 같이 봐야 해요.", "start": 25.53, "end": 34.01, "duration": 8.48, "visual": {"type": "table", "title": "경로와 상태 코드를 같이 보기", "description": "상태 코드만 볼 때와 경로까지 같이 볼 때의 차이를 표로 비교한다.", "content": "보는 방식 | 놓치는 것\n404 반복만 | 성공한 200 접근\n경로 + 상태 코드 | 없음"}}, {"index": 4, "text": "비슷한 생각은 회사 네트워크 입구에서도 써요. 랜 포트에 아무 기기나 꽂으면, 그 기기가 누구인지부터 확인하는 거예요.", "start": 34.36, "end": 42.36, "duration": 8.0, "visual": {"type": "diagram", "title": "랜 포트에 기기를 꽂는 순간", "description": "노트북이 랜 포트에 연결되고 확인 절차로 이어지는 그림을 보여준다.", "content": "기기 연결 → 신원 확인 → 허용 또는 격리"}}, {"index": 5, "text": "이 확인을 맡는 게 NAC예요. 직원, 협력사, 방문객을 나눠서, 기준에 못 미치면 격리된 네트워크로 보내요.", "start": 42.71, "end": 50.63, "duration": 7.92, "visual": {"type": "diagram", "title": "NAC가 기기를 나누는 방식", "description": "직원, 협력사, 방문객, 기준 미달 기기를 서로 다른 네트워크로 나누는 도식을 보여준다.", "content": "직원 → 업무 네트워크\n협력사 → 제한 네트워크\n방문객 → 인터넷만\n기준 미달 → 격리"}}, {"index": 6, "text": "미인가 기기가 붙은 것 자체가 탐지의 시작이고, 격리하는 게 곧 대응이에요. 탐지와 대응이 한 자리에서 이어지는 거죠.", "start": 50.98, "end": 59.06, "duration": 8.08, "visual": {"type": "diagram", "title": "탐지에서 대응까지 한 번에", "description": "미인가 기기 발견, 경보, 격리로 이어지는 흐름을 보여준다.", "content": "미인가 기기 발견 → 경보 → 자동 격리"}}, {"index": 7, "text": "이런 탐지 도구를 직접 운영하는 방법도 있어요. Wazuh는 로그를 모아 경보를 만들고, CrowdSec은 침입 시도를 찾아 차단해요.", "start": 59.41, "end": 68.89, "duration": 9.48, "visual": {"type": "table", "title": "Wazuh와 CrowdSec 역할 나누기", "description": "두 도구의 역할을 표로 나눠 보여준다.", "content": "도구 | 역할\nWazuh | 로그 수집, 탐지, 경보\nCrowdSec | 침입 탐지, 차단"}}, {"index": 8, "text": "다만 직접 운영하면 업데이트와 장애 대응까지 내 몫이에요. 테스트할 땐 빌리고, 돈이 되면 소유하라는 말이 그래서 나와요.", "start": 69.24, "end": 77.48, "duration": 8.24, "visual": {"type": "table", "title": "빌리기와 소유하기", "description": "유료 서비스를 빌릴 때와 직접 운영할 때의 부담 차이를 표로 보여준다.", "content": "방식 | 장점 | 부담\n빌리기 | 바로 시작 | 구독 비용\n소유하기 | 비용 절감 | 운영 책임"}}, {"index": 9, "text": "오늘 핵심은 하나예요. 시끄러운 404보다, 조용히 성공한 200을 먼저 보세요. 열린 문은 조용하니까요.", "start": 77.83, "end": 85.51, "duration": 7.68, "visual": {"type": "title_card", "title": "조용히 성공한 200을 먼저 보자", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "열린 문은 조용하다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}, {"id": "detection-rule-prove-it-wrong", "title": "탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기", "summary": "탐지 룰을 오탐, 미탐, 우회라는 반례 세 가지로 일부러 깨보며 검증하는 방법", "date": "2026-12-24", "topic": "탐지 룰", "audio": "/assets/audio/detection-rule-prove-it-wrong.mp3.b64", "duration_seconds": 80.13, "pause_seconds": 0.35, "sentences": [{"index": 0, "text": "안녕하세요. 오늘은 보안 관제에서 쓰는 탐지 룰을, 만들었다고 끝내지 않고 틀렸다고 증명해보는 방법을 짧게 이야기할게요.", "start": 0.0, "end": 9.32, "duration": 9.32, "visual": {"type": "title_card", "title": "탐지 룰, 틀렸다고 증명해보기", "description": "제목 카드와 함께 탐지 룰이 무엇인지 한 줄로 보여준다.", "content": "탐지 룰 = 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙"}}, {"index": 1, "text": "탐지 룰은 로그에서 이상한 패턴을 찾아 경보를 울리는 규칙이에요. 예를 들어 로그인 실패가 짧은 시간에 여러 번 반복되면 경보를 울리는 식이죠.", "start": 9.67, "end": 20.47, "duration": 10.8, "visual": {"type": "log_screen", "title": "로그인 실패 로그 예시", "description": "실제 로그 화면처럼 시간, 계정, 실패 기록이 줄줄이 쌓이는 모습을 보여준다.", "content": "09:01:12 login failed user=admin\n09:01:15 login failed user=admin\n09:01:18 login failed user=admin\n→ 경보: 로그인 실패 반복"}}, {"index": 2, "text": "그런데 룰을 만들었다고 바로 믿으면 안 돼요. 먼저 정상적인 행동에도 경보가 울리는지, 오탐부터 확인해야 해요.", "start": 20.82, "end": 29.14, "duration": 8.32, "visual": {"type": "diagram", "title": "오탐이 생기는 흐름", "description": "정상 행동이 룰에 걸려 경보가 울리는 흐름을 화살표 도식으로 보여준다.", "content": "정상 로그인 → 룰 조건 일치 → 경보 (오탐)"}}, {"index": 3, "text": "오탐이 많으면 진짜 경보가 와도 무시하게 돼요. 그래서 정상 로그를 넣어보고, 경보가 울리면 조건을 좁혀야 해요.", "start": 29.49, "end": 36.85, "duration": 7.36, "visual": {"type": "table", "title": "오탐 줄이기 전후", "description": "조건을 좁히기 전과 후의 경보 개수를 표로 비교한다.", "content": "조건 | 하루 경보 수\n실패 3회 이상 | 120건\n실패 10회 이상 + 외부 IP | 4건"}}, {"index": 4, "text": "다음은 반대쪽이에요. 공격이 있었는데 경보가 안 울리는 미탐을 찾아야 해요.", "start": 37.2, "end": 42.6, "duration": 5.4, "visual": {"type": "diagram", "title": "미탐이 생기는 흐름", "description": "공격 로그가 룰을 지나쳐 경보 없이 통과하는 흐름을 보여준다.", "content": "공격 시도 → 룰 조건 불일치 → 경보 없음 (미탐)"}}, {"index": 5, "text": "미탐은 로그가 아예 안 남을 때도 생겨요. 룰이 조용하다고 안전한 게 아니라, 볼 로그 자체가 없을 수도 있어요.", "start": 42.95, "end": 50.31, "duration": 7.36, "visual": {"type": "log_screen", "title": "로그가 비어 있는 구간", "description": "시간 순서 로그에서 중간 구간이 비어 있는 화면을 보여주며 수집 누락을 짚는다.", "content": "09:00 정상 로그\n09:05 (기록 없음)\n09:10 (기록 없음)\n09:15 정상 로그"}}, {"index": 6, "text": "세 번째는 우회예요. 공격자가 모양만 살짝 바꿔서 룰을 피하는 경우죠.", "start": 50.66, "end": 55.98, "duration": 5.32, "visual": {"type": "table", "title": "같은 공격, 다른 모양", "description": "원래 공격 문자열과 대소문자, 인코딩으로 바꾼 변형을 나란히 보여준다.", "content": "원래 | UNION SELECT\n변형 1 | union select\n변형 2 | %55NION %53ELECT"}}, {"index": 7, "text": "대문자만 찾는 룰은 소문자로 바꾸면 그냥 지나가요. 그래서 같은 뜻인데 모양이 다른 입력도 넣어봐야 해요.", "start": 56.33, "end": 63.65, "duration": 7.32, "visual": {"type": "log_screen", "title": "룰을 지나간 변형 입력", "description": "소문자 변형 입력이 경보 없이 통과한 로그 화면을 보여준다.", "content": "GET /search?q=union select ... 200\n경보: 없음"}}, {"index": 8, "text": "정리하면 순서는 세 가지예요. 정상 로그로 오탐을 보고, 공격 로그로 미탐을 보고, 변형 입력으로 우회를 보는 거예요.", "start": 64.0, "end": 72.6, "duration": 8.6, "visual": {"type": "diagram", "title": "검증 순서 세 가지", "description": "오탐, 미탐, 우회 세 단계를 순서 도식으로 한눈에 보여준다.", "content": "1. 정상 로그 → 오탐 확인\n2. 공격 로그 → 미탐 확인\n3. 변형 입력 → 우회 확인"}}, {"index": 9, "text": "이렇게 일부러 깨보면서 고친 룰이, 그냥 만든 룰보다 훨씬 믿을 만해요. 오늘 이야기는 여기까지예요.", "start": 72.95, "end": 79.91, "duration": 6.96, "visual": {"type": "title_card", "title": "깨보면서 고친 룰이 믿을 만하다", "description": "핵심 문장을 크게 보여주며 마무리한다.", "content": "탐지 룰은 만들었다고 끝이 아니다"}}], "related": "/security/detection-rule-prove-it-wrong/", "related_title": "관련 글: 탐지 룰은 만들었다고 끝이 아니다, 틀렸다고 증명해보기"}];
 var list=document.getElementById('ab-list'),filters=document.getElementById('ab-filters');
 var audio=new Audio();audio.preload='metadata';
 var current=null,activeIndex=-1,blobCache={},loading=false,speed=1;
@@ -1418,7 +1563,249 @@ function deviceScene(t,s){
   };
   return scenes[k]?scenes[k]():svgS(240,grp(tx(320,126,(s.visual||{}).title||t.title,'txt'),'a-rise',0),s.visual.title);
 }
+function pbChat(userHTML, aiHTML, aiDelay){
+  return '<div class="pb-chat"><div class="pb-chat-head"><span class="pb-cdot"></span>AI 채팅</div>' +
+    '<div class="pb-chat-body">' +
+    '<div class="pb-bubble pb-user pb-anim-r" style="--d:0s">' + userHTML + '</div>' +
+    (aiHTML ? '<div class="pb-bubble pb-ai pb-anim" style="--d:' + aiDelay + 's">' + aiHTML + '</div>' : '') +
+    '</div></div>';
+}
+var PB_B0_USER = 'PPT 만들어 줘';
+var PB_B0_AI = '<div class="pb-ai-title">발표 자료를 만들었어요</div>' +
+  '<ol><li>배경</li><li>현황</li><li>정리</li></ol>';
+var PB_B0_NOTE = '<div class="pb-ai-note">누가 보고, 끝나고 무엇을 결정하는지는 모른 채 정리만 됐다</div>';
+var PB_B1_USER = '<mark>신규 기능 출시를 결정하는</mark> <mark>5분짜리</mark> 발표야. 첫 장에서 고객이 겪는 문제를 실제 사례로 보여 줘. 마지막 장에는 <mark>오늘 결정할 한 가지</mark>를 적어 줘.';
+var PB_B1_AI = '<div class="pb-ai-title">결정에 맞춰 다시 골랐어요</div>' +
+  '<ol><li><b>고객이 겪는 문제</b> — 실제 사례부터</li>' +
+  '<li><b>결정에 필요한 근거</b> — 덜 중요한 내용은 줄임</li>' +
+  '<li><b>오늘 결정할 한 가지</b> — 마지막 장</li></ol>';
+var PB_B2_USER = '새 탐지 룰을 <mark>운영에 넣을지 결정하는</mark> 회의 자료야. 오탐, 놓치는 공격, 첫 2주 판단 기준을 보여 줘.';
+var PB_B2_AI = '<div class="pb-ai-title">회의에서 고를 수 있게 정리했어요</div>' +
+  '<div class="pb-ai-cards">' +
+  '<div class="pb-ai-card"><b>오탐</b><span>얼마나 늘 수 있는지</span></div>' +
+  '<div class="pb-ai-card"><b>놓치는 공격</b><span>안 넣으면 무엇을 놓치는지</span></div>' +
+  '<div class="pb-ai-card"><b>판단 기준</b><span>첫 2주 동안 볼 것</span></div></div>';
+var PB_B2_NOTE = '<div class="pb-ai-note pb-muted">마지막에는 승인 · 보류 · 거절 중 하나를 고를 수 있게 붙였다</div>';
+var PB_B3_USER = '<mark>경영진이 읽을</mark> 인시던트 보고서야. 영향, 현재 상태, 결정할 조치를 첫 장에 보여 줘.';
+var PB_B3_AI = '<div class="pb-ai-title">첫 장 요약</div>' +
+  '<div class="pb-ai-rows">' +
+  '<div class="pb-ai-row"><span class="pb-tag">영향</span><span>고객 데이터가 나갔는지</span></div>' +
+  '<div class="pb-ai-row"><span class="pb-tag">현재</span><span>지금 막혔는지</span></div>' +
+  '<div class="pb-ai-row"><span class="pb-tag">결정</span><span>추가로 돈과 시간이 드는 조치</span></div></div>' +
+  '<div class="pb-ai-note pb-muted">기술 세부 내용과 시간 순서는 뒤에 붙였다</div>';
+function purposeScene(idx, sc){
+  if (idx === 0) return sc === 0
+    ? pbChat('작업보다 목적을 먼저 말하기', '', 0)
+    : pbChat('작업보다 목적을 먼저 말하기',
+        '<div class="pb-ai-title">목적부터 말하면 답이 달라져요</div>' +
+        '<div class="pb-ai-note pb-muted">왜 만드는지부터 말해 보세요</div>', 0.18);
+  if (idx === 1) return sc === 0
+    ? pbChat(PB_B0_USER, '', 0)
+    : pbChat(PB_B0_USER, PB_B0_AI, 0.15);
+  if (idx === 2) return pbChat(PB_B0_USER, PB_B0_AI + PB_B0_NOTE, 0.15);
+  if (idx === 3) return sc === 0
+    ? pbChat(PB_B1_USER, '', 0)
+    : pbChat(PB_B1_USER, PB_B1_AI, 0.18);
+  if (idx === 4) return sc === 0
+    ? pbChat(PB_B1_USER, PB_B1_AI, 0.18)
+    : pbChat(PB_B1_USER, PB_B1_AI +
+        '<div class="pb-ai-note pb-muted">첫 장과 마지막 장, 끝나는 지점까지 정해 주기</div>', 0.18);
+  if (idx === 5) return sc === 0
+    ? pbChat('목적, 보는 사람, 시간, 결정할 것.', '', 0)
+    : pbChat('목적, 보는 사람, 시간, 결정할 것.',
+        '<div class="pb-ai-rows">' +
+        '<div class="pb-ai-row"><span class="pb-tag">목적</span><span>왜 만드는지</span></div>' +
+        '<div class="pb-ai-row"><span class="pb-tag">보는 사람</span><span>누가 읽는지</span></div>' +
+        '<div class="pb-ai-row"><span class="pb-tag">시간</span><span>얼마나 길게</span></div>' +
+        '<div class="pb-ai-row"><span class="pb-tag">결정할 것</span><span>끝나고 무엇을</span></div></div>' +
+        '<div class="pb-ai-note pb-muted">이 네 가지가 자료를 고르는 기준이 돼요</div>', 0.18);
+  if (idx === 6) return sc === 0
+    ? pbChat(PB_B2_USER, '', 0)
+    : pbChat(PB_B2_USER, PB_B2_AI, 0.18);
+  if (idx === 7) return sc === 0
+    ? pbChat(PB_B2_USER, PB_B2_AI, 0.18)
+    : pbChat(PB_B2_USER, PB_B2_AI + PB_B2_NOTE, 0.18);
+  if (idx === 8) return sc === 0
+    ? pbChat(PB_B3_USER, '', 0)
+    : pbChat(PB_B3_USER, PB_B3_AI, 0.18);
+  return sc === 0
+    ? pbChat('왜 만드는지, 누가 보는지, 무엇을 결정할지 먼저 말하기', '', 0)
+    : pbChat('왜 만드는지, 누가 보는지, 무엇을 결정할지 먼저 말하기',
+        '<div class="pb-ai-title">목적 먼저, 형식은 그다음</div>' +
+        '<div class="pb-ai-note pb-muted">결과 형식을 정하는 건 그다음이에요</div>', 0.18);
+}
+
+function jvMiniCard(x, y, w, h, title, sub, cls, d, animCls, tcls){
+  return scGrp(animCls || 'a-pop', d, scRc(x, y, w, h, 'sc-panel ' + (cls || '')) +
+    scTx(x + w / 2, y + (sub ? 40 : h / 2 + 8), title, 'sc-txt-s ' + (tcls || '')) +
+    (sub ? scTx(x + w / 2, y + 70, sub, 'sc-sub') : ''));
+}
+/* ---- Jev 편 장면: 확률 게이지·선택지 분포·판단 카드.
+   숫자는 전부 예시이며 장면 안에 예시라고 적는다. ---- */
+function jvProbH(x, y, w, pct, cls, d){
+  return scRc(x, y, w, 26, 'bar-track') +
+    scGrp('a-sweep', d, scRc(x, y, Math.round(w * pct), 26, cls || 'bar-fill'));
+}
+function jvDistBar(x, base, w, hgt, cls, d){
+  return scGrp('a-bar', d, scRc(x, base - hgt, w, hgt, cls || 'bar-fill'));
+}
+function jvScene(idx, sc){
+  var s = '', H = 264;
+  if (idx === 0 && sc === 0) {
+    s = scGrp('a-slide-l', 0.05, scChip(120, 56, 150, '클로드', '', 'chip-t sc-dim-t')) +
+      scGrp('a-slide-r', 0.15, scChip(370, 56, 150, '코덱스', '', 'chip-t sc-dim-t')) +
+      scGrp('a-pop', 0.3, '<line x1="128" y1="88" x2="262" y2="66" class="strike"/>' +
+        '<line x1="378" y1="88" x2="512" y2="66" class="strike"/>') +
+      scGrp('a-rise', 0.35, scTx(320, 176, '시대는 끝났다?', 'sc-big-t')) +
+      scGrp('a-rise', 0.45, scTx(320, 222, '오늘의 주장', 'sc-sub'));
+  } else if (idx === 0 && sc === 1) {
+    s = scGrp('a-rise', 0.05, scTx(36, 46, '말 대신 확률로 판단', 'sc-txt sc-hot-t', 'start') +
+        scTx(604, 46, '예시', 'sc-sub', 'end')) +
+      jvDistBar(110, 216, 84, 54, 'bar-fill-green', 0.15) +
+      jvDistBar(278, 216, 84, 81, 'bar-fill-amber', 0.25) +
+      jvDistBar(446, 216, 84, 165, 'bar-fill', 0.35) +
+      scGrp('a-rise', 0.3, scTx(152, 148, '0.18', 'sc-txt-s') + scTx(320, 121, '0.27', 'sc-txt-s') +
+        scTx(488, 37, '0.55', 'sc-txt-s sc-hot-t')) +
+      scGrp('a-rise', 0.4, scTx(152, 246, '정상', 'sc-txt-s') + scTx(320, 246, '애매', 'sc-txt-s') +
+        scTx(488, 246, '공격', 'sc-txt-s'));
+    H = 272;
+  } else if (idx === 1 && sc === 0) {
+    s = scGrp('a-slide-l', 0.05, scRc(36, 40, 420, 120, 'bub-ai', 12) +
+        scTx(60, 92, '그럴듯한 답변', 'sc-txt-s', 'start') +
+        scRc(60, 112, 300, 10, 'sc-dev-face', 5) + scRc(60, 132, 210, 10, 'sc-dev-face', 5)) +
+      scGrp('a-pop', 0.3, scChip(472, 82, 140, '좋아 보임', 'sc-chip-amber', 'chip-t sc-amber-t')) +
+      scGrp('a-rise', 0.4, scChip(190, 192, 260, '사람을 기쁘게 하도록 훈련', 'sc-chip-amber', 'chip-t sc-amber-t'));
+  } else if (idx === 1 && sc === 1) {
+    s = scGrp('a-rise', 0.05, scTx(36, 58, '기분 좋게 보이기', 'sc-txt-s', 'start')) +
+      jvProbH(36, 72, 460, 0.9, 'bar-fill', 0.15) +
+      scGrp('a-rise', 0.3, scTx(516, 92, '높음', 'sc-txt-s sc-hot-t', 'start')) +
+      scGrp('a-rise', 0.2, scTx(36, 148, '실제로 맞는지', 'sc-txt-s', 'start')) +
+      jvProbH(36, 162, 460, 0.35, 'bar-fill-amber', 0.3) +
+      scGrp('a-rise', 0.45, scTx(516, 182, '?', 'sc-txt-s sc-amber-t', 'start') +
+        scTx(320, 238, '보이는 것과 맞는 것은 다르다', 'sc-sub'));
+  } else if (idx === 2 && sc === 0) {
+    s = scGrp('a-rise', 0.05, scRc(120, 36, 400, 140, 'sc-panel', 6) +
+        scTx(320, 92, '맞는 것처럼 보이는 답', 'sc-txt') +
+        scRc(170, 116, 300, 10, 'sc-dev-face', 5) + scRc(170, 138, 220, 10, 'sc-dev-face', 5)) +
+      scGrp('a-pop', 0.35, '<line x1="140" y1="160" x2="500" y2="56" class="strike"/>') +
+      scGrp('a-pop', 0.45, scChip(240, 200, 160, '실제로는 틀린 답', 'sc-chip-bad', 'chip-t sc-bad-t'));
+  } else if (idx === 2 && sc === 1) {
+    s = jvMiniCard(36, 76, 170, 96, '자동 실행', '', '', 0.05, 'a-slide-l') +
+      scArrowH(216, 256, 124, 0.25) +
+      scGrp('a-pop', 0.35, '<line x1="286" y1="56" x2="286" y2="192" class="gate"/>') +
+      jvMiniCard(330, 76, 220, 96, '사람 없이 맡기기', '', '', 0.3, 'a-slide-r', 'sc-dim-t') +
+      scGrp('a-pop', 0.45, scChip(230, 208, 180, '사람 확인 필요', 'sc-chip-amber', 'chip-t sc-amber-t'));
+  } else if (idx === 3 && sc === 0) {
+    s = scGrp('a-slide-l', 0.05, scRc(36, 84, 150, 72, 'bub-ai', 12) +
+        scTx(111, 128, '문장', 'sc-txt-s sc-dim-t')) +
+      scGrp('a-pop', 0.3, '<line x1="48" y1="146" x2="174" y2="96" class="strike"/>') +
+      scArrowH(196, 224, 120, 0.25) +
+      scGrp('a-pop', 0.2, scRc(230, 56, 180, 128, 'sc-panel sc-panel-hot', 6) +
+        scTx(320, 122, 'Jev', 'sc-big-t sc-hot-t') + scTx(320, 158, '판단만 한다', 'sc-sub')) +
+      scArrowH(416, 444, 120, 0.35) +
+      scGrp('a-slide-r', 0.4, scChip(454, 102, 150, '확률 숫자', 'sc-chip-hot', 'chip-t sc-hot-t')) +
+      scGrp('a-rise', 0.45, scTx(320, 228, '말을 쓰지 않는다', 'sc-sub'));
+    H = 256;
+  } else if (idx === 3 && sc === 1) {
+    var rows = [['선택지 A', 0.72, 'bar-fill'], ['선택지 B', 0.21, 'bar-fill-amber'], ['선택지 C', 0.07, 'bar-fill-green']];
+    rows.forEach(function(r, i){
+      var y = 56 + i * 60;
+      s += scGrp('a-rise', 0.05 + i * 0.1, scTx(36, y + 20, r[0], 'sc-txt-s', 'start')) +
+        jvProbH(170, y, 360, r[1], r[2], 0.15 + i * 0.1) +
+        scGrp('a-rise', 0.3 + i * 0.05, scTx(546, y + 20, r[1].toFixed(2), 'sc-txt-s', 'start'));
+    });
+    s += scGrp('a-rise', 0.45, scTx(320, 252, '선택지마다 확률을 매긴다 · 예시 숫자', 'sc-sub'));
+    H = 276;
+  } else if (idx === 4 && sc === 0) {
+    s = scGrp('a-rise', 0.05, scRc(96, 44, 448, 150, 'sc-panel', 6) +
+        scTx(320, 96, '속도 · 비용 수치', 'sc-txt') + scTx(320, 132, 'TypeSafe AI 발표', 'sc-sub')) +
+      scGrp('a-pop', 0.3, scChip(240, 150, 160, '회사 발표', 'sc-chip-amber', 'chip-t sc-amber-t')) +
+      scGrp('a-rise', 0.45, scTx(320, 236, '숫자만 보고 믿으면 안 돼요', 'sc-sub'));
+  } else if (idx === 4 && sc === 1) {
+    s = scGrp('a-rise', 0.05, scRc(96, 52, 448, 130, 'missing', 6) +
+        scTx(320, 108, '독립 검증', 'sc-txt sc-amber-t') + scTx(320, 144, '아직 안 됐어요', 'sc-sub')) +
+      scGrp('a-pop', 0.35, scChip(220, 208, 200, '확인하고 믿기', 'sc-chip-hot', 'chip-t sc-hot-t'));
+  } else if (idx === 5 && sc === 0) {
+    s = jvMiniCard(36, 84, 170, 110, '경보 1건', '정상? 공격?', 'sc-chip-amber', 0.05, 'a-slide-l', 'sc-amber-t') +
+      scArrowH(216, 252, 140, 0.25) +
+      scGrp('a-rise', 0.1, scTx(36, 42, '예시', 'sc-sub', 'start')) +
+      jvDistBar(280, 216, 72, 45, 'bar-fill-green', 0.2) +
+      jvDistBar(400, 216, 72, 75, 'bar-fill-amber', 0.3) +
+      jvDistBar(520, 216, 72, 180, 'bar-fill-red', 0.4) +
+      scGrp('a-rise', 0.35, scTx(316, 157, '0.15', 'sc-txt-s') + scTx(436, 127, '0.25', 'sc-txt-s') +
+        scTx(556, 22, '0.60', 'sc-txt-s sc-bad-t')) +
+      scGrp('a-rise', 0.45, scTx(316, 246, '정상', 'sc-txt-s') + scTx(436, 246, '애매', 'sc-txt-s') +
+        scTx(556, 246, '공격', 'sc-txt-s'));
+    H = 272;
+  } else if (idx === 5 && sc === 1) {
+    s = scGrp('a-rise', 0.05, scTx(36, 46, '공격 확률 높은 순으로', 'sc-txt-s', 'start') +
+        scTx(604, 46, '예시', 'sc-sub', 'end'));
+    [['경보 A', 0.86, 'bar-fill-red'], ['경보 B', 0.57, 'bar-fill-amber'], ['경보 C', 0.22, 'bar-fill-green']]
+    .forEach(function(r, i){
+      var y = 72 + i * 56;
+      s += scGrp('a-rise', 0.1 + i * 0.1, scTx(36, y + 20, r[0], 'sc-txt-s', 'start')) +
+        jvProbH(150, y, 380, r[1], r[2], 0.15 + i * 0.1) +
+        scGrp('a-rise', 0.3 + i * 0.05, scTx(546, y + 20, r[1].toFixed(2), 'sc-txt-s', 'start'));
+    });
+    s += scGrp('a-rise', 0.45, scTx(320, 252, '먼저 볼 경보를 고른다', 'sc-sub'));
+    H = 276;
+  } else if (idx === 6 && sc === 0) {
+    s = scGrp('a-rise', 0.05, scTx(36, 58, '리스크 점수', 'sc-txt-s', 'start') +
+        scTx(490, 58, '임계값 80', 'sc-txt-s sc-amber-t')) +
+      jvProbH(36, 84, 568, 0.86, 'bar-fill', 0.15) +
+      scGrp('a-pop', 0.35, '<line x1="490" y1="72" x2="490" y2="130" class="thresh"/>') +
+      scGrp('a-rise', 0.4, scTx(604, 160, '86점 · 예시', 'sc-txt-s sc-hot-t', 'end')) +
+      scGrp('a-pop', 0.45, scChip(200, 192, 240, '자동 대응 후보', 'sc-chip-hot', 'chip-t sc-hot-t'));
+  } else if (idx === 6 && sc === 1) {
+    s = jvMiniCard(36, 64, 180, 120, '낮음', '통과', 'sc-chip-ok', 0.05, 'a-drop', 'sc-ok-t') +
+      jvMiniCard(230, 64, 180, 120, '중간', '사람 확인', 'sc-chip-amber', 0.18, 'a-drop', 'sc-amber-t') +
+      jvMiniCard(424, 64, 180, 120, '높음', '자동 대응 후보', 'sc-panel-hot', 0.3, 'a-drop', 'sc-hot-t') +
+      scGrp('a-rise', 0.45, scTx(320, 232, '구간마다 대응을 나눈다', 'sc-sub'));
+  } else if (idx === 7 && sc === 0) {
+    s = scGrp('a-rise', 0.05, scTx(604, 42, '예시', 'sc-sub', 'end')) +
+      scGrp('a-pop', 0.15, scTx(320, 124, '0.86', 'sc-big-t sc-hot-t')) +
+      scGrp('a-pop', 0.35, scChip(190, 156, 260, '정답이라는 뜻은 아님', 'sc-chip-amber', 'chip-t sc-amber-t')) +
+      scGrp('a-rise', 0.45, scTx(320, 240, '확률은 판단 재료일 뿐', 'sc-sub'));
+  } else if (idx === 7 && sc === 1) {
+    s = scGrp('a-rise', 0.05, scRc(56, 36, 528, 190, 'sc-panel', 6)) +
+      scGrp('a-rise', 0.15, scTx(84, 84, 'time   09:12:04', 'sc-mono', 'start')) +
+      scGrp('a-rise', 0.25, scTx(84, 120, 'input  경보 로그', 'sc-mono', 'start')) +
+      scGrp('a-rise', 0.35, scTx(84, 156, 'prob   0.86', 'sc-mono sc-hot-t', 'start')) +
+      scGrp('a-rise', 0.45, scTx(84, 192, 'action 사람 확인', 'sc-mono', 'start')) +
+      scGrp('a-rise', 0.45, scTx(320, 258, '어떤 로그를 보고 판단했는지 남긴다', 'sc-sub'));
+    H = 284;
+  } else if (idx === 8 && sc === 0) {
+    s = jvMiniCard(56, 56, 240, 120, '정상 경보', '실제 데이터로', '', 0.05, 'a-slide-l') +
+      jvMiniCard(344, 56, 240, 120, '공격 경보', '실제 데이터로', 'sc-chip-bad', 0.18, 'a-slide-r', 'sc-bad-t') +
+      scGrp('a-pop', 0.4, scChip(190, 208, 260, '틀린 비율을 잰다', 'sc-chip-hot', 'chip-t sc-hot-t'));
+  } else if (idx === 8 && sc === 1) {
+    s = jvMiniCard(36, 64, 250, 130, '말로 설명', '그럴듯한 답', '', 0.05, 'a-slide-l') +
+      jvMiniCard(354, 64, 250, 130, '확률로 판단', '숫자로 나옴', 'sc-panel-hot', 0.18, 'a-slide-r', 'sc-hot-t') +
+      scGrp('a-pop', 0.35, scChip(288, 112, 64, '비교', 'sc-chip-amber', 'chip-t sc-amber-t')) +
+      scGrp('a-rise', 0.45, scTx(320, 242, '틀린 비율로 비교한다', 'sc-sub'));
+  } else if (idx === 9 && sc === 0) {
+    s = jvMiniCard(36, 64, 180, 120, '그럴듯한 말', '보이는 것', '', 0.05, 'a-drop') +
+      jvMiniCard(230, 64, 180, 120, '확률 숫자', '판단 재료', '', 0.18, 'a-drop') +
+      jvMiniCard(424, 64, 180, 120, '틀린 비율', '확인할 것', 'sc-panel-hot', 0.3, 'a-drop', 'sc-hot-t') +
+      scGrp('a-rise', 0.45, scTx(320, 232, '확인하고 맡기는 순서', 'sc-sub'));
+  } else if (idx === 9 && sc === 1) {
+    s = scGrp('a-rise', 0.05, scTx(36, 58, '리스크 점수', 'sc-txt-s', 'start') +
+        scTx(490, 58, '임계값 80', 'sc-txt-s sc-amber-t')) +
+      jvProbH(36, 84, 568, 0.62, 'bar-fill-amber', 0.15) +
+      scGrp('a-pop', 0.35, '<line x1="490" y1="72" x2="490" y2="130" class="thresh"/>') +
+      scGrp('a-rise', 0.4, scTx(604, 160, '62점 · 예시', 'sc-txt-s sc-amber-t', 'end')) +
+      scGrp('a-pop', 0.45, scChip(180, 192, 280, '숫자로 확인하고 맡기기', 'sc-chip-hot', 'chip-t sc-hot-t'));
+  }
+  return scSceneSVG(s, H, '');
+}
+
 function visualHTML(t,s){
+  if(t.id==='purpose-before-task'||t.id==='jev-probability-judgment'){
+    var v=s.visual,head='<h3>'+esc(v.title||'')+'</h3>';
+    var fn=t.id==='purpose-before-task'?purposeScene:jvScene;
+    var body=(v.scenes?v.scenes.map(function(sc,j){return '<div class="subscene'+(j===0?' on':'')+'" data-scene="'+j+'">'+fn(s.index,j)+'</div>';}).join(''):'');
+    return head+body+(s.source?'':'')+(t.source&&s.index===9?'<p class="ab-summary">'+esc(t.source)+'</p>':'');
+  }
   if(t.id==='score-evidence-vim'){
     var v=s.visual,head='<h3>'+esc(v.title||'')+'</h3>';
     var body=(v.type==='title_card'?'<div class="sc-titlecard"><div class="sc-big anim anim-title" style="--d:0s">'+esc(v.content)+'</div></div>':'')
@@ -1432,7 +1819,7 @@ function visualHTML(t,s){
   if(tc)head+='<div class="ab-titlecard">'+esc(tc).replace(/\n/g,'<br>')+'</div><div class="ab-titlecard-line"></div>';
   return head+deviceScene(t,s);
 }
-function setFinal(on){var v=document.getElementById('ab-visual');v.classList.toggle('c-final',!!on&&current&&current.id==='christmas-share-link');v.classList.toggle('s-final',!!on&&current&&current.id==='seen-and-left');v.classList.toggle('h-final',!!on&&current&&current.id==='slow-hidden-erased');v.classList.toggle('k-final',!!on&&current&&current.id==='score-evidence-vim');v.classList.toggle('ab-score',!!current&&current.id==='score-evidence-vim');}
+function setFinal(on){var v=document.getElementById('ab-visual');v.classList.toggle('c-final',!!on&&current&&current.id==='christmas-share-link');v.classList.toggle('s-final',!!on&&current&&current.id==='seen-and-left');v.classList.toggle('h-final',!!on&&current&&current.id==='slow-hidden-erased');v.classList.toggle('k-final',!!on&&current&&current.id==='score-evidence-vim');v.classList.toggle('ab-score',!!current&&current.id==='score-evidence-vim');v.classList.toggle('ab-purpose',!!current&&current.id==='purpose-before-task');v.classList.toggle('p-final',!!on&&current&&current.id==='purpose-before-task');v.classList.toggle('ab-jev',!!current&&current.id==='jev-probability-judgment');v.classList.toggle('j-final',!!on&&current&&current.id==='jev-probability-judgment');}
 function restartScene(){if(!current||activeIndex<0)return;var v=document.getElementById('ab-visual');v.style.setProperty('--speed',speed);v.innerHTML=visualHTML(current,current.sentences[activeIndex]);setFinal(audio.paused);}
 function renderSentences(){
   var box=document.getElementById('ab-sentences');box.innerHTML='';
@@ -1517,7 +1904,7 @@ audio.addEventListener('timeupdate',function(){
   var t=audio.currentTime,idx=0;
   current.sentences.forEach(function(s,i){if(t>=s.start)idx=i;});
   if(idx!==activeIndex)setActive(idx);
-  if(current&&current.id==='score-evidence-vim'&&activeIndex>=0){
+  if(current&&(current.id==='score-evidence-vim'||current.id==='purpose-before-task'||current.id==='jev-probability-judgment')&&activeIndex>=0){
     var sent=current.sentences[activeIndex],si=sceneIndexFor(sent,t);
     var vis=document.getElementById('ab-visual'),cur=vis.querySelector('.subscene.on');
     var curSi=cur?parseInt(cur.dataset.scene,10):-1;
